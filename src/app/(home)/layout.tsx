@@ -1,0 +1,45 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { sansMonoClasses } from "@/lib/fonts";
+import "@/styles/home.css";
+
+// The homepage has its own root layout, so its dark system never reaches the
+// archive or the other sections, and their styles never reach it.
+const TITLE = "Ayush Oli | Software Engineer, Product Builder, AI";
+const DESCRIPTION = "Ayush Oli is a software engineer in London, from Nepal. He builds software, products and systems, across full-stack, distributed systems and applied AI.";
+const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
+
+export const viewport: Viewport = { themeColor: "#111111", colorScheme: "dark" };
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.ayusholi.com.np"),
+  title: TITLE,
+  description: DESCRIPTION,
+  authors: [{ name: "Ayush Oli" }],
+  alternates: { canonical: "/" },
+  icons: { icon: [{ url: "/images/assets/favicon.ico", sizes: "any" }, { url: "/images/assets/ayush-oli-favicon-512.png", type: "image/png", sizes: "512x512" }], apple: "/images/assets/ayush-oli-favicon-512.png" },
+  openGraph: {
+    type: "website", siteName: "Ayush Oli", url: "/", title: TITLE, description: DESCRIPTION,
+    images: [{ url: SHARE, width: 512, height: 512, alt: "AO monogram in black on yellow" }],
+  },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [SHARE] },
+};
+
+// Runs before first paint: `js` reveals the live clock hands, `js-anim` arms
+// the scroll reveals (only when the visitor hasn't asked for less motion).
+const BEFORE_PAINT = `(function () {
+  var r = document.documentElement;
+  r.classList.add("js");
+  if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
+})();`;
+
+export default function HomeLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={sansMonoClasses} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
+      </head>
+      <body className="home">{children}</body>
+    </html>
+  );
+}

@@ -125,6 +125,8 @@ await p.fill('#find','zzz'); ok(await p.locator('#find-none').isVisible(),'none'
 await p.fill('#find',''); ok(await p.locator('.plate:not(.is-hidden)').count()===14,'clear');
 await p.click('a.plate >> nth=0'); await p.waitForURL('**/run-and-debug/how-things-works/topics/redis/'); ok(true,'plate link');
 await p.click('.mast nav a:last-child'); await p.waitForURL(U+'/'); await p.waitForTimeout(400);
+ok((await p.locator('h1').innerText()).includes('AYUSH'),'new homepage');
+await p.goto(U+'/archive/'); await p.waitForTimeout(400);
 ok(await p.locator('a[href="/run-and-debug/how-things-works/"]').count()===2,'portfolio link');
 ok(await p.evaluate(()=>!!document.getElementById('hero-name')?.querySelector('.ch')),'portfolio js works');
 await p.click('[data-scenario=booking]'); await p.waitForTimeout(800); ok((await p.locator('#pg-content').innerText()).includes('booking'),'playground intact');

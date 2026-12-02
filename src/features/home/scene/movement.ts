@@ -1,0 +1,263 @@
+// The 3D watch movement: renderer, timing and the exploded-view choreography.
+// Parts are built in parts.ts from the same maths as the SVG clock and tests.
+import {
+  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  PMREMGenerator, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
+} from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { BALANCE } from "../gears";
+import { londonTime, secondsSinceMidnight } from "../london-time";
+import { SLAB_Z, STAGES, explode, slabZ, stageOf, type Slab } from "../stage";
+import { QualityMonitor, type Tier } from "../tier";
+import type { Quote } from "../quotes";
+import { build, materials } from "./parts";
+
+type Opts = {
+  tier: Tier; progress: () => number; onReady: (t: Tier) => void; onFail: () => void; pinned?: boolean;
+  /** A jewel (featured project) was hovered (click false) or clicked; null when the pointer leaves them. */
+  onJewel?: (i: number | null, click: boolean) => void;
+  /** The day's film quote, engraved on the caseback. */
+  quote: Quote;
+};
+
+const N = STAGES.length - 1;
+const deg = (d: number) => (d * Math.PI) / 180;
+const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
+
+export async function mountMovement(host: HTMLElement, o: Opts) {
+  let tier = o.tier;
+  const stageEl = host.closest(".stage") as HTMLElement | null;
+  const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  renderer.toneMapping = NeutralToneMapping;
+  renderer.toneMappingExposure = 1;
+  renderer.setClearColor(0x000000, 0);
+  renderer.shadowMap.enabled = tier !== "lite";
+  renderer.shadowMap.type = PCFShadowMap;
+  const canvas = renderer.domElement;
+  canvas.setAttribute("aria-hidden", "true");
+  canvas.tabIndex = -1;
+  let failed = false, disposed = false;
+  const fail = () => { if (failed) return; failed = true; stop(); o.onFail(); };
+  canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
+
+  const scene = new Scene();
+  const pmrem = new PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.2; // soft reflections: matte, not mirror
+  const key = new DirectionalLight("#fff4e6", 1.9);
+  key.position.set(-6, 8, 10);
+  key.castShadow = true;
+  key.shadow.mapSize.set(2048, 2048);
+  Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 30 });
+  key.shadow.normalBias = 0.02;
+  const rim = new DirectionalLight("#b8c4cc", 0.7); rim.position.set(8, -4, -6);
+  const back = new DirectionalLight("#fff4e6", 1.1); back.position.set(4, 6, -10); // lights the caseback once turned over
+  scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
+
+  await document.fonts.ready; // canvas art is drawn with the page's fonts
+  const m = materials();
+  const w = build(renderer, m, tier);
+  scene.add(w.root);
+
+  const camera = new PerspectiveCamera(28, 1, 0.1, 200);
+  const poster = stageEl?.querySelector(".stage__poster") as HTMLElement | null;
+  const frame = { dist: 20, W: 1, H: 1 };
+  const resize = () => {
+    const W = host.clientWidth, H = host.clientHeight;
+    if (!W || !H) return;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, tier === "full" || tier === "still" ? 2 : 1.5));
+    renderer.setSize(W, H, false);
+    // match the SVG poster's place and size, so swapping between them doesn't jump
+    const pr = poster?.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    const size = pr?.width || Math.min(W, H) * 0.7;
+    const cx = pr ? pr.left - hr.left + pr.width / 2 : W / 2;
+    const cy = pr ? pr.top - hr.top + pr.height / 2 : H / 2;
+    frame.dist = (4.4 * H) / (2 * size * 0.44 * Math.tan(deg(camera.fov / 2)));
+    frame.W = W; frame.H = H;
+    camera.aspect = W / H;
+    camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
+    camera.updateProjectionMatrix();
+  };
+  resize();
+  host.appendChild(canvas);
+  const ro = new ResizeObserver(resize);
+  ro.observe(host);
+
+  let lastStill = "";
+  const jm = new Matrix4();
+  // ---------- jewels: hover and click pick a featured project (Work stage only) ----------
+  const ray = new Raycaster(), ptr = new Vector2();
+  const LIT = new Color("#ff8a5c"), BASE = new Color("#ffffff");
+  let lit = -1;
+  const setLit = (i: number) => {
+    if (i === lit) return;
+    lit = i;
+    for (let k = 0; k < w.jewelAt.length; k++) w.jewels.setColorAt(k, k === i ? LIT : BASE);
+    if (w.jewels.instanceColor) w.jewels.instanceColor.needsUpdate = true;
+    lastStill = "";
+  };
+  setLit(-1);
+  const pick = (e: PointerEvent) => {
+    const r = canvas.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    return ray.intersectObject(w.jewels)[0]?.instanceId ?? -1;
+  };
+  let down: { x: number; y: number } | null = null;
+  canvas.addEventListener("pointermove", (e) => { const i = pick(e); setLit(i); canvas.style.cursor = i >= 0 ? "pointer" : ""; o.onJewel?.(i >= 0 ? i : null, false); });
+  canvas.addEventListener("pointerleave", () => { setLit(-1); o.onJewel?.(null, false); });
+  canvas.addEventListener("pointerdown", (e) => { down = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener("pointerup", (e) => {
+    // a click, not a drag: drags must never hijack the page
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+    const i = pick(e);
+    if (i >= 0) o.onJewel?.(i, true);
+  });
+  const jewelScreen = () => {
+    const r = canvas.getBoundingClientRect(), v = new Vector3();
+    return w.jewelAt.map((_, i) => {
+      w.jewels.getMatrixAt(i, jm); v.setFromMatrixPosition(jm).applyMatrix4(w.movement.matrixWorld).project(camera);
+      return [Math.round(r.left + ((v.x + 1) / 2) * r.width), Math.round(r.top + ((1 - v.y) / 2) * r.height)];
+    });
+  };
+
+  // ---------- time ----------
+  let offset = 0;
+  const resyncTime = () => { const now = new Date(); offset = secondsSinceMidnight(londonTime(now), now.getMilliseconds()) - now.getTime() / 1000; };
+  resyncTime();
+  const clockTimer = setInterval(resyncTime, 1000);
+
+  // ---------- pose ----------
+  const tau = () => (document.documentElement.classList.contains("lenis") ? 0.05 : 0.09);
+  const look = new Vector3(), cellWorld = new Vector3(), jScale = new Vector3();
+  let shown = o.progress();
+  const pose = (S: number, dt: number) => {
+    const still = tier === "still";
+    const target = o.progress();
+    if (still) shown = stageOf(target) / N;
+    else {
+      shown += (target - shown) * (1 - Math.exp(-dt / tau())); // the same feel at any frame rate
+      if (Math.abs(target - shown) < 1e-4) shown = target;
+    }
+    if (stageEl) stageEl.dataset.shown = shown.toFixed(3);
+    const e = explode(shown);
+
+    // hands: the seconds hand beats six times a second, like a mechanical watch
+    const secs = still ? Math.floor(S / 60) * 60 : S;
+    w.hour.rotation.z = -deg(((secs / 3600) % 12) * 30);
+    w.minute.rotation.z = -deg(((secs / 60) % 60) * 6);
+    w.second.rotation.z = -deg((Math.floor((secs % 60) * 6) / 6) * 6);
+    w.second.visible = !still;
+
+    // wheels turn at their own rates from London midnight; winding wheels and still scenes don't
+    for (const { grp, g, still: s } of w.wheels) grp.rotation.z = -deg(g.rotation + (still || s ? 0 : (g.dir * 360 * S) / g.period));
+    // Mechanism: the layers fan out along the arbors, so every pair stays meshed, and break
+    // further apart into a labelled diagram while the case drops away behind them
+    const fan = e.spread + 0.6 * e.boxes;
+    for (const k of Object.keys(SLAB_Z) as Slab[]) w.slabs[k].position.z = SLAB_Z[k].fan * fan;
+    w.caseGroup.position.z = -240 * e.boxes;
+    w.modules(e.boxes, still ? 0 : S);
+    const swing = still ? 0 : Math.sin(2 * Math.PI * BALANCE.hz * S) * 1.4;
+    w.balance.rotation.z = swing;
+    w.fork.rotation.z = w.forkBase + Math.sign(swing) * 0.1;
+
+    // Work: jewels ride on the bridge layer and rise off their arbors
+    const jz = slabZ("BR", fan)[1] + 6 + 60 * e.jewelRise, js = 1 + 0.6 * e.jewelRise;
+    jScale.set(js, js, js);
+    w.jewelAt.forEach((p, i) => w.jewels.setMatrixAt(i, jm.makeRotationX(Math.PI / 2).scale(jScale).setPosition(p.x, p.y, jz)));
+    w.jewels.instanceMatrix.needsUpdate = true;
+    w.rotorPivot.rotation.z = deg(120) * e.rotorSwing;
+    w.rotorPivot.position.set(-250 * e.rotorSwing, 150 * e.rotorSwing, -80 - 60 * e.rotorSwing);
+
+    // Engineer: the dial lifts up and away
+    w.dialGroup.position.set(0, 330 * e.dialLift, 260 * e.dialLift);
+    w.dialGroup.rotation.x = -deg(38) * e.dialLift;
+    w.bezel.rotation.z = -shown * Math.PI * 0.5;
+
+    // Run & Debug: the cell rises out of the movement and turns to you
+    w.cell.position.set(w.cellRest.x, w.cellRest.y, w.cellRest.z + 320 * e.batteryRise);
+    w.cell.rotation.x = deg(25) * e.batteryRise;
+    w.glow(e.batteryRise);
+
+    // Contact: the watch turns over to its caseback
+    w.root.rotation.y = Math.PI * e.flip;
+
+    // camera: tilt across the movement; close in on the jewels; frame the cell
+    w.root.updateMatrixWorld();
+    w.cell.getWorldPosition(cellWorld);
+    look.set(0, 0, 0).lerp(cellWorld, e.focus);
+    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + 0.32 * e.boxes); // pull back so the modules fit
+    camera.position.set(look.x, look.y - Math.sin(t) * d, look.z + Math.cos(t) * d);
+    camera.lookAt(look);
+  };
+
+  // ---------- loop ----------
+  let raf = 0, running = false, last = 0, visible = true;
+  const qm = new QualityMonitor(tier, performance.now());
+  const draw = (now: number) => {
+    raf = requestAnimationFrame(draw);
+    const S = Date.now() / 1000 + offset;
+    const dt = last ? Math.min(0.1, (now - last) / 1000) : 1 / 60;
+    if (tier === "still") {
+      const keyNow = `${stageOf(o.progress())}:${Math.floor(S / 60)}:${frame.W}x${frame.H}`;
+      if (keyNow === lastStill) { last = now; return; }
+      lastStill = keyNow;
+    }
+    pose(S, dt);
+    renderer.render(scene, camera);
+    // test hook: where the jewels are on screen at the Work stage
+    if (stageEl && stageOf(shown) === 3 && Math.abs(shown - 0.6) < 0.002 && !stageEl.dataset.jewels) stageEl.dataset.jewels = JSON.stringify(jewelScreen());
+    else if (stageEl && stageOf(shown) !== 3) delete stageEl.dataset.jewels;
+    const next = last && !o.pinned ? qm.sample(now, now - last) : null;
+    last = now;
+    if (next === "lite") {
+      tier = "lite";
+      renderer.setPixelRatio(1);
+      renderer.shadowMap.enabled = false;
+      scene.traverse((ob: Object3D) => { const mat = (ob as Mesh).material as MeshStandardMaterial | undefined; if (mat) mat.needsUpdate = true; });
+      o.onReady(tier);
+    } else if (next === "2d") fail();
+  };
+  const start = () => { if (running || failed || !visible || document.hidden) return; running = true; last = 0; lastStill = ""; raf = requestAnimationFrame(draw); };
+  const stop = () => { running = false; cancelAnimationFrame(raf); };
+  const onVis = () => { if (document.hidden) stop(); else { resyncTime(); start(); } };
+  document.addEventListener("visibilitychange", onVis);
+  const io = new IntersectionObserver(([en]) => { visible = !!en?.isIntersecting; if (visible) start(); else stop(); });
+  io.observe(host.closest(".movement") ?? host);
+
+  try {
+    await renderer.compileAsync(scene, camera);
+    pose(Date.now() / 1000 + offset, 1);
+    renderer.render(scene, camera);
+  } catch {
+    fail();
+  }
+  if (!failed) {
+    o.onReady(tier);
+    start();
+    // the caseback and battery art: painted when the browser is idle, uploaded before they're seen
+    idle(() => { if (failed || disposed) return; const art = w.paintArt(); art.battery(); art.caseback(o.quote); lastStill = ""; });
+  }
+
+  return {
+    setLit,
+    setTier(t: Tier) { tier = t; resize(); },
+    dispose() {
+      disposed = true;
+      stop();
+      clearInterval(clockTimer);
+      document.removeEventListener("visibilitychange", onVis);
+      io.disconnect(); ro.disconnect();
+      scene.traverse((ob: Object3D) => {
+        const mesh = ob as Mesh;
+        mesh.geometry?.dispose();
+        const mat = mesh.material as MeshStandardMaterial | undefined;
+        mat?.map?.dispose();
+        mat?.dispose?.();
+      });
+      pmrem.dispose();
+      renderer.dispose();
+      canvas.remove();
+    },
+  };
+}

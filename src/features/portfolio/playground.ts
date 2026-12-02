@@ -325,7 +325,8 @@ export function initPlayground() {
   // (idle, observing, working, curious, resting).
   // One loop, one bubble timer; paused when hidden or off-screen.
   // =========================================================
-  const robot = (() => {
+  // The homepage shows the playground without its robot: a still stand-in keeps the calls safe.
+  const robot = !document.getElementById("robot-dock") ? { lookAt: (() => {}) as (id: string | null) => void, observe: (() => {}) as (on: boolean) => void, celebrate() {} } : (() => {
     const dock = byId("robot-dock");
     const el = byId("robot");
     const btn = byId("robot-btn");

@@ -3,7 +3,8 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@/styles/portfolio.css";
 
-const TITLE = "Ayush Oli | Product Engineer, AI";
+// The previous homepage, kept as it was. The redesigned one lives in (home).
+const TITLE = "Ayush Oli: Portfolio archive";
 const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
 
 export const viewport: Viewport = { themeColor: "#FE3602" };
@@ -13,10 +14,12 @@ export const metadata: Metadata = {
   title: TITLE,
   description: "Ayush Oli — Product Engineer working on AI. Full stack, from Nepal, based in London.",
   authors: [{ name: "Ayush Oli" }],
-  alternates: { canonical: "/" },
+  alternates: { canonical: "/archive/" },
+  // One homepage in search: the archive is followed, not indexed.
+  robots: { index: false, follow: true },
   icons: { icon: [{ url: "/images/assets/favicon.ico", sizes: "any" }, { url: "/images/assets/ayush-oli-favicon-512.png", type: "image/png", sizes: "512x512" }], apple: "/images/assets/ayush-oli-favicon-512.png" },
   openGraph: {
-    type: "website", siteName: "Ayush Oli", url: "/", title: TITLE,
+    type: "website", siteName: "Ayush Oli", url: "/archive/", title: TITLE,
     description: "Full-stack product engineer working on AI. From Nepal, based in London. Projects, experience, and an interactive look under the hood.",
     images: [{ url: SHARE, width: 512, height: 512, alt: "AO monogram in black on yellow" }],
   },

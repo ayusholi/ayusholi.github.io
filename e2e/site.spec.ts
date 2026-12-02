@@ -12,7 +12,7 @@ const watch = (page: import("@playwright/test").Page) => {
 test("portfolio: entrance, reveal and theme", async ({ page }) => {
   const errors = watch(page);
   await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/");
+  await page.goto("/archive/");
   await expect(page.locator("html")).toHaveClass(/js-anim/);
   await expect(page.locator("#hero-name")).toHaveClass(/is-done/, { timeout: 4000 });
   await expect(page.locator(".hero__headline")).toHaveClass(/is-in/);
@@ -34,7 +34,7 @@ test("portfolio: entrance, reveal and theme", async ({ page }) => {
 
 test("portfolio: playground and robot", async ({ page }) => {
   const errors = watch(page);
-  await page.goto("/");
+  await page.goto("/archive/");
   await page.locator("#playground").scrollIntoViewIfNeeded();
   await expect(page.locator(".wire")).toHaveCount(9);
   await page.click('[data-node="api"]');
@@ -52,7 +52,7 @@ test("portfolio: phone menu and copy button", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const errors = watch(page);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
+  await page.goto("/archive/");
   await page.click("#menu-toggle");
   await expect(page.locator("#nav-links")).toHaveClass(/is-open/);
   await page.click('#nav-links a[href="#contact"]');
@@ -63,7 +63,7 @@ test("portfolio: phone menu and copy button", async ({ page, context }) => {
 });
 
 test("portfolio: Click button downloads the CV", async ({ page, request }) => {
-  await page.goto("/");
+  await page.goto("/archive/");
   const download = page.locator('.pad a[download]');
   await expect(download).toHaveAttribute("href", "/docs/ayush-oli-cv.pdf");
   const res = await request.get("/docs/ayush-oli-cv.pdf");
@@ -86,22 +86,25 @@ test("run & debug: reveals and field notes", async ({ page }) => {
 });
 
 test("the three parts of the site link together", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/archive/");
   await page.locator('a[href="/run-and-debug/my-journey/"]').first().click();
   await expect(page).toHaveTitle("Run & Debug — Ayush Oli");
   await expect(page.locator("body")).toHaveClass("run-debug");
   await page.locator('.masthead a[href="/"]').click();
   await expect(page).toHaveURL(/\/$/);
+  await page.goto("/archive/");
   await page.locator('#systems a[href="/run-and-debug/how-things-works/"]').click();
   await expect(page).toHaveTitle("How Things Work — Ayush Oli");
   await page.getByRole("link", { name: "← Ayush Oli" }).click();
   await expect(page.locator("#hero-name")).toBeVisible();
-  // one stylesheet world per section: Tailwind's reset never reaches the portfolio
+  // one stylesheet world per section: neither Tailwind's reset nor the archive's fonts reach the homepage
+  await expect(page.locator("h1").first()).toHaveCSS("font-family", /Archivo/);
+  await page.goto("/archive/");
   await expect(page.locator("h1").first()).toHaveCSS("font-family", /Space Grotesk/);
 });
 
 test("the homepage links to both Run & Debug sections", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/archive/");
   await expect(page.locator("#run-and-debug .card")).toHaveCount(2);
   await expect(page.locator("#run-and-debug .card h3")).toHaveText(["How Things Work"]);
   await page.locator("#run-and-debug .link").first().click();

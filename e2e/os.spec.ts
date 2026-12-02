@@ -87,7 +87,7 @@ test("os: phone layout", async ({ page }) => {
 });
 
 test("homepage: My work leads into AYUSH.OS", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/archive/");
   await expect(page.locator("#projects .section__title")).toContainText("My work");
   await expect(page.locator("#projects .project--mini")).toHaveCount(5);
   await page.locator("#projects .project--os .project__link").click();

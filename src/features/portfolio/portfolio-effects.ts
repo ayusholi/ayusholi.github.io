@@ -1,3 +1,4 @@
+import { initCopyEmail } from "./copy-email";
 // The portfolio's behaviour, ported from the original script.js. Logic and timing
 // are unchanged, so the page moves exactly as it did. It runs once per page load:
 // this page has its own root layout, so leaving it is always a full navigation.
@@ -271,34 +272,5 @@ export function initPortfolio() {
     window.addEventListener("pointerout", (e) => { if (!e.relatedTarget) { mx = my = -1e4; requestAnimationFrame(frame); } });
   }
 
-  // ===== Copy email =====
-  const copyBtn = document.getElementById("copy-email") as HTMLElement | null;
-  if (copyBtn) {
-    const label = copyBtn.querySelector(".copy__label") as HTMLElement;
-    const status = document.getElementById("copy-status") as HTMLElement;
-    let resetTimer = 0;
-    copyBtn.addEventListener("click", async () => {
-      const email = copyBtn.dataset.copy as string;
-      let ok = false;
-      try { await navigator.clipboard.writeText(email); ok = true; } catch {
-        // older browsers / blocked Clipboard API: copy through a temporary field
-        const field = Object.assign(document.createElement("textarea"), { value: email });
-        field.setAttribute("readonly", "");
-        field.style.cssText = "position:fixed;opacity:0";
-        document.body.appendChild(field);
-        field.select();
-        try { ok = document.execCommand("copy"); } catch {}
-        field.remove();
-      }
-      label.textContent = ok ? "Copied ✓" : "Copy failed";
-      status.textContent = ok ? "Email address copied" : `Couldn't copy. The address is ${email}`;
-      copyBtn.classList.toggle("is-copied", ok);
-      clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        label.textContent = "Copy";
-        status.textContent = "";
-        copyBtn.classList.remove("is-copied");
-      }, 2000);
-    });
-  }
+  initCopyEmail();
 }
