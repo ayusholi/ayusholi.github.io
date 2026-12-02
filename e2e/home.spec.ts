@@ -1,7 +1,6 @@
 // Headless Chromium has no GPU: render WebGL in software for the 3D homepage (homepage specs only;
 // other areas, like the AYUSH.OS world, are timed against the default renderer).
 import { expect, test, type Page } from "@playwright/test";
-import { FALLBACK_QUOTE, quoteFor } from "../src/features/home/quotes";
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
 // The redesigned homepage. Run `npm run build` first: this drives the static export.
@@ -107,25 +106,8 @@ test("without JavaScript the content is all there and no wrong time shows", asyn
   await expect(page.locator(".clock__hands")).toBeHidden();
   expect(await page.locator("canvas").count()).toBe(0);
   await expect(page.locator(".bar__lite")).toBeHidden();
-  await expect(page.locator("[data-quote-text]")).toContainText(FALLBACK_QUOTE.text); // never an empty engraving
   await ctx.close();
 });
-
-// The caseback quote is the same for everyone on a London day and changes at London midnight.
-for (const [iso, next] of [["2026-07-01T12:00:00Z", "2026-07-02T12:00:00Z"], ["2026-01-15T12:00:00Z", "2026-01-16T12:00:00Z"]] as const) {
-  test(`the quote is the day's film line (${iso.slice(0, 10)})`, async ({ page }) => {
-    const seen: string[] = [];
-    for (const d of [iso, next]) {
-      await page.clock.install({ time: new Date(d) });
-      await page.goto(HOME);
-      const want = quoteFor(new Date(d));
-      await expect(page.locator("#contact [data-quote-text]")).toHaveText(`“${want.text}”`);
-      await expect(page.locator("#contact [data-quote-cite]")).toHaveText(`${want.film} (${want.year})`);
-      seen.push(want.text);
-    }
-    expect(seen[0]).not.toBe(seen[1]);
-  });
-}
 
 test("five sections, in order, each reachable from the nav", async ({ page }) => {
   await page.goto(HOME);

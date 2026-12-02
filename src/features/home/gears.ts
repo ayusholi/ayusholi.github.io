@@ -129,10 +129,10 @@ export const PARTS: { id: string; name: string; members: string[] }[] = [
  * Mechanism stage (the right, clear of the text panel), each wired across to the case. Data units, y down. */
 export const HOBBY_X = 600, HOBBY_SIZE = 104, CASE_R = 472;
 export const HOBBIES = [
-  { id: "music", name: "Music", y: -255 },
-  { id: "photography", name: "Photography", y: -85 },
-  { id: "barbering", name: "Barbering", y: 85 },
-  { id: "travel", name: "Travel", y: 255 },
+  { id: "software", name: "Software", y: -255 },
+  { id: "infrastructure", name: "Infrastructure", y: -85 },
+  { id: "ai", name: "AI", y: 85 },
+  { id: "creative", name: "Creative", y: 255 },
 ] as const;
 
 /** The Mechanism stage boxes each part group like a component in a system diagram: its wheels' footprint plus `pad`. */

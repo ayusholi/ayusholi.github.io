@@ -1,5 +1,4 @@
 import { expect, test } from "@playwright/test";
-import { quoteFor } from "../src/features/home/quotes";
 
 // Without WebGL the homepage is the 2D clock page, complete and live.
 test.use({ launchOptions: { args: ["--disable-webgl", "--disable-3d-apis"] } });
@@ -26,6 +25,5 @@ test("without WebGL, Run & Debug shows the battery and Contact the caseback", as
     await expect(page.locator(".stage__alt")).toBeVisible();
     await expect(page.locator(".clock")).toBeHidden();
   }
-  await expect(page.locator("#contact [data-quote-text]")).toHaveText(`“${quoteFor(new Date()).text}”`);
   for (const sel of [".dial__window", ".clock__circuit", "#robot"]) await expect(page.locator(sel)).toHaveCount(1);
 });

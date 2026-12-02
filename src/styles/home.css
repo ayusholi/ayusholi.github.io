@@ -178,6 +178,7 @@ html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage:not(
 /* 2D tier: the poster settles back behind the panels after the hero */
 html[data-tier="2d"] .stage:is([data-stage="1"], [data-stage="2"], [data-stage="3"]) .stage__poster .clock { opacity: .45; }
 .stage__poster .clock { transition: opacity var(--t-seq) var(--ease-mech); }
+html.boot .stage__poster { visibility: hidden; }
 /* an opaque disc under the faded 2D watch, so the ticker band never reads through it */
 html[data-tier="2d"] .stage__poster::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: var(--bg); }
 
@@ -731,10 +732,6 @@ html:not(.js) .clock__hands { display: none; }
 .cb__email .btn--primary { text-transform: none; letter-spacing: .02em; font-size: 13px; }
 .copy.is-copied { color: var(--accent); border-color: var(--accent); }
 .copy__status { flex-basis: 100%; font: 500 12px/1.3 var(--mono); color: var(--grey-text); min-height: 1.3em; }
-.cb__quote { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid var(--steel); }
-.cb__quote blockquote { margin: 0; }
-.cb__quote p { font: 700 clamp(1.1rem, 1.6vw, 1.4rem)/1.25 var(--sans); font-variation-settings: "wdth" 70; text-transform: uppercase; letter-spacing: .02em; }
-.cb__quote figcaption { margin-top: 8px; font: 500 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--grey-text); }
 .cb__links { margin-top: 14px; font: 500 14px/1.4 var(--mono); white-space: pre-wrap; }
 
 /* 2D tier: the battery and caseback, painted from the same art as the 3D */
