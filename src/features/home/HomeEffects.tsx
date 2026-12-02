@@ -39,12 +39,8 @@ export const HomeEffects = () => {
     const sections = [...document.querySelectorAll<HTMLElement>("main section[id]")];
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // ---------- the day's film quote: Contact panel (real text), 2D caseback and 3D caseback ----------
+    // ---------- the day's film quote, engraved on the 2D and 3D caseback ----------
     const quote = quoteFor(new Date());
-    const quoteText = document.querySelector("[data-quote-text]");
-    const quoteCite = document.querySelector("[data-quote-cite]");
-    if (quoteText) quoteText.textContent = `“${quote.text}”`;
-    if (quoteCite) quoteCite.textContent = `${quote.film} (${quote.year})`;
     const year = document.getElementById("year"); // the static export carries the build year
     if (year) year.textContent = String(new Date().getFullYear());
 
@@ -115,7 +111,7 @@ export const HomeEffects = () => {
 
     // ---------- tiers, motion, scene ----------
     let scene: Scene | null = null, motion: Motion | null = null, loading = false;
-    const setTier = (t: Tier) => { html.dataset.tier = t; altFor = -1; paintAlt(); };
+    const setTier = (t: Tier) => { html.dataset.tier = t; html.classList.remove("boot"); altFor = -1; paintAlt(); };
     const toTwoD = () => { scene?.dispose(); scene = null; host.replaceChildren(); setTier("2d"); };
 
     const startMotion = () => {
@@ -144,7 +140,8 @@ export const HomeEffects = () => {
       // ?tier=full|lite|still|2d pins a tier and turns off auto step-down (testing and review)
       forced = new URLSearchParams(location.search).get("tier") as Tier | null;
       const tier = !lite && forced && ["full", "lite", "still", "2d"].includes(forced) ? forced : pickTier(readTierEnv(lite));
-      setTier("2d"); // the SVG poster shows until the 3D movement has drawn a frame
+      // 2D until the 3D movement has drawn a frame; the poster stays hidden (html.boot) unless 2D is final
+      if (tier === "2d") setTier("2d"); else html.dataset.tier = "2d";
       if (!lite) startMotion();
       startScene(tier);
     };

@@ -7,7 +7,6 @@ import { CONTACT, RUN_DEBUG } from "@/features/home/contact";
 import { HOBBIES, PARTS } from "@/features/home/gears";
 import { HomeEffects } from "@/features/home/HomeEffects";
 import { MechanicalClock } from "@/features/home/MechanicalClock";
-import { FALLBACK_QUOTE } from "@/features/home/quotes";
 import { STAGES } from "@/features/home/stage";
 import { ALSO, JEWELS, TECH_ASSEMBLIES, WORK } from "@/features/home/work";
 import { PHASES } from "@/features/os/os-content";
@@ -29,7 +28,7 @@ const COUNT = String(SECTIONS.length).padStart(2, "0");
 const num = (i: number) => String(i + 1).padStart(2, "0");
 
 // What the work spans, as the owner put it.
-const SPANS = ["Full-stack development", "Backend engineering", "Distributed systems", "Technical leadership", "Product development", "Applied AI and agentic systems"];
+const SPANS = ["Full-stack development", "Backend engineering", "Distributed systems", "Technical Leader", "Product development", "Applied AI and agentic systems"];
 
 // Bezel detents: the links sit on the visible half of a ring at the right edge, 01 at the top.
 const DETENT = (i: number) => 60 - (i * 120) / (SECTIONS.length - 1);
@@ -102,7 +101,7 @@ export const HomePage = () => (
           <div className="hero__spacer" aria-hidden="true" />
           <div className="hero__body">
             <p className="hero__roles">Software engineer <i>/</i> Product builder <i>/</i> AI</p>
-            <p className="hero__intro">I build software, products and systems that solve real problems.</p>
+            <p className="hero__intro">Creative Builder by nature, crafted by experience and driven by curiosity.</p>
             <div className="hero__actions">
               <a href="#projects" className="btn btn--primary">See the work</a>
               <a href="#contact" className="btn">Get in touch</a>
@@ -139,7 +138,7 @@ export const HomePage = () => (
               </ol>
             </div>
             <dl className="eng__facts">
-              <div><dt>Founder</dt><dd>The Clippr apps: product owner, from idea to launch, including the AI-powered features.</dd></div>
+              <div><dt>Founder</dt><dd>The Spray apps: product owner, from idea to launch, including the AI-powered features.</dd></div>
               <div><dt>Education</dt><dd>MSc Artificial Intelligence Technology, Northumbria University, London (2025–2026). BSc Information Technology, ISMT College, Kathmandu (University of Sunderland).</dd></div>
               <div><dt>Beyond code</dt><dd>A self-taught barber, a street and landscape photographer, and I play guitar and sing. <a href={`${ARCHIVE_URL}#life`} className="link">See the photos</a></dd></div>
             </dl>
@@ -254,10 +253,6 @@ export const HomePage = () => (
                 </span>
               ))}
             </p>
-            <figure className="cb__quote">
-              <blockquote><p data-quote-text="">“{FALLBACK_QUOTE.text}”</p></blockquote>
-              <figcaption data-quote-cite="">{FALLBACK_QUOTE.film} ({FALLBACK_QUOTE.year})</figcaption>
-            </figure>
           </div>
         </section>
       </div>

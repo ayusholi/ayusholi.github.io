@@ -26,10 +26,14 @@ export const metadata: Metadata = {
 };
 
 // Runs before first paint: `js` reveals the live clock hands, `js-anim` arms
-// the scroll reveals (only when the visitor hasn't asked for less motion).
+// the scroll reveals (only when the visitor hasn't asked for less motion),
+// `boot` hides the SVG poster until HomeEffects knows whether the 3D movement
+// will replace it, so the 2D clock doesn't flash first (4 s safety net).
 const BEFORE_PAINT = `(function () {
   var r = document.documentElement;
   r.classList.add("js");
+  var lite = false; try { lite = sessionStorage.getItem("home-lite") === "1"; } catch (e) {}
+  if (!lite) { r.classList.add("boot"); setTimeout(function () { r.classList.remove("boot"); }, 4000); }
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
 })();`;
 

@@ -28,21 +28,22 @@ export const WORK: WorkItem[] = [
     what: "My career, client case studies, the stack behind them and the engineering decisions along the way, explored like an operating system.",
     links: [{ label: "Explore it", href: OS_URL }],
   },
+  client("timecom"),
+  client("hdl"),
+  client("keplercloud"),
+  client("excitation"),
   { id: "the-chair", name: "The Chair", kind: "Own", what: "A booking app for barbers. I use it to take bookings for my own cuts.", links: [{ label: "thechair.flowtiva.co.uk", href: "https://thechair.flowtiva.co.uk/" }] },
   { id: "alls-legal", name: "Alls Legal", kind: "Own", what: "Website for Alls Legal, a UK legal services business: a solicitor firm's website and appointment-booking experience.", links: [{ label: "alls-legal.co.uk", href: "https://alls-legal.co.uk" }] },
   client("broadway"),
   client("timepieces"),
-  client("keplercloud"),
   { id: "hairswagg", name: "Hairswagg", kind: "Own", what: "Marketing site for Hairswagg.", links: [{ label: "hairswagg.com", href: "https://hairswagg.com" }] },
   { id: "hairswagg-app", name: "Hairswagg App", kind: "Own", what: "The web app behind Hairswagg.", links: [{ label: "app.hairswagg.com", href: "https://app.hairswagg.com" }] },
   { id: "flowtiva", name: "Flowtiva", kind: "Own", what: "Flowtiva's company site, the home of my products.", links: [{ label: "flowtiva.co.uk", href: "https://flowtiva.co.uk" }] },
   { id: "clippr", name: "The Clippr apps", kind: "Own", what: "Founded and run The Clippr apps, owning the product from idea to launch. I set the roadmap, design the architecture and build the AI-powered features.", role: "Product owner, founder", links: [] },
-  client("timecom"),
-  client("hdl"),
 ];
 
 /** The six projects set as jewels in the movement, in jewel order (centre, third, fourth, escape, balance, pallet). */
-export const JEWELS = ["ayush-os", "the-chair", "alls-legal", "broadway", "timepieces", "keplercloud"];
+export const JEWELS = ["ayush-os", "timecom", "hdl", "keplercloud", "excitation", "the-chair"];
 
 // Fusemachines client work with no page of its own on the site.
 export const ALSO = "Also at Fusemachines: OTG.";
