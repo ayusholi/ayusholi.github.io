@@ -1,5 +1,5 @@
 ---
-name: ship
+name: feature-team
 description: Plan, build, test and review a feature with the four project agents.
 disable-model-invocation: true
 ---

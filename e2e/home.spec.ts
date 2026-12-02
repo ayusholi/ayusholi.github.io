@@ -1,0 +1,575 @@
+// Headless Chromium has no GPU: render WebGL in software for the 3D homepage (homepage specs only;
+// other areas, like the AYUSH.OS world, are timed against the default renderer).
+import { expect, test, type Page } from "@playwright/test";
+import { FALLBACK_QUOTE, quoteFor } from "../src/features/home/quotes";
+test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+// The redesigned homepage. Run `npm run build` first: this drives the static export.
+const watch = (page: Page) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => { if (m.type() === "error" && !m.text().includes("404")) errors.push(m.text()); });
+  return errors;
+};
+
+const LONDON = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hourCycle: "h23", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const secs = (hms: string) => hms.split(":").map(Number).reduce((a, n) => a * 60 + n, 0);
+const readout = (page: Page) => page.locator("[data-readout]");
+// Most checks don't need the 3D scene; the 2D tier keeps them fast and free of software-WebGL load.
+const HOME = "/?tier=2d";
+// The SVG clock (2D tier): Lite view pins it, so these checks don't depend on WebGL.
+const lite = (page: Page) => page.addInitScript(() => sessionStorage.setItem("home-lite", "1"));
+
+test.describe("clock", () => {
+  test.use({ timezoneId: "Asia/Kathmandu" }); // the device is not in London
+
+  test("shows live London time within a second", async ({ page }) => {
+    const errors = watch(page);
+    await page.goto(HOME);
+    await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+    await page.waitForTimeout(1100);
+    const shown = secs(await readout(page).innerText());
+    const expected = secs(LONDON.format(new Date()));
+    const diff = Math.abs(shown - expected);
+    expect(Math.min(diff, 86400 - diff)).toBeLessThanOrEqual(1);
+    await expect(page.locator("[data-spoken]")).toHaveText(/^Time in London: \d\d:\d\d (GMT|BST)$/);
+    expect(errors).toEqual([]);
+  });
+
+  for (const [iso, hm, zone] of [["2026-07-01T11:59:30Z", "12:59", "BST"], ["2026-01-15T11:59:30Z", "11:59", "GMT"]] as const) {
+    test(`${zone}: ${iso} reads ${hm} ${zone}`, async ({ page }) => {
+      await page.clock.install({ time: new Date(iso) });
+      await page.goto(HOME);
+      await expect(readout(page)).toHaveText(new RegExp(`^${hm}:3\\d$`));
+      await expect(page.locator("span[data-zone]")).toHaveText(zone);
+      await expect(page.locator("[data-spoken]")).toHaveText(`Time in London: ${hm} ${zone}`);
+    });
+  }
+
+  test("resyncs when the tab comes back", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-01-15T10:00:10Z") });
+    await page.goto(HOME);
+    await expect(readout(page)).toHaveText(/^10:00:1\d$/);
+    // the device slept: the clock jumps, but no timer fired
+    await page.clock.setSystemTime(new Date("2026-01-15T10:05:10Z"));
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(readout(page)).toHaveText(/^10:05:1\d$/);
+  });
+
+  test("meshing gears turn opposite ways at tooth-ratio speeds", async ({ page }) => {
+    await lite(page);
+    await page.goto(HOME);
+    await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+    const gears = await page.locator(".clock__gear").evaluateAll((els) => els.map((el) => ({
+      teeth: Number(el.getAttribute("data-teeth")), dir: Number(el.getAttribute("data-dir")),
+      period: parseFloat(getComputedStyle(el).animationDuration),
+    })));
+    expect(gears).toHaveLength(3);
+    for (const [a, b] of [[gears[0]!, gears[1]!], [gears[1]!, gears[2]!]] as const) {
+      expect(a.dir).toBe(-b.dir);
+      expect(a.period / b.period).toBeCloseTo(a.teeth / b.teeth, 6);
+    }
+  });
+
+  test("the clock and the robot are the only things that loop", async ({ page }) => {
+    await lite(page);
+    await page.goto(HOME);
+    await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+    await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+    await page.waitForTimeout(800);
+    const loops = await page.evaluate(() => document.getAnimations()
+      .filter((a) => a.effect?.getTiming().iterations === Infinity)
+      .map((a) => !!((a.effect as KeyframeEffect).target as Element | null)?.closest(".clock, .robot")));
+    expect(loops.length).toBeGreaterThanOrEqual(3);
+    expect(loops.every(Boolean)).toBe(true);
+  });
+});
+
+test("reduced motion: a still, correct clock", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(HOME);
+  await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+  await expect(readout(page)).toHaveText(/^\d\d:\d\d$/);
+  expect(await readout(page).innerText()).toBe(LONDON.format(new Date()).slice(0, 5));
+  await expect(page.locator('[data-hand="second"]')).toBeHidden();
+  await expect(page.locator('[data-hand="minute"]')).toBeVisible();
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+});
+
+test("without JavaScript the content is all there and no wrong time shows", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(HOME);
+  await expect(page.locator("h1")).toHaveText(/AYUSH\s+OLI/);
+  await expect(page.locator(".hero__roles")).toBeVisible();
+  await expect(page.locator(".bar__cta")).toBeVisible();
+  await expect(page.locator(".clock__dial")).toBeVisible();
+  await expect(page.locator(".clock__hands")).toBeHidden();
+  expect(await page.locator("canvas").count()).toBe(0);
+  await expect(page.locator(".bar__lite")).toBeHidden();
+  await expect(page.locator("[data-quote-text]")).toContainText(FALLBACK_QUOTE.text); // never an empty engraving
+  await ctx.close();
+});
+
+// The caseback quote is the same for everyone on a London day and changes at London midnight.
+for (const [iso, next] of [["2026-07-01T12:00:00Z", "2026-07-02T12:00:00Z"], ["2026-01-15T12:00:00Z", "2026-01-16T12:00:00Z"]] as const) {
+  test(`the quote is the day's film line (${iso.slice(0, 10)})`, async ({ page }) => {
+    const seen: string[] = [];
+    for (const d of [iso, next]) {
+      await page.clock.install({ time: new Date(d) });
+      await page.goto(HOME);
+      const want = quoteFor(new Date(d));
+      await expect(page.locator("#contact [data-quote-text]")).toHaveText(`“${want.text}”`);
+      await expect(page.locator("#contact [data-quote-cite]")).toHaveText(`${want.film} (${want.year})`);
+      seen.push(want.text);
+    }
+    expect(seen[0]).not.toBe(seen[1]);
+  });
+}
+
+test("five sections, in order, each reachable from the nav", async ({ page }) => {
+  await page.goto(HOME);
+  const ids = await page.locator("main section[id]").evaluateAll((els) => els.map((e) => e.id));
+  expect(ids).toEqual(["top", "about", "systems", "projects", "run-and-debug", "contact"]);
+  expect(await page.locator('nav[aria-label="Sections"] a').evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(ids.map((id) => `#${id}`));
+});
+
+test("metadata: the homepage is the canonical, indexable page", async ({ page }) => {
+  await page.goto(HOME);
+  await expect(page).toHaveTitle(/^Ayush Oli/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /software engineer/i);
+  await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /\.png$/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.ayusholi.com.np/");
+  expect(await page.locator('meta[name="robots"]').count()).toBe(0);
+});
+
+for (const [width, height] of [[360, 740], [768, 1024], [1440, 900]] as const) {
+  test(`first screen at ${width}px: name, role, clock and contact, no sideways scroll`, async ({ page }, info) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(HOME);
+    await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+    for (const sel of ["h1", ".hero__roles", ".bar__cta"]) {
+      const box = (await page.locator(sel).boundingBox())!;
+      expect(box.y + box.height, sel).toBeLessThanOrEqual(height);
+      expect(box.x + box.width, sel).toBeLessThanOrEqual(width);
+    }
+    const clock = (await page.locator(".clock").boundingBox())!;
+    expect(clock.y + clock.height / 2, "clock centre on screen").toBeLessThanOrEqual(height);
+    for (const url of ["/", "/archive/"]) {
+      await page.goto(url);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), url).toBe(0);
+    }
+    await page.goto(HOME);
+    await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+    await page.screenshot({ path: info.outputPath(`home-${width}.png`) });
+  });
+}
+
+test("no layout shift while the page loads and the clock starts", async ({ page }) => {
+  await page.goto(HOME);
+  await page.waitForTimeout(2500);
+  const cls = await page.evaluate(() => new Promise<number>((resolve) => {
+    let total = 0;
+    new PerformanceObserver((list) => {
+      for (const e of list.getEntries() as (PerformanceEntry & { value: number; hadRecentInput: boolean })[]) if (!e.hadRecentInput) total += e.value;
+    }).observe({ type: "layout-shift", buffered: true });
+    setTimeout(() => resolve(total), 200);
+  }));
+  expect(cls).toBeLessThan(0.05);
+});
+
+// ---------- the exploded movement: stages, keyboard, fallbacks ----------
+const stageOf = (page: Page) => page.locator(".stage").getAttribute("data-stage");
+
+test("each section's anchor lands on its stage, and scrolling back reverses it", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto(HOME);
+  for (const [i, id] of ["top", "about", "systems", "projects", "run-and-debug", "contact"].entries()) {
+    await page.evaluate((id) => window.scrollTo({ top: document.getElementById(id)!.getBoundingClientRect().top + scrollY, behavior: "instant" }), id);
+    await expect.poll(() => stageOf(page)).toBe(String(i));
+    await expect(page.locator(`.bezel__link[data-stage="${i}"]`)).toHaveAttribute("aria-current", "location");
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  await expect.poll(() => stageOf(page)).toBe("0");
+  expect(errors).toEqual([]);
+});
+
+test("old homepage anchors land on the matching section", async ({ page }) => {
+  for (const [i, id] of ["about", "systems", "projects", "run-and-debug", "contact"].entries()) {
+    await page.goto("about:blank"); // old links arrive as fresh page loads
+    await page.goto(`${HOME}#${id}`);
+    await expect.poll(() => stageOf(page)).toBe(String(i + 1));
+  }
+});
+
+test("keyboard: the bezel links move the page and focus stays visible", async ({ page }) => {
+  await page.goto(HOME);
+  for (const i of [1, 2, 3, 4, 5, 0]) {
+    const link = page.locator(`.bezel__link[data-stage="${i}"]`);
+    await link.focus();
+    await expect(link).not.toHaveCSS("outline-style", "none");
+    await page.keyboard.press("Enter");
+    await expect.poll(() => stageOf(page), { timeout: 5000 }).toBe(String(i));
+  }
+  await page.keyboard.press("End");
+  await expect.poll(() => page.evaluate(() => Math.round(scrollY + innerHeight) >= document.documentElement.scrollHeight - 2)).toBe(true);
+  await page.keyboard.press("Home");
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("the live region names the section you arrive in", async ({ page }) => {
+  await page.goto(HOME);
+  await page.evaluate(() => window.scrollTo({ top: document.getElementById("about")!.getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  await expect(page.locator("[data-announce]")).toHaveText("Section 2 of 6: The engineer");
+});
+
+test("crown buttons press in", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" }); // no transition, so the pressed state is immediate
+  await page.goto(HOME);
+  const btn = page.locator(".hero__actions .btn").first();
+  const box = (await btn.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(btn).toHaveCSS("transform", "matrix(1, 0, 0, 1, 0, 2)");
+  await page.mouse.up();
+});
+
+test("Lite view switches to the 2D clock and back, and is remembered for the visit", async ({ page }) => {
+  await page.goto("/?tier=full");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 20_000 });
+  await expect(page.locator(".stage__canvas canvas")).toHaveCount(1);
+  await page.click(".bar__lite");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "2d");
+  await expect(page.locator(".stage__canvas canvas")).toHaveCount(0);
+  await expect(page.locator(".bar__lite")).toHaveAttribute("aria-pressed", "true");
+  await page.reload();
+  await expect(page.locator(".bar__lite")).toHaveAttribute("aria-pressed", "true");
+  await page.click(".bar__lite");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 20_000 });
+});
+
+test("losing the WebGL context drops to 2D without moving the page", async ({ page }) => {
+  await page.goto("/?tier=full");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 20_000 });
+  await page.evaluate(() => window.scrollTo({ top: document.getElementById("about")!.getBoundingClientRect().top + scrollY, behavior: "instant" }));
+  const y = await page.evaluate(() => scrollY);
+  await page.evaluate(() => (document.querySelector(".stage__canvas canvas") as HTMLCanvasElement).getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext());
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "2d");
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await expect(page.locator(".clock__dial")).toBeVisible();
+});
+
+test("reduced motion: a still 3D scene, no smooth scroll, nothing loops", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", /^(still|2d)$/, { timeout: 20_000 });
+  await expect(page.locator("html")).not.toHaveClass(/lenis/);
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.effect?.getTiming().iterations === Infinity).length)).toBe(0);
+});
+
+test("reduced motion: no magnifier button", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(HOME);
+  await page.waitForTimeout(1200);
+  await expect(page.locator("[data-loupe]")).toBeHidden();
+});
+
+test("reduced motion: the robot is still, and the playground still answers", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(HOME);
+  await page.locator("#playground").scrollIntoViewIfNeeded();
+  await expect(page.locator("#robot")).toHaveCount(1);
+  expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
+  await page.click('[data-node="api"]');
+  await expect(page.locator("#pg-content")).toContainText("authentication");
+});
+
+// ---------- change request 3: battery, caseback, mechanism, jewels, loupe ----------
+const go = (page: Page, id: string) => page.evaluate((id) => window.scrollTo({ top: document.getElementById(id)!.getBoundingClientRect().top + scrollY, behavior: "instant" }), id);
+
+test("Run & Debug carries the previous homepage's two cards, word for word", async ({ page }) => {
+  await page.goto(HOME);
+  const rd = page.locator("#run-and-debug");
+  await expect(rd.locator("h2")).toHaveText("Run & Debug");
+  await expect(rd.locator(".rd__card").first()).toContainText("How Things Work");
+  await expect(rd.locator(".rd__card").first()).toContainText("Interactive simulations of how Redis, Kafka and the systems behind modern software actually work.");
+  await expect(rd.getByRole("link", { name: "Read it →" })).toHaveAttribute("href", "/run-and-debug/how-things-works/");
+  await expect(rd.locator('article[aria-label="My Journey"]')).toContainText("A growing collection of things I'm building, learning, seeing and figuring out along the way.");
+  await expect(rd.getByRole("link", { name: "My journey →" })).toHaveAttribute("href", "/run-and-debug/my-journey/");
+  await rd.getByRole("link", { name: "Read it →" }).focus();
+  await expect.poll(() => stageOf(page)).toBe("4");
+});
+
+test("Contact: every engraved line is real text, and the links work", async ({ page, context }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto(HOME);
+  const c = page.locator("#contact");
+  for (const line of ["Ayush Oli · London", "Want to build something together?", "Say hi.", "hello@ayusholi.com.np"]) await expect(c).toContainText(line);
+  await expect(c.locator('a[href="mailto:hello@ayusholi.com.np"]')).toBeVisible();
+  await expect(c.getByRole("link", { name: "GitHub" })).toHaveAttribute("href", "https://github.com/ayusholi");
+  await expect(c.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", "https://www.linkedin.com/in/ayush-o-368a13142");
+  await expect(c.getByRole("link", { name: "CV" })).toHaveAttribute("download", "Ayush-Oli-CV.pdf");
+  await c.locator('a[href^="mailto:"]').focus();
+  await expect.poll(() => stageOf(page)).toBe("5");
+  await page.click("#copy-email");
+  await expect(page.locator("#contact .copy__label")).toHaveText("Copied ✓");
+});
+
+test("the playground works on the homepage, with its robot", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto(HOME);
+  await page.locator("#playground").scrollIntoViewIfNeeded();
+  await expect(page.locator("#playground .wire")).toHaveCount(9);
+  await expect(page.locator("#robot")).toHaveCount(1);
+  await page.click("#robot-btn");
+  await expect(page.locator("#robot-bubble")).not.toHaveText("");
+  await page.click('[data-node="api"]');
+  await expect(page.locator("#pg-content")).toContainText("authentication");
+  await expect(page.locator("#robot")).toHaveAttribute("style", /--lx/);
+  await page.click("#pg-reset");
+  await page.click('[data-scenario="notify"]');
+  await expect(page.locator(".pg__outro")).toBeVisible({ timeout: 15000 });
+  // nothing in the scene sits over the diagram
+  const node = page.locator('[data-node="db"]');
+  const b = (await node.boundingBox())!;
+  expect(await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.closest("[data-node]")?.getAttribute("data-node"), [b.x + b.width / 2, b.y + b.height / 2])).toBe("db");
+  expect(errors).toEqual([]);
+});
+
+// Smooth scroll must never step backwards while the playground slides under a still pointer.
+for (const [label, y] of [["over the playground edge", 640], ["over the panel", 760]] as const) {
+  test(`wheeling through the playground never steps the page backwards (${label})`, async ({ page }) => {
+    await page.addInitScript(() => {
+      const ys: number[] = [];
+      (window as unknown as { __ys: number[] }).__ys = ys;
+      const tick = () => { ys.push(scrollY); requestAnimationFrame(tick); };
+      requestAnimationFrame(tick);
+    });
+    await page.goto(HOME);
+    await page.evaluate(() => scrollTo(0, (document.querySelector(".mech-pg") as HTMLElement).getBoundingClientRect().top + scrollY - 1100));
+    await page.waitForTimeout(600);
+    await page.mouse.move(720, y);
+    await page.evaluate(() => { (window as unknown as { __ys: number[] }).__ys.length = 0; });
+    for (let i = 0; i < 45; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(16); }
+    await page.waitForTimeout(900);
+    const ys = await page.evaluate(() => (window as unknown as { __ys: number[] }).__ys);
+    const back = ys.findIndex((v, i) => i > 0 && v < ys[i - 1]! - 1);
+    expect(back, `scrollY stepped back at frame ${back}: ${ys.slice(Math.max(0, back - 3), back + 3)}`).toBe(-1);
+    expect(ys.at(-1)! - ys[0]!).toBeGreaterThan(1500);
+  });
+}
+
+test("the playground panel hands the wheel back to the page at its end", async ({ page }) => {
+  await page.goto(HOME);
+  await page.locator("#playground").scrollIntoViewIfNeeded();
+  await page.click('[data-scenario="notify"]');
+  await expect(page.locator(".pg__outro")).toBeVisible({ timeout: 15000 });
+  const b = (await page.locator(".pg__panel").boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, Math.min(b.y + b.height / 2, 800));
+  const y0 = await page.evaluate(() => scrollY);
+  for (let i = 0; i < 60; i++) { await page.mouse.wheel(0, 120); await page.waitForTimeout(16); }
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 600);
+});
+
+test("no intro: the first 3D frame is the finished watch, on first and repeat visits", async ({ browser }) => {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  await page.addInitScript(() => {
+    const seen: string[] = [];
+    (window as unknown as { __shown: string[] }).__shown = seen;
+    new MutationObserver((m) => { for (const r of m) if (r.attributeName === "data-shown") seen.push((r.target as HTMLElement).dataset.shown!); })
+      .observe(document, { attributes: true, subtree: true, attributeFilter: ["data-shown"] });
+  });
+  for (let visit = 0; visit < 2; visit++) {
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await page.waitForTimeout(2200);
+    const seen = await page.evaluate(() => (window as unknown as { __shown: string[] }).__shown);
+    expect(seen.length).toBeGreaterThan(0);
+    expect([...new Set(seen)]).toEqual(["0.000"]);
+    expect(await page.evaluate(() => sessionStorage.getItem("home-intro"))).toBeNull();
+  }
+  await ctx.close();
+});
+
+test("the clock readout never shows a placeholder", async ({ page }) => {
+  await page.goto(HOME);
+  await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+  expect(await readout(page).innerText()).toMatch(/^\d\d:\d\d:\d\d$/);
+});
+
+// The watch, the ticker band and the section nav never overlap.
+for (const tier of ["2d", "full"]) {
+  for (const [w, h, scale] of [[1440, 900, 1], [1920, 1080, 1], [1280, 720, 1], [1024, 768, 1], [768, 1024, 1], [375, 667, 1], [1152, 720, 1.25]] as const) {
+    test(`overlay: watch, ticker and nav stay clear (${tier}, ${w}x${h}@${scale})`, async ({ browser }) => {
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
+      const page = await ctx.newPage();
+      await page.goto(`/?tier=${tier}`);
+      if (tier === "full") await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+      const poster = (await page.locator(".stage__poster").boundingBox())!;
+      // (a) the nav ring's controls and labels stay off the watch, crown included (desktop only: the nav is a bar below 1024px)
+      if (w >= 1024) {
+        const watchRight = poster.x + poster.width; // the crown reaches the poster's right edge
+        for (const l of await page.locator(".bezel__link").all()) {
+          expect((await l.boundingBox())!.x, "bezel link clear of the watch").toBeGreaterThanOrEqual(watchRight + 4);
+        }
+        expect(await page.locator(".bezel__label").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity))).toEqual(["0", "0", "0", "0", "0", "0"]);
+      } else {
+        expect(poster.y + poster.height).toBeLessThanOrEqual(h - 52);
+      }
+      // (b) the ticker starts below the watch at the top of the page
+      const ticker = (await page.locator(".ticker").boundingBox())!;
+      expect(ticker.y).toBeGreaterThanOrEqual(poster.y + poster.height - 1);
+      // (c) while the band scrolls over the watch, the watch is on top of it
+      await page.evaluate(() => scrollTo({ top: document.querySelector<HTMLElement>(".ticker")!.getBoundingClientRect().top + scrollY - innerHeight / 2, behavior: "instant" }));
+      await page.waitForTimeout(400);
+      const order = await page.evaluate(() => {
+        document.querySelectorAll<HTMLElement>(".stage__poster, .stage__canvas, .ticker").forEach((e) => { e.style.pointerEvents = "auto"; });
+        const p = document.querySelector(".stage__poster")!.getBoundingClientRect();
+        const t = document.querySelector(".ticker")!.getBoundingClientRect();
+        const x = p.left + p.width / 2, y = Math.min(Math.max(t.top + t.height / 2, p.top + 1), p.bottom - 1);
+        const stack = document.elementsFromPoint(x, y);
+        const iStage = stack.findIndex((e) => e.closest(".stage")), iTicker = stack.findIndex((e) => e.closest(".ticker"));
+        return { iStage, iTicker, overlaps: t.top < p.bottom && t.bottom > p.top };
+      });
+      expect(order.overlaps, "the band crosses the watch at this scroll").toBe(true);
+      if (order.iTicker >= 0) { expect(order.iStage).toBeGreaterThanOrEqual(0); expect(order.iStage).toBeLessThan(order.iTicker); }
+      await ctx.close();
+    });
+  }
+}
+
+test("the mechanism names its parts", async ({ page }) => {
+  await page.goto(HOME);
+  const parts = page.locator('#systems ul[aria-label="Parts of the watch movement"] li');
+  await expect(parts).toContainText(["Mainspring barrel", "Keyless works: ratchet and crown wheel", "Going train", "Centre seconds train", "Escapement: escape wheel, pallet fork, balance", "Balance cock and regulator", "Motion works", "Battery cell", "Jewels and screws"]);
+  await expect(page.locator('#systems ul[aria-label="Also running in the movement"] li')).toHaveText(["Music", "Photography", "Barbering", "Travel"]);
+});
+
+test("the footer reads as on the archive, with the year and a way back up", async ({ page }) => {
+  await page.goto(HOME);
+  const foot = page.locator("footer.foot");
+  await expect(foot).toContainText(`© ${new Date().getFullYear()} Ayush Oli · Nepal → London`);
+  await expect(foot).toContainText("Hand-built: HTML, CSS and a little JS");
+  await expect(foot.getByRole("link", { name: "Previous site →" })).toHaveAttribute("href", /archive/);
+  await expect(foot.getByRole("link", { name: "Back to top ↑" })).toHaveAttribute("href", "#top");
+});
+
+test("every project from the previous homepage is listed with its link", async ({ page }) => {
+  await page.goto(HOME);
+  for (const href of ["/the-terminal/", "https://thechair.flowtiva.co.uk/", "https://hairswagg.com", "https://app.hairswagg.com", "https://alls-legal.co.uk", "https://flowtiva.co.uk"]) {
+    expect(await page.locator(`#projects a[href="${href}"]`).count(), href).toBeGreaterThan(0);
+  }
+  for (const name of ["The Clippr apps", "Broadway Licensing", "TIMEPieces", "TIME.com", "KeplerCloud", "HDL Ecommerce"]) await expect(page.locator("#projects")).toContainText(name);
+  await expect(page.locator("#projects")).toContainText("OTG");
+  await expect(page.locator(".work__item[data-jewel]")).toHaveCount(6);
+});
+
+test.describe("3D movement", () => {
+  test.setTimeout(120_000);
+
+  test("Run & Debug and Contact settle on their poses; the caseback is never half turned", async ({ page }) => {
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await go(page, "run-and-debug");
+    await expect(page.locator(".stage")).toHaveAttribute("data-shown", "0.800", { timeout: 15_000 });
+    await go(page, "contact");
+    await expect(page.locator(".stage")).toHaveAttribute("data-shown", "1.000", { timeout: 15_000 });
+    await go(page, "projects");
+    await expect(page.locator(".stage")).toHaveAttribute("data-shown", "0.600", { timeout: 15_000 });
+  });
+
+  test("after the magnifier has been used, a jewel still opens the real project", async ({ page }) => {
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await go(page, "projects");
+    const btn = page.locator("#projects [data-loupe]");
+    await btn.click();
+    await expect(page.locator("[data-loupe]")).toHaveCount(1); // the copy carries no hooks
+    expect(await page.locator(".loupe .work__item[data-jewel]").count()).toBe(0);
+    await btn.click();
+    await expect(page.locator(".stage")).toHaveAttribute("data-jewels", /\[\[/, { timeout: 20_000 });
+    const pts = JSON.parse((await page.locator(".stage").getAttribute("data-jewels"))!) as [number, number][];
+    const panel = (await page.locator("#projects .panel").boundingBox())!;
+    const i = pts.findIndex(([x]) => x > panel.x + panel.width + 10);
+    await page.mouse.click(pts[i]![0], pts[i]![1]);
+    await expect(page.locator(`#projects .work__item[data-jewel="${i}"] details`)).toHaveAttribute("open", "");
+  });
+
+  test("clicking a jewel opens its project", async ({ page }) => {
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await go(page, "projects");
+    await expect(page.locator(".stage")).toHaveAttribute("data-jewels", /\[\[/, { timeout: 20_000 });
+    const pts = JSON.parse((await page.locator(".stage").getAttribute("data-jewels"))!) as [number, number][];
+    // pick a jewel the panel doesn't cover
+    const panel = (await page.locator("#projects .panel").boundingBox())!;
+    const i = pts.findIndex(([x]) => x > panel.x + panel.width + 10);
+    expect(i).toBeGreaterThanOrEqual(0);
+    await page.mouse.click(pts[i]![0], pts[i]![1]);
+    await expect(page.locator(`.work__item[data-jewel="${i}"] details`)).toHaveAttribute("open", "");
+  });
+
+  test("no loupe or hidden pointer on the watch", async ({ page }) => {
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    const box = (await page.locator(".stage__poster").boundingBox())!;
+    for (const d of [0, 40, 90]) await page.mouse.move(box.x + box.width / 2 + d, box.y + box.height / 2 + d);
+    await expect(page.locator("html")).not.toHaveClass(/loupe-on/);
+    await expect(page.locator(".loupe")).toBeHidden();
+    expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+  });
+});
+
+test("the magnifier lives in Selected work: small, toggled, keyboard-closable, never takes a click", async ({ page }) => {
+  await page.goto(HOME);
+  const btn = page.getByRole("button", { name: /magnifier/i });
+  await expect(btn).toBeVisible();
+  await expect(page.locator("[data-loupe]")).toHaveCount(1);
+  expect(await page.evaluate(() => document.querySelectorAll(".loupe").length)).toBe(1);
+  await btn.scrollIntoViewIfNeeded();
+  await btn.focus();
+  expect(await btn.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
+  await page.keyboard.press("Enter");
+  await expect(btn).toHaveAttribute("aria-pressed", "true");
+  const summary = page.locator("#projects .work__item summary").first();
+  await summary.scrollIntoViewIfNeeded();
+  const b = (await summary.boundingBox())!;
+  await page.mouse.move(b.x + 40, b.y + b.height / 2);
+  await page.mouse.move(b.x + 60, b.y + b.height / 2);
+  await expect(page.locator(".loupe")).toBeVisible();
+  expect((await page.locator(".loupe").boundingBox())!.width).toBeLessThanOrEqual(85);
+  expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("none");
+  await page.mouse.click(b.x + 60, b.y + b.height / 2); // passes through to the summary
+  await expect(page.locator("#projects .work__item details").first()).toHaveAttribute("open", "");
+  await page.keyboard.press("Escape");
+  await expect(btn).toHaveAttribute("aria-pressed", "false");
+  await expect(page.locator(".loupe")).toBeHidden();
+});
+
+test.describe("touch", () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  test("no loupe on touch screens", async ({ page }) => {
+    await page.goto("/?tier=lite");
+    await page.tap(".hero__name");
+    await expect(page.locator(".loupe")).toBeHidden();
+    await expect(page.locator("[data-loupe]")).toBeHidden();
+  });
+});
+
+for (const [width, height] of [[360, 740], [1440, 900]] as const) {
+  test(`every section title is revealed once it's on screen (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(HOME);
+    await page.waitForTimeout(1500);
+    for (const id of ["about", "systems", "projects", "run-and-debug", "contact"]) {
+      await page.locator(`#${id} .sec__title`).scrollIntoViewIfNeeded();
+      await page.evaluate((id) => document.querySelector(`#${id} .sec__title`)!.scrollIntoView({ block: "center" }), id);
+      await expect.poll(() => page.evaluate((id) => {
+        const el = document.querySelector(`#${id} .sec__title-in`)!;
+        return Math.round(el.getBoundingClientRect().top - el.parentElement!.getBoundingClientRect().top);
+      }, id), { message: id }).toBe(0);
+    }
+  });
+}

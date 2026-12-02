@@ -8,6 +8,9 @@ export const PUBLICATION = {
 // The portfolio has its own root layout, so this is a plain link, not a <Link>.
 export const PORTFOLIO_URL = "/";
 
+// The previous homepage, preserved as it was before the redesign.
+export const ARCHIVE_URL = "/archive/";
+
 // Every link to these sections comes from here. Old URLs are stubs in public/.
 // AYUSH.OS, the interactive portfolio. It has its own root layout too.
 export const OS_URL = "/the-terminal/";
