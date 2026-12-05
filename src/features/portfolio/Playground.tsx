@@ -43,22 +43,31 @@ export const Playground = ({ robot = true }: { robot?: boolean }) => (
                 <button type="button" className="robot__btn" id="robot-btn" aria-label="Say hello to the robot">
                   <svg className="robot__svg" viewBox="0 0 80 100" aria-hidden="true">
                     <g className="robot__body-wrap">
-                      <line x1="40" y1="4" x2="40" y2="14" className="robot__stroke"/>
-                      <rect x="35" y="0" width="10" height="8" className="robot__antenna"/>
+                      {/* an original grump: exhaust chimney, half-shut lids, a lopsided smirk, a dented chest */}
+                      <rect x="52" y="-8" width="5" height="5" className="robot__puff"/>
+                      <rect x="51" y="3" width="8" height="12" className="robot__plate"/>
+                      <rect x="49" y="0" width="12" height="4" className="robot__antenna"/>
                       <g className="robot__head">
-                        <rect x="14" y="14" width="52" height="36" className="robot__plate"/>
-                        <rect x="20" y="20" width="40" height="22" className="robot__visor"/>
+                        <rect x="10" y="14" width="60" height="34" className="robot__plate"/>
+                        <rect x="13" y="17" width="3" height="3" className="robot__rivet"/>
+                        <rect x="64" y="17" width="3" height="3" className="robot__rivet"/>
+                        <rect x="16" y="20" width="48" height="15" className="robot__visor"/>
                         <g className="robot__eyes">
-                          <rect x="27" y="26" width="7" height="10" className="robot__eye"/>
-                          <rect x="46" y="26" width="7" height="10" className="robot__eye"/>
+                          <rect x="25" y="24" width="8" height="8" className="robot__eye"/>
+                          <rect x="47" y="24" width="8" height="8" className="robot__eye"/>
                         </g>
+                        <path d="M16 20h48v5l-48 3z" className="robot__lid"/>
+                        <path d="M29 41h15l7-3" className="robot__mouth"/>
                       </g>
-                      <rect x="22" y="54" width="36" height="28" className="robot__plate"/>
-                      <rect x="34" y="61" width="12" height="6" className="robot__light"/>
-                      <g className="robot__arm robot__arm--l"><rect x="9" y="56" width="10" height="20" className="robot__plate"/></g>
-                      <g className="robot__arm robot__arm--r"><rect x="61" y="56" width="10" height="20" className="robot__plate"/></g>
-                      <g className="robot__leg robot__leg--l"><rect x="27" y="84" width="9" height="13" className="robot__plate"/></g>
-                      <g className="robot__leg robot__leg--r"><rect x="44" y="84" width="9" height="13" className="robot__plate"/></g>
+                      <rect x="20" y="52" width="40" height="30" className="robot__plate"/>
+                      <rect x="26" y="58" width="13" height="6" className="robot__light"/>
+                      <path d="M43 72l4 3 6-2" className="robot__dent"/>
+                      <rect x="23" y="76" width="3" height="3" className="robot__rivet"/>
+                      <rect x="54" y="76" width="3" height="3" className="robot__rivet"/>
+                      <g className="robot__arm robot__arm--l"><rect x="9" y="55" width="9" height="19" className="robot__plate"/><rect x="7" y="72" width="13" height="5" className="robot__plate"/></g>
+                      <g className="robot__arm robot__arm--r"><rect x="62" y="55" width="9" height="19" className="robot__plate"/><rect x="60" y="72" width="13" height="5" className="robot__plate"/></g>
+                      <g className="robot__leg robot__leg--l"><rect x="27" y="84" width="8" height="10" className="robot__plate"/><rect x="24" y="93" width="13" height="5" className="robot__plate"/></g>
+                      <g className="robot__leg robot__leg--r"><rect x="45" y="84" width="8" height="10" className="robot__plate"/><rect x="43" y="93" width="13" height="5" className="robot__plate"/></g>
                     </g>
                   </svg>
                 </button>

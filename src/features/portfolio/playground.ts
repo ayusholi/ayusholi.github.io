@@ -5,6 +5,8 @@
 // Everything here is local and deterministic: no network calls,
 // no real traffic, no real agent.
 // =========================================================
+import { linePicker, type LineKey } from "./robot-lines";
+
 export function initPlayground() {
   const diagram = document.getElementById("pg-diagram") as HTMLElement;
 
@@ -232,6 +234,7 @@ export function initPlayground() {
       <h4>Engineering consideration</h4>
       <p>${n.consider}</p>`, true);
     robot.lookAt(id);
+    robot.react(`select:${id}`);
     // stacked layout: bring the details into view if they're below the fold
     const pr = panel.getBoundingClientRect();
     if (window.matchMedia("(max-width: 1000px)").matches && pr.top > window.innerHeight - 120) {
@@ -255,7 +258,7 @@ export function initPlayground() {
   let running: string | null = null;
   const stopScenario = () => {
     runToken++;
-    if (running) robot.observe(false);
+    if (running) { robot.observe(false); robot.react("cancel"); }
     running = null;
     chips.forEach((c) => c.setAttribute("aria-pressed", "false"));
   };
@@ -282,6 +285,7 @@ export function initPlayground() {
     const items = [...content.querySelectorAll<HTMLElement>(".pg__steps li")];
     const trace = content.querySelector("#pg-trace");
     robot.observe(true);
+    robot.react(`start:${key}`);
 
     const show = (i: number) => {
       const s = sc.steps[i] as Step;
@@ -296,6 +300,7 @@ export function initPlayground() {
       // keep the current step in view when the panel scrolls (wide screens)
       if (panel.scrollHeight > panel.clientHeight) panel.scrollTo({ top: (items[i] as HTMLElement).offsetTop - 70, behavior: reduceMotion ? "auto" : "smooth" });
       robot.lookAt(s.at);
+      if (s.tag === "error") robot.react("error");
     };
 
     if (reduceMotion) {
@@ -316,7 +321,7 @@ export function initPlayground() {
     (content.querySelector(".pg__outro") as HTMLElement).hidden = false;
     running = null;
     robot.observe(false);
-    robot.celebrate();
+    robot.celebrate(key);
   };
   chips.forEach((c) => c.addEventListener("click", () => runScenario(c.dataset.scenario as string)));
 
@@ -326,12 +331,13 @@ export function initPlayground() {
   // One loop, one bubble timer; paused when hidden or off-screen.
   // =========================================================
   // The homepage shows the playground without its robot: a still stand-in keeps the calls safe.
-  const robot = !document.getElementById("robot-dock") ? { lookAt: (() => {}) as (id: string | null) => void, observe: (() => {}) as (on: boolean) => void, celebrate() {} } : (() => {
+  const robot = !document.getElementById("robot-dock") ? { lookAt: (() => {}) as (id: string | null) => void, observe: (() => {}) as (on: boolean) => void, react: (() => {}) as (key: string) => void, celebrate: (() => {}) as (key: string) => void } : (() => {
     const dock = byId("robot-dock");
     const el = byId("robot");
     const btn = byId("robot-btn");
     const bubble = byId("robot-bubble");
-    let loopToken = 0, visible = false, watching = false, bubbleTimer = 0, x = 0, workCount = 0, clickCount = 0;
+    let loopToken = 0, visible = false, watching = false, bubbleTimer = 0, x = 0, workCount = 0, beat = 0, hovers = 0, seen = false, hiddenAt = 0, lastUser = -Infinity;
+    let pokes: number[] = [];
 
     const setState = (s: string) => { el.dataset.state = s; };
     const pulse = (cls: string, ms: number) => { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms); };
@@ -339,7 +345,19 @@ export function initPlayground() {
       clearTimeout(bubbleTimer);
       bubble.textContent = text;
       el.classList.add("is-talking");
-      bubbleTimer = window.setTimeout(() => { el.classList.remove("is-talking"); }, ms);
+      bubbleTimer = window.setTimeout(() => { el.classList.remove("is-talking"); delete el.dataset.mood; }, ms);
+    };
+    // Say the next line for what's happening. The visitor's actions always get an answer; the robot's
+    // own chatter (ambient) waits until it's quiet and nobody has done anything for a while.
+    const pick = linePicker();
+    const talk = (key: string, o: { ambient?: boolean; fallback?: LineKey } = {}) => {
+      const now = performance.now();
+      if (o.ambient && (el.classList.contains("is-talking") || now - lastUser < 12000)) return;
+      if (!o.ambient) lastUser = now;
+      const l = pick(key, o.fallback);
+      if (!l) return;
+      if (l.mood) el.dataset.mood = l.mood; else delete el.dataset.mood;
+      say(l.text, Math.max(2400, l.text.length * 55)); // long enough to read
     };
     const moveTo = (nx: number) => {
       const max = Math.max(0, dock.clientWidth - el.offsetWidth);
@@ -358,14 +376,16 @@ export function initPlayground() {
     };
 
     // A deterministic routine; each beat is short, with calm gaps between.
+    // It only comments on some beats (every third pass), so it reads as a mood, not a script.
+    const aside = (key: string) => { if (beat % 3 === 0) talk(key, { ambient: true }); };
     const routine: (() => number | Promise<number>)[] = [
-      () => { setState("idle"); pulse("is-blink", 160); return 2800; },
-      () => { setState("observing"); lookAt("api"); return 2000; },
+      () => { beat++; setState("idle"); pulse("is-blink", 160); aside("idle"); return 2800; },
+      () => { setState("observing"); lookAt("api"); aside("observe:api"); return 2000; },
       () => { setState("idle"); lookAt(null); el.style.setProperty("--tilt", "0deg"); pulse("is-blink", 160); return 3200; },
       () => work(),
-      () => { setState("resting"); lookAt(null); el.style.setProperty("--tilt", "0deg"); return 5200; },
+      () => { setState("resting"); lookAt(null); el.style.setProperty("--tilt", "0deg"); aside("resting"); return 5200; },
       () => { setState("idle"); pulse("is-blink", 160); return 2400; },
-      () => { setState("observing"); lookAt("llm"); return 1800; },
+      () => { setState("observing"); lookAt("llm"); aside("observe:llm"); return 1800; },
       () => { setState("idle"); lookAt(null); el.style.setProperty("--tilt", "0deg"); return 4200; },
     ];
     // WORKING: walk over, send a packet along the first two wires, walk back
@@ -379,7 +399,8 @@ export function initPlayground() {
       el.classList.remove("is-walking");
       if (token !== loopToken) return 0;
       lookAt("client");
-      if (workCount++ % 2 === 0) say("Checking the connections...");
+      const chatty = workCount++ % 2 === 0;
+      if (chatty) talk("workStart", { ambient: true });
       const t = runToken;
       await travel("client", "web", t, 700);
       if (token !== loopToken || running || selected) { packet.classList.remove("is-on"); return 0; }
@@ -388,6 +409,7 @@ export function initPlayground() {
       packet.classList.remove("is-on");
       if (token !== loopToken) return 0;
       pulse("is-hop", 500);
+      if (chatty) talk("workDone", { ambient: true });
       await wait(900);
       el.classList.add("is-walking");
       moveTo(0);
@@ -408,13 +430,20 @@ export function initPlayground() {
     const stop = () => { loopToken++; el.classList.remove("is-walking"); };
 
     if ("IntersectionObserver" in window) {
-      new IntersectionObserver(([entry]) => { visible = !!entry?.isIntersecting; if (visible) start(); else stop(); }).observe(dock);
+      new IntersectionObserver(([entry]) => {
+        visible = !!entry?.isIntersecting;
+        if (visible && !seen) { seen = true; setTimeout(() => talk("firstSeen", { ambient: true }), 900); }
+        if (visible) start(); else stop();
+      }).observe(dock);
     }
-    document.addEventListener("visibilitychange", () => { if (document.hidden) stop(); else start(); });
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) { hiddenAt = performance.now(); stop(); return; }
+      if (visible && hiddenAt && performance.now() - hiddenAt > 30000) talk("welcomeBack");
+      start();
+    });
     window.addEventListener("resize", () => moveTo(x ? 1 : 0));
 
-    // CURIOUS: hover looks toward the pointer, click waves and talks
-    const messages = ["Hi! I'm a tiny robot, not a real agent.", "Taking a closer look.", "Found something interesting.", "Back to building."];
+    // CURIOUS: hover looks toward the pointer (and now and then complains), click waves and talks
     if (finePointer) {
       btn.addEventListener("pointermove", (e) => {
         const r = btn.getBoundingClientRect();
@@ -422,11 +451,15 @@ export function initPlayground() {
         el.style.setProperty("--ly", Math.max(-3, Math.min(3, (e.clientY - r.top - r.height / 3) / 8)).toFixed(2));
       });
       btn.addEventListener("pointerleave", () => lookAt(null));
+      btn.addEventListener("pointerenter", () => { if (++hovers % 3 === 0) talk("hover", { ambient: true }); });
     }
     btn.addEventListener("click", () => {
       setState("curious");
       if (!reduceMotion) pulse("is-wave", 900);
-      say(messages[clickCount++ % messages.length] as string);
+      // five pokes in four seconds is a denial-of-service, as far as it's concerned
+      const now = performance.now();
+      pokes = [...pokes.filter((t) => now - t < 4000), now];
+      talk(pokes.length >= 5 ? "pokeSpam" : "poke");
     });
 
     return {
@@ -437,7 +470,9 @@ export function initPlayground() {
         if (on) { stop(); setState("observing"); el.classList.remove("is-walking"); moveTo(0); }
         else { setState("idle"); lookAt(null); el.style.setProperty("--tilt", "0deg"); start(); }
       },
-      celebrate() { if (!reduceMotion) pulse("is-hop", 500); say("Back to building.", 2000); },
+      // the visitor did something in the playground: a component, a scenario starting, an error, a cancel
+      react(key: string) { if (key === "error" && !reduceMotion) pulse("is-hop", 500); talk(key); },
+      celebrate(key: string) { if (!reduceMotion) pulse("is-hop", 500); talk(`done:${key}`, { fallback: "done" }); },
     };
   })();
 }

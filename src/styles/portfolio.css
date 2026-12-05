@@ -1201,6 +1201,18 @@ html:not(.js-anim) .card--life:hover { transform: translateY(-6px) rotate(-0.6de
 .robot.is-walking .robot__leg--r { animation: step 0.3s ease-in-out -0.3s infinite alternate; }
 .robot.is-hop .robot__body-wrap { animation: hop 0.5s var(--ease); }
 .robot.is-wave .robot__arm--r { animation: wave 0.9s var(--ease); }
+.robot__lid { fill: var(--surface); stroke: var(--border); stroke-width: 2; transform-box: fill-box; transform-origin: top; transition: transform 0.3s var(--ease); }
+.robot__mouth, .robot__dent { fill: none; stroke: var(--border); stroke-width: 2.5; }
+.robot__rivet { fill: var(--border); }
+.robot__puff { fill: var(--muted); opacity: 0; }
+.robot[data-state="idle"] .robot__puff { animation: puff 3.6s ease-out infinite; }
+.robot[data-state="resting"] .robot__lid { transform: scaleY(1.7); }
+.robot[data-state="curious"] .robot__lid { transform: scaleY(0.4); }
+.robot[data-mood="smug"] .robot__lid { transform: scaleY(1.5); }
+.robot[data-mood="sleepy"] .robot__lid { transform: scaleY(2); }
+.robot[data-mood="alarmed"] .robot__lid { transform: scaleY(0.15); }
+.robot[data-mood="alarmed"] .robot__eye { transform: scale(1.2); }
+@keyframes puff { 0%, 55% { opacity: 0; transform: translateY(0); } 70% { opacity: 0.8; } 100% { opacity: 0; transform: translateY(-9px); } }
 @keyframes breathe { 50% { transform: translateY(-1.5px); } }
 @keyframes step { to { transform: translateY(-4px); } }
 @keyframes hop { 40% { transform: translateY(-12px); } }
