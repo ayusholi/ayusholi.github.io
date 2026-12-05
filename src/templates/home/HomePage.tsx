@@ -13,7 +13,7 @@ import { formatRange } from "@/features/os/os-engine";
 import { Playground } from "@/features/portfolio/Playground";
 import { ARCHIVE_URL, HOW_URL, JOURNEY_URL, topicUrl } from "@/lib/site";
 
-const SIDE_QUESTS = [["📷", "Photography"], ["🎸", "Music"], ["🎨", "Creative design"], ["💈", "Barbering"], ["🏍️", "Bikes"]] as const;
+const SIDE_QUESTS = [["👓", "Photography"], ["🎸", "Music"], ["💈", "Barbering"], ["🏍️", "Bikes"]] as const;
 
 // Ids keep the old homepage's anchors so links like /#projects still land.
 const SECTIONS = [
@@ -102,7 +102,7 @@ export const HomePage = () => (
           <div className="hero__spacer" aria-hidden="true" />
           <div className="hero__body">
             <p className="hero__roles">Software engineer <i>/</i> Product builder <i>/</i> AI</p>
-            <p className="hero__intro">Creative Builder by nature, crafted by experience and driven by curiosity.</p>
+            <p className="hero__intro">Engineer working in creative and technical spaces.</p>
             <div className="hero__actions">
               <a href="#projects" className="btn btn--primary">See the work</a>
               <a href="#contact" className="btn">Get in touch</a>
