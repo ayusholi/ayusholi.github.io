@@ -214,6 +214,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     }
     pose(S, dt);
     renderer.render(scene, camera);
+    // from the frame loop, not a timer: a timer can fire before a slow device has drawn the watch whole
+    if (stageEl && "assembling" in stageEl.dataset && now - readyAt > ASSEMBLED * 1000) delete stageEl.dataset.assembling;
     // test hook: where the jewels are on screen at the Work stage
     if (stageEl && stageOf(shown) === 3 && Math.abs(shown - 0.6) < 0.002 && !stageEl.dataset.jewels && now - readyAt > ASSEMBLED * 1000) stageEl.dataset.jewels = JSON.stringify(jewelScreen());
     else if (stageEl && stageOf(shown) !== 3) delete stageEl.dataset.jewels;
@@ -248,7 +250,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     readyAt = performance.now();
     qm = new QualityMonitor(tier, readyAt + ASSEMBLED * 1000); // judge the frame rate once loading and assembly are over
     // the HTML readout joins once the watch is whole, so nothing floats over a half-built movement
-    if (stageEl && tier !== "still") { stageEl.dataset.assembling = ""; setTimeout(() => delete stageEl.dataset.assembling, ASSEMBLED * 1000); }
+    if (stageEl && tier !== "still") stageEl.dataset.assembling = ""; // cleared by the first frame drawn whole (draw)
     o.onReady(tier);
     start();
     // the caseback and battery art: painted when the browser is idle, uploaded before they're seen

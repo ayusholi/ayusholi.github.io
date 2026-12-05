@@ -38,14 +38,14 @@ test("a hot sampler can draw an unlikely token, and the text follows it", () => 
 });
 
 test("the model can copy a fact that's still in its window", () => {
-  assert.equal(text(run("name")), " Ayush.");
+  assert.equal(text(run("name")), " Barry Allen.");
 });
 
 test("a fact pushed out of the window is gone, and the model guesses", () => {
   const s = run("name", { windowSize: "16" });
-  assert.ok(!s.context.includes(" Ayu"));
-  assert.ok(s.dropped.includes(" Ayu"));
-  assert.ok(!text(s).includes("Ayush"));
+  assert.ok(!s.context.includes(" Bar"));
+  assert.ok(s.dropped.includes(" Bar"));
+  assert.ok(!text(s).includes("Barry"));
   assert.ok(s.context.length <= 16);
 });
 

@@ -27,6 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check        # types, lint, tests, then the production build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e     # the built site in a real browser: no-JS, no-WebGL and reduced-motion included
       - uses: actions/upload-pages-artifact@v3
         with:
           path: out

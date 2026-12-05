@@ -29,7 +29,7 @@ export const SCENARIOS = {
   },
   recall: {
     label: "C", title: "Recall",
-    lesson: "The name was said 26 tokens earlier. It's still inside the window, so the model can copy it: “ name is” appeared before, followed by “Ayu”.",
+    lesson: "The name was said 26 tokens earlier. It's still inside the window, so the model can copy it: “ name is” appeared before, followed by “ Bar”.",
     options: {}, play: [ACTIONS.submit("name"), ACTIONS.complete()],
   },
   forget: {

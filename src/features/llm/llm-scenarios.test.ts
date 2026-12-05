@@ -11,8 +11,8 @@ const end = (id: ScenarioId) => {
 test("each scenario shows what its lesson claims", () => {
   assert.equal(text(end("next")), " Paris.");
   assert.ok(end("temperature").stats.offTop >= 1);
-  assert.equal(text(end("recall")), " Ayush.");
-  assert.ok(end("forget").stats.dropped > 0 && !text(end("forget")).includes("Ayush"));
+  assert.equal(text(end("recall")), " Barry Allen.");
+  assert.ok(end("forget").stats.dropped > 0 && !text(end("forget")).includes("Barry"));
   assert.ok(end("invent").stats.unsure >= 1);
 });
 

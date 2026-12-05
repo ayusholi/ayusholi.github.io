@@ -772,6 +772,8 @@ html[data-tier="2d"] .stage:is([data-stage="4"], [data-stage="5"]) .clock { visi
 /* The loupe: a watchmaker's eyeglass for Selected work (desktop, mouse). It never takes a click. */
 .work__loupe { margin: -8px 0 18px; }
 .work__loupe[hidden] { display: none; }
+/* where loupe.ts will show it (same test), hold its place from first paint so Selected work doesn't jump down when it appears */
+@media (hover: hover) and (pointer: fine) and (min-width: 1024px) { .js-anim .work__loupe[hidden] { display: inline-flex; visibility: hidden; } }
 .work__loupe[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
 .loupe {
   position: fixed; left: 0; top: 0; z-index: 40; width: 84px; height: 84px; border-radius: 50%;

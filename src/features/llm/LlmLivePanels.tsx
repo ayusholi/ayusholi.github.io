@@ -37,7 +37,7 @@ export const LlmChallenges = () => {
     <>
       <Challenge
         id="challenge"
-        question="The conversation starts with “My name is Barry Allen” and ends with “What is my name?”. The window holds 16 tokens and the conversation is 29. What does the model answer?"
+        question="The conversation starts with “My name is Barry Allen” and ends with “What is my name?”. The window holds 16 tokens and the conversation is 30. What does the model answer?"
         options={["Barry Allen. It remembers what was said earlier in the chat.", "A plausible name, but not Barry Allen.", "“I don't know”, because the name is missing."]}
         answer={1}
         verdict={() => {

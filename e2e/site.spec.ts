@@ -21,7 +21,7 @@ test("portfolio: entrance, reveal and theme", async ({ page }) => {
   await page.locator("#about .about__lead").scrollIntoViewIfNeeded();
   await expect(page.locator("#about .about__lead")).toHaveClass(/is-in/);
   await expect(page.locator("#nav-links a.is-active")).toHaveAttribute("href", "#about");
-  await expect(page.locator("#pad-name")).toHaveText("About");
+  await expect(page.locator("#pad-name")).toHaveText("Crafts"); // the About key is labelled Crafts
 
 
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");

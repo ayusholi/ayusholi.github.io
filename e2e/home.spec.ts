@@ -427,7 +427,7 @@ test("the mechanism names its parts", async ({ page }) => {
   // each layer of the stack is named as the watch part that does its job
   await expect(page.locator("#systems .mech__assembly h3")).toHaveText(["Mainspring barrel", "Going train", "Motion works", "Battery cell", "Balance cock and regulator", "Escapement"]);
   await expect(page.locator("#systems .mech__role strong")).toHaveText(["Languages", "Backend", "Frontend", "Data", "Infrastructure", "Applied AI"]);
-  await expect(page.locator('#systems ul[aria-label="Side quests"] li')).toContainText(["Photography", "Music", "Creative design", "Barbering", "Bikes"]);
+  await expect(page.locator('#systems ul[aria-label="Side quests"] li')).toContainText(["Photography", "Music", "Barbering", "Bikes"]);
 });
 
 test("the footer reads as on the archive, with the year and a way back up", async ({ page }) => {
@@ -466,6 +466,7 @@ test.describe("3D movement", () => {
   test("after the magnifier has been used, a jewel still opens the real project", async ({ page }) => {
     await page.goto("/?tier=full");
     await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await expect(page.locator(".stage")).not.toHaveAttribute("data-assembling", /.*/, { timeout: 20_000 }); // the watch is whole
     await go(page, "projects");
     const btn = page.locator("#projects [data-loupe]");
     await btn.click();
