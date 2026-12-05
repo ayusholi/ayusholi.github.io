@@ -731,7 +731,6 @@ html:not(.js) .clock__hands { display: none; }
 .work__role, .work__tech { font: 500 12px/1.5 var(--mono); color: var(--grey-text); }
 .work__did { margin: 0; padding-left: 18px; color: var(--ink); }
 .work__links { display: flex; flex-wrap: wrap; gap: 8px 18px; font: 500 13px/1.4 var(--mono); }
-.work__also { margin-top: 16px; font: 500 12px/1.4 var(--mono); color: var(--grey-text); }
 
 /* ---------- Run & Debug ---------- */
 .rd { display: grid; gap: 18px; }

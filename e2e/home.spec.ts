@@ -444,8 +444,8 @@ test("every project from the previous homepage is listed with its link", async (
   for (const href of ["/the-terminal/", "https://thechair.flowtiva.co.uk/", "https://hairswagg.com", "https://app.hairswagg.com", "https://alls-legal.co.uk", "https://flowtiva.co.uk"]) {
     expect(await page.locator(`#projects a[href="${href}"]`).count(), href).toBeGreaterThan(0);
   }
-  for (const name of ["The Clippr apps", "Broadway Licensing", "TIMEPieces", "TIME.com", "KeplerCloud", "HDL Ecommerce"]) await expect(page.locator("#projects")).toContainText(name);
-  await expect(page.locator("#projects")).toContainText("OTG");
+  for (const name of ["The Clippr apps", "TIMEPieces", "TIME.com", "KeplerCloud"]) await expect(page.locator("#projects")).toContainText(name);
+  for (const name of ["Broadway Licensing", "HDL Ecommerce", "OTG"]) await expect(page.locator("#projects")).not.toContainText(name);
   await expect(page.locator(".work__item[data-jewel]")).toHaveCount(6);
 });
 

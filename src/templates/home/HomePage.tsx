@@ -7,7 +7,7 @@ import { CONTACT, RUN_DEBUG } from "@/features/home/contact";
 import { HomeEffects } from "@/features/home/HomeEffects";
 import { MechanicalClock } from "@/features/home/MechanicalClock";
 import { STAGES } from "@/features/home/stage";
-import { ALSO, JEWELS, TECH_ASSEMBLIES, WORK } from "@/features/home/work";
+import { JEWELS, TECH_ASSEMBLIES, WORK } from "@/features/home/work";
 import { PHASES } from "@/features/os/os-content";
 import { formatRange } from "@/features/os/os-engine";
 import { Playground } from "@/features/portfolio/Playground";
@@ -210,7 +210,6 @@ export const HomePage = () => (
                 </li>
               ))}
             </ol>
-            <p className="work__also">{ALSO}</p>
           </div>
         </section>
 

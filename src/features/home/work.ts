@@ -29,12 +29,10 @@ export const WORK: WorkItem[] = [
     links: [{ label: "Explore it", href: OS_URL }],
   },
   client("timecom"),
-  client("hdl"),
   client("keplercloud"),
   client("excitation"),
   { id: "the-chair", name: "The Chair", kind: "Own", what: "A booking app for barbers. I use it to take bookings for my own cuts.", links: [{ label: "thechair.flowtiva.co.uk", href: "https://thechair.flowtiva.co.uk/" }] },
   { id: "alls-legal", name: "Alls Legal", kind: "Own", what: "Website for Alls Legal, a UK legal services business: a solicitor firm's website and appointment-booking experience.", links: [{ label: "alls-legal.co.uk", href: "https://alls-legal.co.uk" }] },
-  client("broadway"),
   client("timepieces"),
   { id: "hairswagg", name: "Hairswagg", kind: "Own", what: "Marketing site for Hairswagg.", links: [{ label: "hairswagg.com", href: "https://hairswagg.com" }] },
   { id: "hairswagg-app", name: "Hairswagg App", kind: "Own", what: "The web app behind Hairswagg.", links: [{ label: "app.hairswagg.com", href: "https://app.hairswagg.com" }] },
@@ -43,10 +41,7 @@ export const WORK: WorkItem[] = [
 ];
 
 /** The six projects set as jewels in the movement, in jewel order (centre, third, fourth, escape, balance, pallet). */
-export const JEWELS = ["ayush-os", "timecom", "hdl", "keplercloud", "excitation", "the-chair"];
-
-// Fusemachines client work with no page of its own on the site.
-export const ALSO = "Also at Fusemachines: OTG.";
+export const JEWELS = ["ayush-os", "timecom", "timepieces", "keplercloud", "excitation", "the-chair"];
 
 // What the Mechanism section lists, as the owner put it.
 /** The stack as parts of the watch: each assembly is a real part of the movement, doing for the watch

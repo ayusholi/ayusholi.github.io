@@ -33,7 +33,7 @@ export const FEATURED = [
 export const PHASES: Phase[] = [
   { id: "web", label: "Web foundations", summary: "Search optimisation, then full-stack and mobile development.", start: { y: 2017, m: 6 }, end: { y: 2020, m: 11 } },
   { id: "product", label: "Full-stack product engineering", summary: "Laravel, React, Next.js and Express products, plus the CI/CD and deployment behind them.", start: { y: 2020, m: 12 }, end: { y: 2022, m: 3 } },
-  { id: "lead", label: "Complex systems & leadership", summary: "TIME, Broadway Licensing and Excitation, then leading an 18–22-engineer team from December 2024.", start: { y: 2022, m: 4 }, end: { y: 2025, m: 8 } },
+  { id: "lead", label: "Complex systems & leadership", summary: "Scaling distributed microservices and event-driven architecture through system design, with Linux automation, containerisation and CI/CD tooling, then leading an 18–22-engineer team from December 2024.", start: { y: 2022, m: 4 }, end: { y: 2025, m: 8 } },
   { id: "ai", label: "AI & independent products", summary: "An MSc in AI in London, and building Apostro and TheClippr.", start: { y: 2025, m: 9 }, end: { y: 2026, m: 11 } },
 ];
 
