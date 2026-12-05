@@ -4,7 +4,6 @@
 // JavaScript or WebGL.
 import type { CSSProperties } from "react";
 import { CONTACT, RUN_DEBUG } from "@/features/home/contact";
-import { HOBBIES, PARTS } from "@/features/home/gears";
 import { HomeEffects } from "@/features/home/HomeEffects";
 import { MechanicalClock } from "@/features/home/MechanicalClock";
 import { STAGES } from "@/features/home/stage";
@@ -13,6 +12,8 @@ import { PHASES } from "@/features/os/os-content";
 import { formatRange } from "@/features/os/os-engine";
 import { Playground } from "@/features/portfolio/Playground";
 import { ARCHIVE_URL, HOW_URL, JOURNEY_URL, topicUrl } from "@/lib/site";
+
+const SIDE_QUESTS = [["📷", "Photography"], ["🎸", "Music"], ["🎨", "Creative design"], ["💈", "Barbering"], ["🏍️", "Bikes"]] as const;
 
 // Ids keep the old homepage's anchors so links like /#projects still land.
 const SECTIONS = [
@@ -150,11 +151,12 @@ export const HomePage = () => (
           <div className="sec__spacer" aria-hidden="true" />
           <div className="panel">
             <SectionHead i={2} />
-            <p className="eng__lead">The parts I build with, and how they fit together.</p>
+            <p className="eng__lead">The parts I build with, as a watch movement: each one does for the watch what it does for a product.</p>
             <div className="mech__assemblies">
               {TECH_ASSEMBLIES.map((a) => (
                 <div key={a.name} className="mech__assembly">
-                  <h3 className="mech__name">{a.name}</h3>
+                  <h3 className="mech__name">{a.part}</h3>
+                  <p className="mech__role"><strong>{a.name}</strong>: {a.role}</p>
                   <ul>
                     {a.parts.map((t) => (
                       <li key={t.name}>{t.explainer ? <a className="link" href={topicUrl(t.explainer)}>{t.name}</a> : t.name}</li>
@@ -164,10 +166,10 @@ export const HomePage = () => (
               ))}
             </div>
             <div className="mech__parts">
-              <h3 className="mech__name">In the movement</h3>
-              <ul aria-label="Parts of the watch movement">{PARTS.map((p) => <li key={p.id}>{p.name}</li>)}</ul>
-              <h3 className="mech__name mech__name--sub">Also running in it</h3>
-              <ul className="mech__hobbies" aria-label="Also running in the movement">{HOBBIES.map((h) => <li key={h.id}>{h.name}</li>)}</ul>
+              <h3 className="mech__name">Side quests including</h3>
+              <ul className="mech__quests" aria-label="Side quests">
+                {SIDE_QUESTS.map(([icon, name]) => <li key={name}><span aria-hidden="true">{icon}</span> {name}</li>)}
+              </ul>
             </div>
           </div>
           {/* the playground: full width, so the diagram has room */}

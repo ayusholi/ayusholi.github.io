@@ -175,10 +175,13 @@ main { position: relative; z-index: 1; }
 html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage__poster :is(.clock__dial, .clock__gear, .clock__notes, .clock__hand, .clock__cap, .clock__circuit) { visibility: hidden; }
 html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage:not([data-stage="0"]) .clock__readout { opacity: 0; }
 .clock__readout { transition: opacity var(--t-reveal) var(--ease-mech); }
+html.boot .clock__readout, .stage[data-assembling] .clock__readout { opacity: 0; } /* the 3D movement is still putting itself together */
 /* 2D tier: the poster settles back behind the panels after the hero */
 html[data-tier="2d"] .stage:is([data-stage="1"], [data-stage="2"], [data-stage="3"]) .stage__poster .clock { opacity: .45; }
 .stage__poster .clock { transition: opacity var(--t-seq) var(--ease-mech); }
 html.boot .stage__poster { visibility: hidden; }
+.stage__canvas canvas { transition: opacity 600ms var(--ease-mech); }
+html:not([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage__canvas canvas { opacity: 0; }
 /* an opaque disc under the faded 2D watch, so the ticker band never reads through it */
 html[data-tier="2d"] .stage__poster::before { content: ""; position: absolute; inset: 6%; border-radius: 50%; background: var(--bg); }
 
@@ -694,6 +697,8 @@ html:not(.js) .clock__hands { display: none; }
 .panel--pg { margin-top: 30vh; }
 .mech__assemblies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; margin: 24px 0 34px; }
 .mech__name { font: 500 11px/1 var(--mono); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin-bottom: 10px; }
+.mech__role { margin: 0 0 10px; font-size: 13px; line-height: 1.45; color: var(--grey-text); }
+.mech__role strong { color: var(--ink); font-weight: 600; }
 .mech__assembly ul, .mech__parts ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 15px; }
 .mech__parts { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); }
 .mech__parts ul { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 20px; font: 500 12px/1.45 var(--mono); color: var(--grey-text); }
@@ -781,9 +786,8 @@ html.loupe-on .loupe { display: block; }
 .mech__assembly li, .mech__parts li { transition: translate var(--t-micro) var(--ease-mech), color var(--t-micro); }
 .mech__assembly li:hover, .mech__parts li:hover { translate: 4px 0; color: var(--ink); }
 .mech__parts li:hover::before { text-shadow: 0 0 8px var(--accent); }
-.mech__name--sub { margin-top: 22px; }
-.mech__parts .mech__hobbies li::before { content: "▣ "; }
-.mech__parts .mech__hobbies li { color: var(--ink); }
+.mech__parts .mech__quests li::before { content: none; }
+.mech__parts .mech__quests li { color: var(--ink); }
 
 /* Footer, written as on the archive */
 .foot { align-items: center; }

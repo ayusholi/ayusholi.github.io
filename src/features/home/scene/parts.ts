@@ -2,6 +2,7 @@
 // tests), the dial from dial.ts, the caseback and battery art from engrave.ts.
 // Clock units (dial radius 404), y down in the data, so scene y = −data y.
 import {
+  DataTexture,
   BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry,
   EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, Shape, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, type Material, type Object3D, type WebGLRenderer,
@@ -52,6 +53,10 @@ const canvasTexture = (renderer: WebGLRenderer, size: number, draw: (g: CanvasRe
   renderer.initTexture(t);
   return t;
 };
+
+/** A white 1×1 stand-in for art painted later: the shader compiles with its texture slot up front,
+ * so swapping the real art in is an upload, not a recompile that would freeze the load animation. */
+const blank = () => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
 
 function wheel(g: Gear, m: Material, q: Q) {
   const r = pitchRadius(g.teeth, g.m);
@@ -167,7 +172,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const stem = new Mesh(new CylinderGeometry(7, 7, 80, 16), m.dark); stem.rotation.z = Math.PI / 2; stem.position.set(440, 0, -46);
   crown.add(crownMesh, stem);
   const caseback = new Group();
-  const backDisc = new Mesh(new CircleGeometry(470, q.seg), new MeshStandardMaterial({ color: "#ffffff", metalness: 0.5, roughness: 0.6 }));
+  const backDisc = new Mesh(new CircleGeometry(470, q.seg), new MeshStandardMaterial({ color: "#ffffff", metalness: 0.5, roughness: 0.6, map: blank() }));
   backDisc.rotation.y = Math.PI; // faces out of the back; readable once the watch turns over
   backDisc.position.z = -106;
   caseback.add(backDisc);
@@ -398,11 +403,9 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     return {
       caseback: (quote: Quote) => {
         (backDisc.material as MeshStandardMaterial).map = canvasTexture(renderer, q.tex, (g) => drawCaseback(g, q.tex, quote, fonts));
-        (backDisc.material as MeshStandardMaterial).needsUpdate = true;
       },
       battery: () => {
         topMat.map = topMat.emissiveMap = canvasTexture(renderer, q.tex / 2, (g) => drawBattery(g, q.tex / 2, fonts));
-        topMat.needsUpdate = true;
       },
     };
   };

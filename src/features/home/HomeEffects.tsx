@@ -160,9 +160,11 @@ export const HomeEffects = () => {
       import("./loupe").then((m) => m.initLoupe()).catch(() => {});
     };
 
-    // after first paint and when the browser is idle, so text and poster come first
+    // the watch is the first thing you see, so start fetching it now (the server text is already painted);
+    // the small widgets wait for the browser to go idle
+    boot();
     const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 300));
-    const go = () => idle(() => { startWidgets(); boot(); });
+    const go = () => idle(startWidgets);
     if (document.readyState === "complete") go();
     else addEventListener("load", go, { once: true });
   }, []);

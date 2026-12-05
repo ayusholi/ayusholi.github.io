@@ -7,7 +7,7 @@ import {
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BALANCE } from "../gears";
 import { londonTime, secondsSinceMidnight } from "../london-time";
-import { SLAB_Z, STAGES, explode, slabZ, stageOf, type Slab } from "../stage";
+import { SLAB_Z, STAGES, clamp01, explode, slabZ, smoother, stageOf, type Slab } from "../stage";
 import { QualityMonitor, type Tier } from "../tier";
 import type { Quote } from "../quotes";
 import { build, materials } from "./parts";
@@ -131,6 +131,13 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   const tau = () => (document.documentElement.classList.contains("lenis") ? 0.05 : 0.09);
   const look = new Vector3(), cellWorld = new Vector3(), jScale = new Vector3();
   let shown = o.progress();
+  // on load the movement assembles itself, one piece after another: the case comes up, the layers land
+  // on the plate from the bottom up, then the dial closes over them. Each piece: 1 = apart, 0 = in place;
+  // all held apart until the first frame is on screen; skipped for still scenes.
+  let readyAt = Infinity;
+  const ASSEMBLY = ["B", "S", "T", "BR", "K", "F1", "F2"] as const, STEP = 0.15, LAND = 0.8;
+  const DIAL_AT = ASSEMBLY.length * STEP + 0.15, ASSEMBLED = DIAL_AT + LAND;
+  const apart = (at: number, dur = LAND) => (tier === "still" ? 0 : 1 - smoother(clamp01(((performance.now() - readyAt) / 1000 - at) / dur)));
   const pose = (S: number, dt: number) => {
     const still = tier === "still";
     const target = o.progress();
@@ -154,15 +161,16 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     // Mechanism: the layers fan out along the arbors, so every pair stays meshed, and break
     // further apart into a labelled diagram while the case drops away behind them
     const fan = e.spread + 0.6 * e.boxes;
-    for (const k of Object.keys(SLAB_Z) as Slab[]) w.slabs[k].position.z = SLAB_Z[k].fan * fan;
-    w.caseGroup.position.z = -240 * e.boxes;
+    const away = (k: Slab) => { const i = ASSEMBLY.indexOf(k as (typeof ASSEMBLY)[number]); return i < 0 ? 0 : 1.6 * apart(0.1 + i * STEP); };
+    for (const k of Object.keys(SLAB_Z) as Slab[]) w.slabs[k].position.z = SLAB_Z[k].fan * (fan + away(k));
+    w.caseGroup.position.z = -240 * Math.max(e.boxes, apart(0, 1.2));
     w.modules(e.boxes, still ? 0 : S);
     const swing = still ? 0 : Math.sin(2 * Math.PI * BALANCE.hz * S) * 1.4;
     w.balance.rotation.z = swing;
     w.fork.rotation.z = w.forkBase + Math.sign(swing) * 0.1;
 
     // Work: jewels ride on the bridge layer and rise off their arbors
-    const jz = slabZ("BR", fan)[1] + 6 + 60 * e.jewelRise, js = 1 + 0.6 * e.jewelRise;
+    const jz = slabZ("BR", fan + away("BR"))[1] + 6 + 60 * e.jewelRise, js = 1 + 0.6 * e.jewelRise;
     jScale.set(js, js, js);
     w.jewelAt.forEach((p, i) => w.jewels.setMatrixAt(i, jm.makeRotationX(Math.PI / 2).scale(jScale).setPosition(p.x, p.y, jz)));
     w.jewels.instanceMatrix.needsUpdate = true;
@@ -170,8 +178,9 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     w.rotorPivot.position.set(-250 * e.rotorSwing, 150 * e.rotorSwing, -80 - 60 * e.rotorSwing);
 
     // Engineer: the dial lifts up and away
-    w.dialGroup.position.set(0, 330 * e.dialLift, 260 * e.dialLift);
-    w.dialGroup.rotation.x = -deg(38) * e.dialLift;
+    const a = apart(DIAL_AT), lift = Math.max(e.dialLift, a);
+    w.dialGroup.position.set(0, 330 * lift, 260 * lift + 200 * a);
+    w.dialGroup.rotation.x = -deg(38) * lift;
     w.bezel.rotation.z = -shown * Math.PI * 0.5;
 
     // Run & Debug: the cell rises out of the movement and turns to you
@@ -193,7 +202,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
 
   // ---------- loop ----------
   let raf = 0, running = false, last = 0, visible = true;
-  const qm = new QualityMonitor(tier, performance.now());
+  let qm = new QualityMonitor(tier, performance.now());
   const draw = (now: number) => {
     raf = requestAnimationFrame(draw);
     const S = Date.now() / 1000 + offset;
@@ -206,7 +215,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     pose(S, dt);
     renderer.render(scene, camera);
     // test hook: where the jewels are on screen at the Work stage
-    if (stageEl && stageOf(shown) === 3 && Math.abs(shown - 0.6) < 0.002 && !stageEl.dataset.jewels) stageEl.dataset.jewels = JSON.stringify(jewelScreen());
+    if (stageEl && stageOf(shown) === 3 && Math.abs(shown - 0.6) < 0.002 && !stageEl.dataset.jewels && now - readyAt > ASSEMBLED * 1000) stageEl.dataset.jewels = JSON.stringify(jewelScreen());
     else if (stageEl && stageOf(shown) !== 3) delete stageEl.dataset.jewels;
     const next = last && !o.pinned ? qm.sample(now, now - last) : null;
     last = now;
@@ -225,7 +234,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   const io = new IntersectionObserver(([en]) => { visible = !!en?.isIntersecting; if (visible) start(); else stop(); });
   io.observe(host.closest(".movement") ?? host);
 
+  let art: ReturnType<typeof w.paintArt> | null = null;
   try {
+    art = w.paintArt();
+    art.battery(); // small and in view from the first frame; the caseback waits (below)
     await renderer.compileAsync(scene, camera);
     pose(Date.now() / 1000 + offset, 1);
     renderer.render(scene, camera);
@@ -233,10 +245,15 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     fail();
   }
   if (!failed) {
+    readyAt = performance.now();
+    qm = new QualityMonitor(tier, readyAt + ASSEMBLED * 1000); // judge the frame rate once loading and assembly are over
+    // the HTML readout joins once the watch is whole, so nothing floats over a half-built movement
+    if (stageEl && tier !== "still") { stageEl.dataset.assembling = ""; setTimeout(() => delete stageEl.dataset.assembling, ASSEMBLED * 1000); }
     o.onReady(tier);
     start();
     // the caseback and battery art: painted when the browser is idle, uploaded before they're seen
-    idle(() => { if (failed || disposed) return; const art = w.paintArt(); art.battery(); art.caseback(o.quote); lastStill = ""; });
+    // (held until the watch has assembled, so the upload can't stutter the animation)
+    setTimeout(() => idle(() => { if (failed || disposed || !art) return; art.caseback(o.quote); lastStill = ""; }), ASSEMBLED * 1000);
   }
 
   return {

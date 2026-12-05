@@ -3,8 +3,8 @@
 export const STAGES = ["Clockwork", "Engineer", "Mechanism", "Work", "Run & Debug", "Contact"] as const;
 const N = STAGES.length - 1;
 
-const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
-const smoother = (x: number) => x * x * x * (x * (x * 6 - 15) + 10); // C2: no jolt at either end
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const smoother = (x: number) => x * x * x * (x * (x * 6 - 15) + 10); // C2: no jolt at either end
 
 /** 0 at the first section's anchor … 1 at the last; linear between. */
 export function progressAt(y: number, anchors: number[]) {

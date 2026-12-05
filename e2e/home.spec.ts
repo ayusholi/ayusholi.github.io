@@ -424,9 +424,10 @@ for (const tier of ["2d", "full"]) {
 
 test("the mechanism names its parts", async ({ page }) => {
   await page.goto(HOME);
-  const parts = page.locator('#systems ul[aria-label="Parts of the watch movement"] li');
-  await expect(parts).toContainText(["Mainspring barrel", "Keyless works: ratchet and crown wheel", "Going train", "Centre seconds train", "Escapement: escape wheel, pallet fork, balance", "Balance cock and regulator", "Motion works", "Battery cell", "Jewels and screws"]);
-  await expect(page.locator('#systems ul[aria-label="Also running in the movement"] li')).toHaveText(["Music", "Photography", "Barbering", "Travel"]);
+  // each layer of the stack is named as the watch part that does its job
+  await expect(page.locator("#systems .mech__assembly h3")).toHaveText(["Mainspring barrel", "Going train", "Motion works", "Battery cell", "Balance cock and regulator", "Escapement"]);
+  await expect(page.locator("#systems .mech__role strong")).toHaveText(["Languages", "Backend", "Frontend", "Data", "Infrastructure", "Applied AI"]);
+  await expect(page.locator('#systems ul[aria-label="Side quests"] li')).toContainText(["Photography", "Music", "Creative design", "Barbering", "Bikes"]);
 });
 
 test("the footer reads as on the archive, with the year and a way back up", async ({ page }) => {

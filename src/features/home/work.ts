@@ -49,11 +49,13 @@ export const JEWELS = ["ayush-os", "timecom", "hdl", "keplercloud", "excitation"
 export const ALSO = "Also at Fusemachines: OTG.";
 
 // What the Mechanism section lists, as the owner put it.
-export const TECH_ASSEMBLIES: { name: string; parts: { name: string; explainer?: string }[] }[] = [
-  { name: "Languages", parts: [{ name: "TypeScript" }, { name: "JavaScript" }, { name: "Python" }, { name: "Go" }] },
-  { name: "Backend", parts: [{ name: "Node.js" }, { name: "NestJS" }, { name: "Express" }] },
-  { name: "Frontend", parts: [{ name: "React" }, { name: "Next.js" }] },
-  { name: "Data", parts: [{ name: "PostgreSQL", explainer: "databases" }, { name: "Redis", explainer: "redis" }, { name: "MongoDB", explainer: "databases" }] },
-  { name: "Infrastructure", parts: [{ name: "Docker", explainer: "docker" }, { name: "Kubernetes", explainer: "kubernetes" }, { name: "AWS" }, { name: "GCP" }] },
-  { name: "Applied AI", parts: [{ name: "AI agents", explainer: "ai-agents" }, { name: "RAG", explainer: "rag" }, { name: "LLM integrations", explainer: "llms" }] },
+/** The stack as parts of the watch: each assembly is a real part of the movement, doing for the watch
+ * what that layer does for a product. */
+export const TECH_ASSEMBLIES: { part: string; name: string; role: string; parts: { name: string; explainer?: string }[] }[] = [
+  { part: "Mainspring barrel", name: "Languages", role: "Stores the energy everything else runs on.", parts: [{ name: "TypeScript" }, { name: "JavaScript" }, { name: "Python" }, { name: "Go" }] },
+  { part: "Going train", name: "Backend", role: "Carries that power through the whole movement.", parts: [{ name: "Node.js" }, { name: "NestJS" }, { name: "Express" }] },
+  { part: "Motion works", name: "Frontend", role: "Turns it into the hands you actually read.", parts: [{ name: "React" }, { name: "Next.js" }] },
+  { part: "Battery cell", name: "Data", role: "Holds the charge while nothing is moving.", parts: [{ name: "PostgreSQL", explainer: "databases" }, { name: "Redis", explainer: "redis" }, { name: "MongoDB", explainer: "databases" }] },
+  { part: "Balance cock and regulator", name: "Infrastructure", role: "Keeps the beat steady and sets the rate.", parts: [{ name: "Docker", explainer: "docker" }, { name: "Kubernetes", explainer: "kubernetes" }, { name: "AWS" }, { name: "GCP" }] },
+  { part: "Escapement", name: "Applied AI", role: "Decides, tick by tick, what gets let through.", parts: [{ name: "AI agents", explainer: "ai-agents" }, { name: "RAG", explainer: "rag" }, { name: "LLM integrations", explainer: "llms" }] },
 ];
