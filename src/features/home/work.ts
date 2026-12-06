@@ -34,6 +34,7 @@ export const WORK: WorkItem[] = [
   { id: "the-chair", name: "The Chair", kind: "Own", what: "A booking app for barbers. I use it to take bookings for my own cuts.", links: [{ label: "thechair.flowtiva.co.uk", href: "https://thechair.flowtiva.co.uk/" }] },
   { id: "alls-legal", name: "Alls Legal", kind: "Own", what: "Website for Alls Legal, a UK legal services business: a solicitor firm's website and appointment-booking experience.", links: [{ label: "alls-legal.co.uk", href: "https://alls-legal.co.uk" }] },
   client("timepieces"),
+  { id: "toccara", name: "Toccara", kind: "Own", what: "Toccara's website.", links: [{ label: "toccaara.vercel.app", href: "https://toccaara.vercel.app" }] },
   { id: "hairswagg", name: "Hairswagg", kind: "Own", what: "Marketing site for Hairswagg.", links: [{ label: "hairswagg.com", href: "https://hairswagg.com" }] },
   { id: "hairswagg-app", name: "Hairswagg App", kind: "Own", what: "The web app behind Hairswagg.", links: [{ label: "app.hairswagg.com", href: "https://app.hairswagg.com" }] },
   { id: "flowtiva", name: "Flowtiva", kind: "Own", what: "Flowtiva's company site, the home of my products.", links: [{ label: "flowtiva.co.uk", href: "https://flowtiva.co.uk" }] },
