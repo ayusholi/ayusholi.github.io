@@ -1,0 +1,13 @@
+{
+  "name": "Ayush Oli",
+  "footerLine": "Ayush Oli · Nepal → London",
+  "email": "hello@ayusholi.com.np",
+  "github": "https://github.com/ayusholi",
+  "linkedin": "https://www.linkedin.com/in/ayush-o-368a13142",
+  "cv": { "url": "/docs/ayush-oli-cv.pdf", "filename": "Ayush-Oli-CV.pdf" },
+  "publication": {
+    "name": "How Things Work",
+    "tagline": "Everything has a mechanism.",
+    "url": "https://www.ayusholi.com.np/run-and-debug/how-things-works/"
+  }
+}

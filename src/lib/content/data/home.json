@@ -1,0 +1,43 @@
+{
+  "sections": [
+    { "id": "top", "title": "The clockwork" },
+    { "id": "about", "title": "The engineer" },
+    { "id": "systems", "title": "The mechanism" },
+    { "id": "projects", "title": "Selected work" },
+    { "id": "run-and-debug", "title": "Run & Debug" },
+    { "id": "contact", "title": "The next movement" }
+  ],
+  "hero": {
+    "roles": ["Software engineer", "Product builder", "AI"],
+    "intro": "Engineer working in creative and technical spaces."
+  },
+  "spans": ["Full-stack development", "Backend engineering", "Distributed systems", "Technical Leader", "Product development", "Applied AI and agentic systems"],
+  "engineer": {
+    "years": 8,
+    "yearsLabel": "years building software",
+    "lead": "Building software, leading engineering teams and turning ideas into products.",
+    "founder": "The Spray apps: product owner, from idea to launch, including the AI-powered features.",
+    "education": "MSc Artificial Intelligence Technology, Northumbria University, London (2025–2026). BSc Information Technology, ISMT College, Kathmandu (University of Sunderland).",
+    "beyondCode": "A self-taught barber, a street and landscape photographer, and I play guitar and sing."
+  },
+  "mechanismLead": "The parts I build with, as a watch movement: each one does for the watch what it does for a product.",
+  "sideQuests": [
+    { "icon": "👓", "name": "Photography" },
+    { "icon": "🎸", "name": "Music" },
+    { "icon": "💈", "name": "Barbering" },
+    { "icon": "🏍️", "name": "Bikes" }
+  ],
+  "playground": {
+    "lead": "How I think about the products I build.",
+    "note": "An *illustrative* architecture for a booking product with an AI assistant. It isn't a diagram of any specific live system, and nothing here is real traffic. Pick a component, or run a scenario.",
+    "deeper": "Go deeper: how Redis, Kafka and friends actually work ↗"
+  },
+  "runDebug": {
+    "run": { "title": "How Things Work", "text": "Interactive simulations of how Redis, Kafka and the systems behind modern software actually work.", "link": "Read it →" },
+    "debug": { "label": "My Journey", "text": "A growing collection of things I'm building, learning, seeing and figuring out along the way.", "link": "My journey →" }
+  },
+  "contact": {
+    "lead": ["Want to build something together?", "Say hi."],
+    "maker": "Ayush Oli · London"
+  }
+}

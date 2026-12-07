@@ -26,7 +26,7 @@ src/
     portfolio/  run-and-debug/    the original page scripts, ported and typed
   components/   reusable presentation with no domain knowledge
   lib/          content catalogue, simulation runtime, fonts, site constants
-  styles/       portfolio.css (no Tailwind) and how.css (Tailwind layer)
+  styles/       portfolio.css, home.css, os.css and publication.css (Tailwind layer)
 public/         served as-is: images/, favicon, redirects for old URLs
 source-images/  full-size originals. Not served; images/web are the resized copies
 docs/reference/ reference material
@@ -77,17 +77,40 @@ full state after one transition, plus anything that moved during it.
 Tailwind utilities override the component layer. Avoid naming a component class
 after a utility (`block`, `hidden`, `flex`): the utility wins.
 
+## Editing content
+
+Content is JSON in `src/lib/content/data/`; components only lay it out.
+
+| File | What it holds |
+| --- | --- |
+| `site.json` | name, emails, GitHub, LinkedIn, CV, publication name |
+| `home.json` | homepage copy |
+| `work.json` | selected work and the stack parts (`{"client": id}` reads a project from `os.json`) |
+| `os.json` | the terminal: career, projects, technologies, log, products |
+| `archive.json` | `/archive/` |
+| `journey.json` | `/run-and-debug/my-journey/` |
+| `topics.json`, `collections.json` | the How Things Work catalogue (validated at build) |
+| `quotes.json` | the watch's daily film quote |
+
+In `archive.json` and `journey.json`, `*word*` marks emphasis; HTML is not interpreted.
+Page titles and meta descriptions are still in each `app/` layout, and simulation
+narration and article prose stay with their code.
+
+A backend can replace these files by writing the same shapes before `npm run build`.
+Whatever goes into the build is public, so never put private fields in them.
+
 ## Adding a topic
 
-1. Add or update its entry in `src/lib/content/topics.ts`, and a drawing in
-   `components/topics/TopicPreview.tsx`. It now appears on the homepage, and at
-   `/run-and-debug/how-things-works/topics/<slug>`, as "On the drawing board".
+1. Add its entry in `src/lib/content/data/topics.json`, a drawing in
+   `components/topics/TopicPreview.tsx`, and its route
+   `src/app/(how)/run-and-debug/how-things-works/topics/<slug>/page.tsx` (copy a
+   neighbour). Without `Article`, the page reads "On the drawing board".
 2. Write `src/features/<slug>/<slug>-engine.ts` with tests. Start here: if the
    model is wrong, nothing else matters.
 3. Add `<slug>-content.ts`, with a `describe(frame)` that narrates from the frame's
    state, then the views (`SystemDiagram` suits node graphs, plain components the rest).
-4. Write the page template in `src/templates/how/topics/<Slug>Article.tsx`, and register
-   it in `registry.tsx` and `published.ts`. Then set `status: "published"` with learning
+4. Write the page template in `src/templates/how/topics/<Slug>Article.tsx`, and pass it
+   as `Article` in the topic's route. Then set `status: "published"` with learning
    objectives. The tests fail if these disagree, or if a plate row doesn't fill twelve columns.
 
 ## House rules

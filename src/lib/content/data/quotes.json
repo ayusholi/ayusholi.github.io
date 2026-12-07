@@ -1,0 +1,427 @@
+[
+  {
+    "text": "Get busy living, or get busy dying.",
+    "film": "The Shawshank Redemption",
+    "year": 1994
+  },
+  {
+    "text": "Hope is a good thing, maybe the best of things.",
+    "film": "The Shawshank Redemption",
+    "year": 1994
+  },
+  {
+    "text": "It ain't about how hard you hit. It's about how hard you can get hit and keep moving forward.",
+    "film": "Rocky Balboa",
+    "year": 2006
+  },
+  {
+    "text": "Why do we fall, sir? So that we can learn to pick ourselves up.",
+    "film": "Batman Begins",
+    "year": 2005
+  },
+  {
+    "text": "Do not go gentle into that good night.",
+    "film": "Interstellar",
+    "year": 2014
+  },
+  {
+    "text": "Life finds a way.",
+    "film": "Jurassic Park",
+    "year": 1993
+  },
+  {
+    "text": "Just keep swimming.",
+    "film": "Finding Nemo",
+    "year": 2003
+  },
+  {
+    "text": "There's some good in this world, Mr. Frodo, and it's worth fighting for.",
+    "film": "The Lord of the Rings: The Two Towers",
+    "year": 2002
+  },
+  {
+    "text": "I can't carry it for you, but I can carry you!",
+    "film": "The Lord of the Rings: The Return of the King",
+    "year": 2003
+  },
+  {
+    "text": "Don't ever let somebody tell you you can't do something.",
+    "film": "The Pursuit of Happyness",
+    "year": 2006
+  },
+  {
+    "text": "With great power comes great responsibility.",
+    "film": "Spider-Man",
+    "year": 2002
+  },
+  {
+    "text": "It's not who you are underneath, it's what you do that defines you.",
+    "film": "Batman Begins",
+    "year": 2005
+  },
+  {
+    "text": "You either die a hero, or you live long enough to see yourself become the villain.",
+    "film": "The Dark Knight",
+    "year": 2008
+  },
+  {
+    "text": "A hero can be anyone.",
+    "film": "The Dark Knight Rises",
+    "year": 2012
+  },
+  {
+    "text": "I can do this all day.",
+    "film": "Captain America: The First Avenger",
+    "year": 2011
+  },
+  {
+    "text": "It is not our abilities that show what we truly are. It is our choices.",
+    "film": "Harry Potter and the Chamber of Secrets",
+    "year": 2002
+  },
+  {
+    "text": "Even the smallest person can change the course of the future.",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "You must do what you feel is right, of course.",
+    "film": "Star Wars: A New Hope",
+    "year": 1977
+  },
+  {
+    "text": "Every man dies. Not every man really lives.",
+    "film": "Braveheart",
+    "year": 1995
+  },
+  {
+    "text": "I am Iron Man.",
+    "film": "Iron Man",
+    "year": 2008
+  },
+  {
+    "text": "There is no spoon.",
+    "film": "The Matrix",
+    "year": 1999
+  },
+  {
+    "text": "Free your mind.",
+    "film": "The Matrix",
+    "year": 1999
+  },
+  {
+    "text": "The needs of the many outweigh the needs of the few.",
+    "film": "Star Trek II: The Wrath of Khan",
+    "year": 1982
+  },
+  {
+    "text": "All those moments will be lost in time, like tears in rain.",
+    "film": "Blade Runner",
+    "year": 1982
+  },
+  {
+    "text": "Carpe diem. Seize the day, boys. Make your lives extraordinary.",
+    "film": "Dead Poets Society",
+    "year": 1989
+  },
+  {
+    "text": "Oh yes, the past can hurt. But you can either run from it, or learn from it.",
+    "film": "The Lion King",
+    "year": 1994
+  },
+  {
+    "text": "The flower that blooms in adversity is the most rare and beautiful of all.",
+    "film": "Mulan",
+    "year": 1998
+  },
+  {
+    "text": "Our lives are defined by opportunities, even the ones we miss.",
+    "film": "The Curious Case of Benjamin Button",
+    "year": 2008
+  },
+  {
+    "text": "You are who you choose to be.",
+    "film": "The Iron Giant",
+    "year": 1999
+  },
+  {
+    "text": "I'm gonna make him an offer he can't refuse.",
+    "film": "The Godfather",
+    "year": 1972
+  },
+  {
+    "text": "The greatest thing you'll ever learn is just to love and be loved in return.",
+    "film": "Moulin Rouge!",
+    "year": 2001
+  },
+  {
+    "text": "You are not your job. You're not how much money you have in the bank.",
+    "film": "Fight Club",
+    "year": 1999
+  },
+  {
+    "text": "It's only after we've lost everything that we're free to do anything.",
+    "film": "Fight Club",
+    "year": 1999
+  },
+  {
+    "text": "Are you watching closely?",
+    "film": "The Prestige",
+    "year": 2006
+  },
+  {
+    "text": "A man's got to know his limitations.",
+    "film": "Magnum Force",
+    "year": 1973
+  },
+  {
+    "text": "I am inevitable.",
+    "film": "Avengers: Endgame",
+    "year": 2019
+  },
+  {
+    "text": "Roads? Where we're going, we don't need roads.",
+    "film": "Back to the Future",
+    "year": 1985
+  },
+  {
+    "text": "The greatest trick the Devil ever pulled was convincing the world he didn't exist.",
+    "film": "The Usual Suspects",
+    "year": 1995
+  },
+  {
+    "text": "Today, I consider myself the luckiest man on the face of the Earth.",
+    "film": "The Pride of the Yankees",
+    "year": 1942
+  },
+  {
+    "text": "As you wish.",
+    "film": "The Princess Bride",
+    "year": 1987
+  },
+  {
+    "text": "You have my sword.",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "I would rather share one lifetime with you than face all the ages of this world alone.",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "I'll be right here.",
+    "film": "E.T. the Extra-Terrestrial",
+    "year": 1982
+  },
+  {
+    "text": "You complete me.",
+    "film": "Jerry Maguire",
+    "year": 1996
+  },
+  {
+    "text": "You is kind. You is smart. You is important.",
+    "film": "The Help",
+    "year": 2011
+  },
+  {
+    "text": "I think this is the beginning of a beautiful friendship.",
+    "film": "Casablanca",
+    "year": 1942
+  },
+  {
+    "text": "My friends, you bow to no one.",
+    "film": "The Lord of the Rings: The Return of the King",
+    "year": 2003
+  },
+  {
+    "text": "After all, tomorrow is another day!",
+    "film": "Gone with the Wind",
+    "year": 1939
+  },
+  {
+    "text": "Keep your friends close, but your enemies closer.",
+    "film": "The Godfather Part II",
+    "year": 1974
+  },
+  {
+    "text": "Never hate your enemies. It affects your judgment.",
+    "film": "The Godfather Part III",
+    "year": 1990
+  },
+  {
+    "text": "You can't handle the truth!",
+    "film": "A Few Good Men",
+    "year": 1992
+  },
+  {
+    "text": "Greed, for lack of a better word, is good.",
+    "film": "Wall Street",
+    "year": 1987
+  },
+  {
+    "text": "You talkin' to me?",
+    "film": "Taxi Driver",
+    "year": 1976
+  },
+  {
+    "text": "Go ahead, make my day.",
+    "film": "Sudden Impact",
+    "year": 1983
+  },
+  {
+    "text": "When you have to shoot, shoot. Don't talk.",
+    "film": "The Good, the Bad and the Ugly",
+    "year": 1966
+  },
+  {
+    "text": "Frankly, my dear, I don't give a damn.",
+    "film": "Gone with the Wind",
+    "year": 1939
+  },
+  {
+    "text": "I'm as mad as hell, and I'm not going to take this anymore!",
+    "film": "Network",
+    "year": 1976
+  },
+  {
+    "text": "Do or do not. There is no try.",
+    "film": "The Empire Strikes Back",
+    "year": 1980
+  },
+  {
+    "text": "Never tell me the odds!",
+    "film": "The Empire Strikes Back",
+    "year": 1980
+  },
+  {
+    "text": "You shall not pass!",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "No, I am your father.",
+    "film": "The Empire Strikes Back",
+    "year": 1980
+  },
+  {
+    "text": "They may take our lives, but they'll never take our freedom!",
+    "film": "Braveheart",
+    "year": 1995
+  },
+  {
+    "text": "I'll be back.",
+    "film": "The Terminator",
+    "year": 1984
+  },
+  {
+    "text": "I coulda been a contender.",
+    "film": "On the Waterfront",
+    "year": 1954
+  },
+  {
+    "text": "I see you.",
+    "film": "Avatar",
+    "year": 2009
+  },
+  {
+    "text": "What we do in life echoes in eternity.",
+    "film": "Gladiator",
+    "year": 2000
+  },
+  {
+    "text": "All we have to decide is what to do with the time that is given us.",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "Here's looking at you, kid.",
+    "film": "Casablanca",
+    "year": 1942
+  },
+  {
+    "text": "I'm the king of the world!",
+    "film": "Titanic",
+    "year": 1997
+  },
+  {
+    "text": "To me, you are perfect.",
+    "film": "Love Actually",
+    "year": 2003
+  },
+  {
+    "text": "Nobody puts Baby in a corner.",
+    "film": "Dirty Dancing",
+    "year": 1987
+  },
+  {
+    "text": "The stuff that dreams are made of.",
+    "film": "The Maltese Falcon",
+    "year": 1941
+  },
+  {
+    "text": "I am big! It's the pictures that got small.",
+    "film": "Sunset Boulevard",
+    "year": 1950
+  },
+  {
+    "text": "What we've got here is failure to communicate.",
+    "film": "Cool Hand Luke",
+    "year": 1967
+  },
+  {
+    "text": "Houston, we have a problem.",
+    "film": "Apollo 13",
+    "year": 1995
+  },
+  {
+    "text": "May the Force be with you.",
+    "film": "Star Wars: A New Hope",
+    "year": 1977
+  },
+  {
+    "text": "You make me want to be a better man.",
+    "film": "As Good as It Gets",
+    "year": 1997
+  },
+  {
+    "text": "You mustn't be afraid to dream a little bigger, darling.",
+    "film": "Inception",
+    "year": 2010
+  },
+  {
+    "text": "Some men just want to watch the world burn.",
+    "film": "The Dark Knight",
+    "year": 2008
+  },
+  {
+    "text": "It's a dangerous business, Frodo, going out your door.",
+    "film": "The Lord of the Rings: The Fellowship of the Ring",
+    "year": 2001
+  },
+  {
+    "text": "The world is not in your books and maps. It's out there.",
+    "film": "The Hobbit: An Unexpected Journey",
+    "year": 2012
+  },
+  {
+    "text": "It's not the years, honey. It's the mileage.",
+    "film": "Raiders of the Lost Ark",
+    "year": 1981
+  },
+  {
+    "text": "The first rule of Fight Club is: you do not talk about Fight Club.",
+    "film": "Fight Club",
+    "year": 1999
+  },
+  {
+    "text": "Why so serious?",
+    "film": "The Dark Knight",
+    "year": 2008
+  },
+  {
+    "text": "I am the master of my fate. I am the captain of my soul.",
+    "film": "Invictus",
+    "year": 2009
+  }
+]

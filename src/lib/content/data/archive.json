@@ -1,0 +1,81 @@
+{
+  "osApps": ["CAREER.EXE", "PROJECTS.DB", "STACK.MAP", "ENGINEERING.LOG", "FOUNDER.MODE"],
+  "levels": [
+    { "id": "about", "label": "Crafts" },
+    { "id": "skills", "label": "Skills" },
+    { "id": "projects", "label": "My work" },
+    { "id": "systems", "label": "Systems" },
+    { "id": "founder", "label": "Founder" },
+    { "id": "experience", "label": "Experience" },
+    { "id": "life", "label": "Life" },
+    { "id": "run-and-debug", "label": "Run & Debug" },
+    { "id": "contact", "label": "Contact" }
+  ],
+  "hero": {
+    "headline": "Product Engineer",
+    "headlineAfter": " — AI",
+    "sub": "From Nepal, based in London. I build products end to end, from architecture to the last pixel."
+  },
+  "marquee": "React ✦ Next.js ✦ TypeScript ✦ NestJS ✦ Python ✦ LLMs & RAG ✦ MCP Servers ✦ Go ✦ Docker ✦ AWS ✦ ",
+  "aboutLead": "My *swiss army knife* is *system design*, *AI and agentic platforms*, *distributed systems & event-driven architecture* and *infrastructure* with a product mindset.",
+  "crafts": [
+    { "tag": "#01 · IA", "title": "Agents & applied AI", "text": "Conversational agents, RAG and LLM integrations shipped to production to automate information retrieval and decision-making." },
+    { "tag": "#02 · OPS", "title": "Automation & data", "text": "Python, n8n and Power Automate pipelines that sync catalogs, suppliers and reports — fewer manual tasks, more reliability." },
+    { "tag": "#03 · CLOUD", "title": "Cloud & observability", "text": "Azure, DigitalOcean, Cloudflare and New Relic: deployment, monitoring and alerting for fast, well-watched systems." },
+    { "tag": "#04 · DESIGN", "title": "Crafted interfaces", "text": "Trained in multimedia integration, I keep design at the heart of the code: every tool, internal ones included, gets a clear, accessible and pleasant interface." }
+  ],
+  "skills": [
+    { "group": "AI / ML & Data", "items": ["LLMs", "RAG ingestion", "MCP servers", "Python", "LangChain", "Ollama", "n8n agentic workflows"] },
+    { "group": "Software", "items": ["React", "Next.js", "TypeScript", "NestJS", "Express", "Go", "GraphQL"] },
+    { "group": "Cloud & DevOps", "items": ["AWS", "GCP", "Docker", "GitHub Actions", "Nginx", "System architecture"] },
+    { "group": "Databases", "items": ["SQL", "NoSQL", "Vector DB", "Serverless DB"] }
+  ],
+  "osCard": {
+    "address": "ayusholi.com.np/the-terminal",
+    "title": "Explore my work, interactively",
+    "badge": "New",
+    "text": "My career, client case studies, the stack behind them and the engineering decisions along the way, explored like an operating system."
+  },
+  "projects": [
+    { "name": "The Chair", "mark": ["The", "Chair"], "address": "thechair.flowtiva.co.uk", "href": "https://thechair.flowtiva.co.uk/", "theme": "accent", "shape": "chair", "text": "A booking app for barbers. I use it to take bookings for my own cuts." },
+    { "name": "Hairswagg", "mark": ["Hair", "swagg"], "address": "hairswagg.com", "href": "https://hairswagg.com", "theme": "ink", "shape": "stripes", "text": "Marketing site for Hairswagg." },
+    { "name": "Hairswagg App", "mark": ["Hair", "swagg", "app"], "address": "app.hairswagg.com", "href": "https://app.hairswagg.com", "theme": "sun", "shape": "dots", "text": "The web app behind Hairswagg." },
+    { "name": "Alls Legal", "mark": ["Alls", "Legal"], "address": "alls-legal.co.uk", "href": "https://alls-legal.co.uk", "theme": "paper", "shape": "lines", "text": "Website for Alls Legal, a UK legal services business." },
+    { "name": "Flowtiva", "mark": ["Flowtiva"], "address": "flowtiva.co.uk", "href": "https://flowtiva.co.uk", "theme": "ink", "shape": "flow", "text": "Flowtiva's company site, the home of my products." }
+  ],
+  "founder": {
+    "date": "Present",
+    "title": "Product Owner, Founder",
+    "org": "The Clippr apps",
+    "points": ["Founded and run The Clippr apps, owning the product from idea to launch.", "Set the roadmap, design the architecture and build the AI-powered features."]
+  },
+  "experience": [
+    { "date": "Apr 2022 — Sep 2025", "title": "Senior Software Engineer", "org": "Fusemachines Nepal · Kathmandu", "points": ["Led engineering on client projects: coordinating development, reviewing pull requests and unblocking other developers.", "Built and maintained solutions for Broadway Licensing, TIME Magazine and OTG.", "Worked across the full product lifecycle, from requirements and market research to launch and post-launch support."] },
+    { "date": "Jun 2024 — Feb 2025", "title": "Software Engineer", "org": "Coax · Melbourne, Australia", "points": ["Built Next.js frontend features from Figma designs, with a focus on page speed, SEO and design-system consistency.", "Developed backend microservices in Go and Express, and integrated Facebook, Instagram, email, SMS and Twilio calling into one communications platform.", "Built the platform's DigitalOcean infrastructure from scratch and integrated LLM-based features.", "Created Workato/Ruby automations and embeddable customer plugins."] },
+    { "date": "Apr 2021 — Apr 2022", "title": "Software Engineer", "org": "Hazesoft · Kathmandu", "points": ["Built full-stack apps with Next.js, Express and Laravel.", "Owned the KeplerCloud project for a Swedish client and contributed to HDL Ecommerce.", "Managed deployments and CI/CD with GitLab."] },
+    { "date": "Aug 2019 — Dec 2020", "title": "Full Stack Developer", "org": "Diprung Technologies · Kathmandu", "points": ["Shipped 2 Flutter/Kotlin mobile apps to production with 4.2+ Play Store ratings.", "Built Laravel and Vue.js products end to end, from requirements to deployment."] }
+  ],
+  "education": [
+    { "date": "2025 — 2026", "title": "MSc Artificial Intelligence Technology", "org": "Northumbria University, London" },
+    { "date": "2017 — 2024", "title": "BSc Information Technology", "org": "ISMT College, Kathmandu (University of Sunderland)" }
+  ],
+  "life": {
+    "barbering": { "title": "Barbering", "text": "I'm a self-taught professional barber. I take bookings through my own app.", "link": "Book a cut ↗", "href": "https://thechair.flowtiva.co.uk/" },
+    "photography": { "title": "Photography", "text": "Street, landscape and vintage, shot around London and Nepal.", "link": "See photos ↓" },
+    "music": { "title": "Music", "text": "I play guitar and sing." }
+  },
+  "photos": [
+    { "src": "/images/web/photo1.jpg", "alt": "Photograph 1", "width": 1200, "height": 1600 },
+    { "src": "/images/web/photo2.jpg", "alt": "Photograph 2", "width": 1200, "height": 1600 },
+    { "src": "/images/web/photo3.jpg", "alt": "Photograph 3", "width": 1200, "height": 1600 },
+    { "src": "/images/web/photo4.jpg", "alt": "Photograph 4", "width": 1200, "height": 1584 },
+    { "src": "/images/web/photo5.jpg", "alt": "Photograph 5", "width": 1181, "height": 1600 },
+    { "src": "/images/web/photo6.jpg", "alt": "Photograph 6", "width": 1200, "height": 1600 },
+    { "src": "/images/web/photo7.jpg", "alt": "Photograph 7", "width": 1200, "height": 1600 },
+    { "src": "/images/web/photo8.jpg", "alt": "Photograph 8", "width": 1200, "height": 1586 }
+  ],
+  "contact": {
+    "big": ["Want to build", "something *together?*"],
+    "lead": "Say hi."
+  }
+}

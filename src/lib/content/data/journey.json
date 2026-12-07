@@ -1,0 +1,81 @@
+{
+  "opening": {
+    "volume": "Vol. 01",
+    "state": "Ongoing",
+    "title": "The work, the *detours,* and everything in between.",
+    "lede": "A growing collection of things I'm building, learning, seeing, and figuring out along the way.",
+    "meta": ["London, UK", "Personal journal", "2026"],
+    "contents": [
+      { "id": "now", "label": "Where I am right now" },
+      { "id": "notes", "label": "Field notes" },
+      { "id": "collected", "label": "Collected along the way" },
+      { "id": "about", "label": "Sussing it out" }
+    ]
+  },
+  "entry": {
+    "date": "2026-10",
+    "dateLabel": "October 2026",
+    "title": "Somewhere between code and *creativity.*",
+    "intro": "I'm finding my way back into software engineering while exploring how AI is changing the way we build things. Alongside that, I'm still drawn to the creative side of life — the barbershop, photography, and the people and places that make London interesting.",
+    "ledger": [
+      { "term": "Writing software", "detail": "~8 years" },
+      { "term": "Studied", "detail": "MSc Artificial Intelligence, Northumbria University London" },
+      { "term": "Behind the chair", "detail": "Barber, London" },
+      { "term": "Thinking about", "detail": "Agentic AI in real workflows" }
+    ]
+  },
+  "plates": {
+    "pl-01": { "src": "/images/web/blog-1.jpg", "alt": "A narrow street at night, people gathered outside lit bars, a red neon sign glowing on the right.", "width": 1200, "height": 1600, "ratio": "3 / 4", "caption": "Side street, after dark.", "date": "2026-05-08", "dateLabel": "08.05.26", "stamp": "’26 5 8" },
+    "pl-02": { "src": "/images/web/blog-2.jpg", "alt": "A dim bar in purple and red light, a blue neon sign reading “Sing it back” above the counter.", "width": 1200, "height": 1600, "ratio": "4 / 5", "caption": "“Sing it back”, in neon.", "date": "2026-05-07", "dateLabel": "07.05.26" },
+    "pl-03": { "src": "/images/web/barber-1.jpg", "alt": "Black-and-white close-up of a young man mid-haircut, eyes closed, as a barber's tattooed hand lines up his hairline with clippers.", "width": 1200, "height": 1600, "ratio": "1 / 1", "caption": "Behind the chair.", "date": "2026-06-06", "dateLabel": "06.06.26" },
+    "pl-04": { "src": "/images/web/blog-6.jpg", "alt": "A rocky mountain ridge at dusk, a snow-capped peak catching the last light beneath a deep teal sky.", "width": 1800, "height": 1200, "ratio": "3 / 2", "caption": "Further afield, at dusk.", "date": "2024-11-16", "dateLabel": "16.11.24" }
+  },
+  "notes": [
+    {
+      "slot": "one", "topic": "Engineering", "title": "Building again",
+      "text": "Back to spending more time thinking about systems, product decisions, and how AI can become genuinely useful rather than just impressive in a demo.",
+      "more": "Around eight years of full-stack, backend and cloud work so far, more of it lately spent wiring AI services into real products. Before that came an MSc in Artificial Intelligence at Northumbria University London.",
+      "scrawl": "useful > impressive"
+    },
+    {
+      "slot": "two", "topic": "Barbering", "title": "Behind the chair",
+      "text": "Barbering taught me things about people, trust, and running a business that I wouldn't have learned by writing software alone. Those lessons still influence the products I want to build.",
+      "more": "It also turned into software: I built a tool to help a barbershop manage appointments, payments, expenses and the rest of the day-to-day running of the business.",
+      "scrawl": "→ and then it became software"
+    },
+    {
+      "slot": "three", "topic": "Photography", "title": "Noticing things",
+      "text": "Photography is a reason to slow down and pay attention. I'm interested in the little details, the atmosphere of a place, and the stories hiding in ordinary moments.",
+      "more": "Apart from the engineering stand-in, the photographs on this page are mine: most taken on a phone, the mountains on a Sony α6400."
+    }
+  ],
+  "tiles": [
+    { "id": "pl-i", "slot": "a", "standIn": true, "ratio": "4 / 3", "src": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1400&h=1050&q=75", "alt": "A laptop in a dim room, its screen full of code in a dark editor theme.", "width": 1400, "height": 1050, "theme": "I — Engineering & AI", "line": "Ideas becoming real." },
+    { "id": "pl-ii", "slot": "b", "ratio": "4 / 5", "src": "/images/web/barber-2.jpg", "alt": "Black-and-white photo inside a barbershop: a barber cuts a young boy's hair while the boy sits under a patterned cape.", "width": 1200, "height": 1600, "theme": "II — Barbering & craft", "line": "A craft built around people.", "date": "2026-04-11", "dateLabel": "11.04.26" },
+    { "id": "pl-iii", "slot": "c", "ratio": "3 / 4", "src": "/images/web/blog-3.jpg", "alt": "A huge sculpture clad in stone-like tiles sits between two modern office blocks, a residential tower beyond under a pale sky.", "width": 1200, "height": 1539, "theme": "III — Photography", "line": "Things worth noticing.", "date": "2026-06-07", "dateLabel": "07.06.26" },
+    { "id": "pl-iv", "slot": "d", "ratio": "4 / 5", "src": "/images/web/blog-4.jpg", "alt": "A large white yacht moored on dark water beneath two glass residential towers, under an overcast sky.", "width": 1200, "height": 1601, "theme": "IV — Life in London", "line": "Life between projects.", "date": "2026-06-07", "dateLabel": "07.06.26" }
+  ],
+  "strip": [
+    { "src": "/images/web/photo1.jpg", "alt": "Two lattice crane towers silhouetted against a dusk sky above a dark building.", "width": 1200, "height": 1600, "label": "24.05" },
+    { "src": "/images/web/photo7.jpg", "alt": "Tower blocks and a construction crane in silhouette against a deep teal evening sky.", "width": 1200, "height": 1600, "label": "21.06", "pick": true },
+    { "src": "/images/web/photo8.jpg", "alt": "A tall tower in silhouette against a blue night sky, with a thin crescent moon beside it.", "width": 1200, "height": 1586, "label": "20.06" }
+  ],
+  "reflection": {
+    "title": "Sussing it *out.*",
+    "lead": "I'm interested in the space between technology and the real world — the problems people deal with every day, the tools that make those problems easier, and the creative process of turning an idea into something useful.",
+    "text": "Right now, that means learning more about AI, building products, finding my place in engineering again, and holding on to the things that make life interesting outside a screen.",
+    "close": "Moving towards greater things.",
+    "sign": "— Ayush."
+  },
+  "index": [
+    { "id": "pl-01", "no": "01", "title": "Side street, after dark", "date": "2026-05-08", "dateLabel": "08.05.26" },
+    { "id": "pl-02", "no": "02", "title": "“Sing it back”", "date": "2026-05-07", "dateLabel": "07.05.26" },
+    { "id": "pl-03", "no": "03", "title": "Behind the chair", "date": "2026-06-06", "dateLabel": "06.06.26" },
+    { "id": "pl-i", "no": "I", "title": "Ideas becoming real", "aside": "stand-in" },
+    { "id": "pl-ii", "no": "II", "title": "A craft built around people", "date": "2026-04-11", "dateLabel": "11.04.26" },
+    { "id": "pl-iii", "no": "III", "title": "Things worth noticing", "date": "2026-06-07", "dateLabel": "07.06.26" },
+    { "id": "pl-iv", "no": "IV", "title": "Life between projects", "date": "2026-06-07", "dateLabel": "07.06.26" },
+    { "id": "pl-contact", "no": "C", "title": "Three evenings", "date": "2026-06", "dateLabel": "05–06.26" },
+    { "id": "pl-04", "no": "04", "title": "Further afield", "date": "2024-11-16", "dateLabel": "16.11.24" }
+  ]
+}

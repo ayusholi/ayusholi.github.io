@@ -1,0 +1,212 @@
+[
+  {
+    "id": "request",
+    "title": "The Request Journey",
+    "line": "From a typed address to a response.",
+    "concepts": [
+      {
+        "name": "DNS"
+      },
+      {
+        "name": "HTTP"
+      },
+      {
+        "name": "Reverse proxies"
+      },
+      {
+        "name": "Nginx",
+        "topic": "nginx"
+      },
+      {
+        "name": "Load balancing"
+      },
+      {
+        "name": "APIs"
+      }
+    ]
+  },
+  {
+    "id": "memory",
+    "title": "Memory and Data",
+    "line": "Where state lives, and how it stays true.",
+    "concepts": [
+      {
+        "name": "Redis",
+        "topic": "redis"
+      },
+      {
+        "name": "How databases work",
+        "topic": "databases"
+      },
+      {
+        "name": "PostgreSQL"
+      },
+      {
+        "name": "Database indexes"
+      },
+      {
+        "name": "Transactions"
+      },
+      {
+        "name": "Connection pooling"
+      },
+      {
+        "name": "Database replication"
+      }
+    ]
+  },
+  {
+    "id": "distributed",
+    "title": "Distributed Systems",
+    "line": "Agreement between machines that can't see each other.",
+    "concepts": [
+      {
+        "name": "Apache Kafka",
+        "topic": "apache-kafka"
+      },
+      {
+        "name": "Message queues"
+      },
+      {
+        "name": "Event-driven architecture"
+      },
+      {
+        "name": "Concurrency"
+      },
+      {
+        "name": "Distributed locks"
+      },
+      {
+        "name": "Consensus"
+      }
+    ]
+  },
+  {
+    "id": "infra",
+    "title": "Containers and Infrastructure",
+    "line": "What actually runs, and what restarts it.",
+    "concepts": [
+      {
+        "name": "Docker",
+        "topic": "docker"
+      },
+      {
+        "name": "Kubernetes",
+        "topic": "kubernetes"
+      },
+      {
+        "name": "Container networking"
+      },
+      {
+        "name": "Service discovery"
+      },
+      {
+        "name": "Scaling"
+      },
+      {
+        "name": "Health checks"
+      }
+    ]
+  },
+  {
+    "id": "shipping",
+    "title": "Shipping Software",
+    "line": "The road from a commit to production.",
+    "concepts": [
+      {
+        "name": "Git"
+      },
+      {
+        "name": "GitHub Actions",
+        "topic": "github-actions"
+      },
+      {
+        "name": "CI/CD",
+        "topic": "ci-cd"
+      },
+      {
+        "name": "Build pipelines"
+      },
+      {
+        "name": "Deployment strategies"
+      },
+      {
+        "name": "Rollbacks"
+      }
+    ]
+  },
+  {
+    "id": "ai",
+    "title": "Artificial Intelligence",
+    "line": "Models, retrieval, and systems that take actions.",
+    "concepts": [
+      {
+        "name": "How LLMs work",
+        "topic": "llms"
+      },
+      {
+        "name": "Tokenisation"
+      },
+      {
+        "name": "Embeddings"
+      },
+      {
+        "name": "Vector search"
+      },
+      {
+        "name": "RAG",
+        "topic": "rag"
+      },
+      {
+        "name": "AI agents",
+        "topic": "ai-agents"
+      },
+      {
+        "name": "Tool calling"
+      },
+      {
+        "name": "MCP",
+        "topic": "mcp"
+      },
+      {
+        "name": "AI automations",
+        "topic": "ai-automations"
+      },
+      {
+        "name": "WhatsApp reminders",
+        "topic": "whatsapp-reminders"
+      },
+      {
+        "name": "Agent memory"
+      },
+      {
+        "name": "Multi-agent systems"
+      }
+    ]
+  },
+  {
+    "id": "web",
+    "title": "The Web",
+    "line": "The layers under every page load.",
+    "concepts": [
+      {
+        "name": "Browsers"
+      },
+      {
+        "name": "DNS resolution"
+      },
+      {
+        "name": "TCP and TLS"
+      },
+      {
+        "name": "HTTP requests"
+      },
+      {
+        "name": "Web servers"
+      },
+      {
+        "name": "WebSockets"
+      }
+    ]
+  }
+]

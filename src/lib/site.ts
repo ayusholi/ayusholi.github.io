@@ -1,9 +1,10 @@
-// The publication's name lives here. Its path deliberately doesn't use it.
-export const PUBLICATION = {
-  name: "How Things Work",
-  tagline: "Everything has a mechanism.",
-  url: "https://www.ayusholi.com.np/run-and-debug/how-things-works/",
-};
+import site from "./content/data/site.json";
+
+// Names, links and the CV are data: edit content/data/site.json.
+export const SITE = site;
+
+// The publication's name lives in the data. Its path deliberately doesn't use it.
+export const PUBLICATION = site.publication;
 
 // The portfolio has its own root layout, so this is a plain link, not a <Link>.
 export const PORTFOLIO_URL = "/";
@@ -20,5 +21,5 @@ export const HOW_URL = "/run-and-debug/how-things-works/";
 export const topicUrl = (slug: string) => `${HOW_URL}topics/${slug}/`;
 
 // The downloadable CV. Replace the file in public/docs/ to update it.
-export const CV_URL = "/docs/ayush-oli-cv.pdf";
-export const CV_FILENAME = "Ayush-Oli-CV.pdf";
+export const CV_URL = site.cv.url;
+export const CV_FILENAME = site.cv.filename;

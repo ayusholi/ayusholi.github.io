@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/ui/MotionRoot";
-import { fontClasses } from "@/lib/fonts";
+import { sansMonoClasses } from "@/lib/fonts";
 import "@/styles/os.css";
 import "@/styles/world.css";
 
@@ -23,7 +23,7 @@ export const metadata: Metadata = {
 
 export default function OsLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontClasses}>
+    <html lang="en" className={sansMonoClasses}>
       <body className="os-body">
         <MotionRoot>{children}</MotionRoot>
       </body>

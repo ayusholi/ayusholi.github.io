@@ -7,7 +7,7 @@ import { TopicPreview } from "@/components/topics/TopicPreview";
 import { getCollection, getTopic } from "@/lib/content";
 import { HOW_URL } from "@/lib/site";
 import type { Topic } from "@/lib/content/content-types";
-import { renderExperience } from "./registry";
+import type { ComponentType } from "react";
 
 // Listed in the catalogue but not built yet. Says so, and fakes nothing.
 const ComingSoon = async ({ topic }: { topic: Topic }) => {
@@ -24,17 +24,16 @@ const ComingSoon = async ({ topic }: { topic: Topic }) => {
   );
 };
 
-export const TopicPage = async ({ slug }: { slug: string }) => {
+export const TopicPage = async ({ slug, Article }: { slug: string; Article?: ComponentType }) => {
   const topic = await getTopic(slug);
   if (!topic) notFound();
-  const experience = renderExperience(topic.slug);
   return (
-    <div className={`min-h-screen ${topic.plate.stock === "ink" && experience ? "stock-ink" : ""}`}>
+    <div className={`min-h-screen ${topic.plate.stock === "ink" && Article ? "stock-ink" : ""}`}>
       <a className="skip" href="#main">Skip to content</a>
       <SiteHeader />
       <main id="main">
-        {experience ?? <ComingSoon topic={topic} />}
-        {experience && <RelatedTopics topic={topic} />}
+        {Article ? <Article /> : <ComingSoon topic={topic} />}
+        {Article && <RelatedTopics topic={topic} />}
       </main>
       <SiteFooter />
     </div>

@@ -34,7 +34,7 @@ Each route group in `src/app/` has its own root layout and stylesheet, so styles
 | `(home)` | `/` (mechanical-clock homepage, three.js scene) | `styles/home.css` |
 | `(portfolio)` | `/archive/` (the older portfolio) | `styles/portfolio.css` |
 | `(run-and-debug)` | `/run-and-debug/my-journey/` | `styles/portfolio.css` |
-| `(how)` | `/run-and-debug/how-things-works/` (+ `topics/[slug]`) | Tailwind v4 via `(how)/globals.css` |
+| `(how)` | `/run-and-debug/how-things-works/` (+ `topics/<slug>/`) | Tailwind v4 via `(how)/globals.css` |
 | `(os)` | `/the-terminal/` | `styles/os.css` |
 
 `app/global-not-found.tsx` is the 404 (experimental `globalNotFound`). The README's URL table predates `(home)`/`(os)`.
@@ -67,15 +67,19 @@ Each topic in `src/features/<slug>/` is pure functions `action(state) -> frames`
 - Article prose is server-rendered; a provider (e.g. `RedisProvider`) shares one simulation between small client panels inside it.
 
 **Adding a topic** (tests fail if these disagree):
-1. Entry in `src/lib/content/topics.ts` + a drawing in `components/topics/TopicPreview.tsx`.
+1. Entry in `src/lib/content/data/topics.json` + a drawing in `components/topics/TopicPreview.tsx`.
 2. `features/<slug>/<slug>-engine.ts` with tests, then `<slug>-content.ts` with `describe(frame)` narrating from frame state, then views.
-3. `templates/how/topics/<Slug>Article.tsx`, registered in `registry.tsx` and `published.ts`; set `status: "published"` with learning objectives. Plate rows must fill twelve columns.
+3. `templates/how/topics/<Slug>Article.tsx` and its route `app/(how)/run-and-debug/how-things-works/topics/<slug>/page.tsx` (copy a neighbour; a coming-soon topic omits `Article`). One route per topic keeps other topics' code out of its bundle: don't merge them behind `[slug]` or a `dynamic()` registry. Set `status: "published"` with learning objectives. Plate rows must fill twelve columns.
 
 `src/lib/content/index.ts` is already async so an API could replace the local modules later.
 
 ### Homepage (`features/home`)
 
 Pure, tested helpers (`gears`, `dial`, `engrave`, `stage`, `tier`, `london-time`, `quotes`) feed the clock/scene components. The layout's inline pre-paint script sets `js` / `js-anim` / `boot` classes; the page must still work with no JS, reduced motion, and no WebGL (each has its own e2e spec).
+
+### Content is data
+
+Site content lives in `src/lib/content/data/*.json` (see README "Editing content"). Change copy there, not in JSX; `*word*` plus `components/ui/rich.tsx` handles emphasis. A backend is meant to replace these files later.
 
 ## House rules (from README)
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/ui/MotionRoot";
-import { fontClasses } from "@/lib/fonts";
+import { sansMonoClasses, serifClass } from "@/lib/fonts";
 import { PUBLICATION } from "@/lib/site";
 import "./globals.css";
 
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={fontClasses}>
+    <html lang="en" className={`${sansMonoClasses} ${serifClass}`}>
       <body>
         <MotionRoot>{children}</MotionRoot>
       </body>
