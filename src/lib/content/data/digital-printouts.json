@@ -3,7 +3,7 @@
     "title": "Through the lens",
     "lede": "Photographs, a roll at a time.",
     "cover": {
-      "src": "/images/digital-printouts/cover.jpg",
+      "src": "/images/digital-printouts/inthesky.jpg",
       "width": 3072,
       "height": 4096
     }
@@ -11,6 +11,90 @@
   "empty": "The film's still in the camera. Nothing developed yet.",
   "closing": "End of the film. Rewind, or head back home.",
   "rolls": [
+    {
+      "id": "after-dark",
+      "title": "After dark",
+      "frames": [
+        {
+          "src": "/images/digital-printouts/after-dark-01.jpg",
+          "alt": "Looking down from a bridge at night onto a road of red tail lights, a lit kiosk glowing above.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-02.jpg",
+          "alt": "Big Ben lit gold at night above dark Westminster buildings and a busy road.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-03.jpg",
+          "alt": "Motion-blurred lights of the London Eye, a blue ring smeared across the dark river.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-04.jpg",
+          "alt": "A dim night skyline, a streetlight flaring beside a dark tower.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-05.jpg",
+          "alt": "A dark residential street at night, a line of streetlights fading into the distance.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-06.jpg",
+          "alt": "A dark narrow gap between buildings at night, one string of lights running up a tower.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-07.jpg",
+          "alt": "A red London double-decker bus at night, its windows lit, reflections across the glass.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-08.jpg",
+          "alt": "A street at night, a blue-lit marquee and a red car's glow below.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-09.jpg",
+          "alt": "Two small lit windows in a dark wall at night, one warm, one cold blue.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-10.jpg",
+          "alt": "A small shopfront glowing warm at night beside a graffitied shutter.",
+          "width": 2400,
+          "height": 1799
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-11.jpg",
+          "alt": "Passengers in a crowded Underground carriage, red poles and bright ceiling lights.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-12.jpg",
+          "alt": "Black and white: a crowded street at night, streetlights flaring over the buildings.",
+          "width": 1950,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-13.jpg",
+          "alt": "A dim poster in a dark station reading \"See what they can't?\".",
+          "width": 2400,
+          "height": 1800
+        }
+      ]
+    },
     {
       "id": "above-the-valley",
       "title": "Above the valley",
@@ -77,7 +161,6 @@
         }
       ]
     },
-    
     {
       "id": "towers-in-blue",
       "title": "Towers in blue",
@@ -297,90 +380,6 @@
           "alt": "A deep blue night sky over the silhouettes of trees and a distant red light.",
           "width": 1800,
           "height": 2400
-        }
-      ]
-    },
-    {
-      "id": "after-dark",
-      "title": "After dark",
-      "frames": [
-        {
-          "src": "/images/digital-printouts/after-dark-01.jpg",
-          "alt": "Looking down from a bridge at night onto a road of red tail lights, a lit kiosk glowing above.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-02.jpg",
-          "alt": "Big Ben lit gold at night above dark Westminster buildings and a busy road.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-03.jpg",
-          "alt": "Motion-blurred lights of the London Eye, a blue ring smeared across the dark river.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-04.jpg",
-          "alt": "A dim night skyline, a streetlight flaring beside a dark tower.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-05.jpg",
-          "alt": "A dark residential street at night, a line of streetlights fading into the distance.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-06.jpg",
-          "alt": "A dark narrow gap between buildings at night, one string of lights running up a tower.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-07.jpg",
-          "alt": "A red London double-decker bus at night, its windows lit, reflections across the glass.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-08.jpg",
-          "alt": "A street at night, a blue-lit marquee and a red car's glow below.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-09.jpg",
-          "alt": "Two small lit windows in a dark wall at night, one warm, one cold blue.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-10.jpg",
-          "alt": "A small shopfront glowing warm at night beside a graffitied shutter.",
-          "width": 2400,
-          "height": 1799
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-11.jpg",
-          "alt": "Passengers in a crowded Underground carriage, red poles and bright ceiling lights.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-12.jpg",
-          "alt": "Black and white: a crowded street at night, streetlights flaring over the buildings.",
-          "width": 1950,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/after-dark-13.jpg",
-          "alt": "A dim poster in a dark station reading \"See what they can't?\".",
-          "width": 2400,
-          "height": 1800
         }
       ]
     },
