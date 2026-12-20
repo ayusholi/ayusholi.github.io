@@ -4,7 +4,7 @@
 export type Sound = "detent" | "ratchet" | "shutter" | "flash" | "click";
 
 const KEY = "photo-sound";
-let ctx: AudioContext | null = null, noise: AudioBuffer | null = null, last = 0;
+let ctx: AudioContext | null = null, noise: AudioBuffer | null = null, last = 0, waking = false;
 export let soundOn = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } })();
 
 export function setSound(on: boolean) {
@@ -22,7 +22,8 @@ export function armSound() {
     const d = noise.getChannelData(0);
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
   }
-  if (ctx.state === "suspended") void ctx.resume();
+  // sounds queued while it wakes play once it's running, so the gesture's own click isn't lost
+  if (ctx.state !== "running") { waking = true; ctx.resume().finally(() => { waking = false; }); }
 }
 
 /** A burst of filtered noise: the body of every mechanical click. */
@@ -37,7 +38,7 @@ function click(at: number, freq: number, q: number, gain: number, decay: number)
 }
 
 export function play(s: Sound) {
-  if (!soundOn || !ctx || ctx.state !== "running") return;
+  if (!soundOn || !ctx || (ctx.state !== "running" && !waking)) return;
   const t = ctx.currentTime;
   if ((s === "detent" || s === "ratchet") && t - last < 0.035) return; // a fast scroll stays a purr, not a roar
   last = t;

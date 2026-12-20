@@ -3,9 +3,9 @@
     "title": "Through the lens",
     "lede": "Photographs, a roll at a time.",
     "cover": {
-      "src": "/images/photography/dsc05111.jpg",
-      "width": 2400,
-      "height": 1600
+      "src": "/images/photography/IMG_20260418_233416119.jpg",
+      "width": 3072,
+      "height": 4096
     }
   },
   "empty": "The film's still in the camera. Nothing developed yet.",
@@ -26,12 +26,6 @@
           "alt": "A single white Himalayan summit rising above layered dark ridges at dusk, a power line in the foreground.",
           "width": 2400,
           "height": 1600
-        },
-        {
-          "src": "/images/photography/dsc05156.jpg",
-          "alt": "A lone snow summit far above dark, shadowed ridges.",
-          "width": 1600,
-          "height": 2400
         },
         {
           "src": "/images/photography/dsc05255.jpg",
@@ -83,78 +77,7 @@
         }
       ]
     },
-    {
-      "id": "bells-and-butter-lamps",
-      "title": "Bells and butter lamps",
-      "frames": [
-        {
-          "src": "/images/photography/dsc00657.jpg",
-          "alt": "Rows of butter lamps burning on a temple tray, a large carved letter glowing behind them.",
-          "width": 2400,
-          "height": 1600
-        },
-        {
-          "src": "/images/photography/dsc03976-1.jpg",
-          "alt": "Black and white: small oil lamps flickering on a stone table as people pass.",
-          "width": 1465,
-          "height": 979
-        },
-        {
-          "src": "/images/photography/dsc03897.jpg",
-          "alt": "Black and white: brass temple bells hanging from chains, close up.",
-          "width": 1616,
-          "height": 1080
-        },
-        {
-          "src": "/images/photography/dsc04013.jpg",
-          "alt": "The tiered, carved roofs of a pagoda temple against a hazy green sky, birds in flight.",
-          "width": 1616,
-          "height": 1080
-        },
-        {
-          "src": "/images/photography/dsc05348.jpg",
-          "alt": "The dark spire of a stupa against bright, broken storm clouds.",
-          "width": 1600,
-          "height": 2400
-        },
-        {
-          "src": "/images/photography/dsc05173.jpg",
-          "alt": "Prayer flags strung over a small stupa and shrine in low afternoon sun.",
-          "width": 2400,
-          "height": 1600
-        },
-        {
-          "src": "/images/photography/dsc03978.jpg",
-          "alt": "A monkey perched on a stone post below a white stupa spire and golden shrines.",
-          "width": 1616,
-          "height": 1080
-        },
-        {
-          "src": "/images/photography/dsc03962.jpg",
-          "alt": "A monkey sitting on a golden temple ledge, looking up at a pale sky.",
-          "width": 1616,
-          "height": 1080
-        },
-        {
-          "src": "/images/photography/dsc04025.jpg",
-          "alt": "Pigeons on the brick paving of a temple square, pagodas behind a wooden rail.",
-          "width": 1080,
-          "height": 1616
-        },
-        {
-          "src": "/images/photography/dsc04104.jpg",
-          "alt": "Men resting on a temple step in a square, one smoking, a red and white sign beside them.",
-          "width": 1616,
-          "height": 1080
-        },
-        {
-          "src": "/images/photography/dsc04031.jpg",
-          "alt": "Black and white: a narrow street of small shops, people walking past the signs.",
-          "width": 1616,
-          "height": 1080
-        }
-      ]
-    },
+    
     {
       "id": "towers-in-blue",
       "title": "Towers in blue",
@@ -602,6 +525,78 @@
           "alt": "White-framed: a twisting streak of rainbow-coloured light against black.",
           "width": 1822,
           "height": 2400
+        }
+      ]
+    },
+    {
+      "id": "bells-and-butter-lamps",
+      "title": "Bells and butter lamps",
+      "frames": [
+        {
+          "src": "/images/photography/dsc00657.jpg",
+          "alt": "Rows of butter lamps burning on a temple tray, a large carved letter glowing behind them.",
+          "width": 2400,
+          "height": 1600
+        },
+        {
+          "src": "/images/photography/dsc03976-1.jpg",
+          "alt": "Black and white: small oil lamps flickering on a stone table as people pass.",
+          "width": 1465,
+          "height": 979
+        },
+        {
+          "src": "/images/photography/dsc03897.jpg",
+          "alt": "Black and white: brass temple bells hanging from chains, close up.",
+          "width": 1616,
+          "height": 1080
+        },
+        {
+          "src": "/images/photography/dsc04013.jpg",
+          "alt": "The tiered, carved roofs of a pagoda temple against a hazy green sky, birds in flight.",
+          "width": 1616,
+          "height": 1080
+        },
+        {
+          "src": "/images/photography/dsc05348.jpg",
+          "alt": "The dark spire of a stupa against bright, broken storm clouds.",
+          "width": 1600,
+          "height": 2400
+        },
+        {
+          "src": "/images/photography/dsc05173.jpg",
+          "alt": "Prayer flags strung over a small stupa and shrine in low afternoon sun.",
+          "width": 2400,
+          "height": 1600
+        },
+        {
+          "src": "/images/photography/dsc03978.jpg",
+          "alt": "A monkey perched on a stone post below a white stupa spire and golden shrines.",
+          "width": 1616,
+          "height": 1080
+        },
+        {
+          "src": "/images/photography/dsc03962.jpg",
+          "alt": "A monkey sitting on a golden temple ledge, looking up at a pale sky.",
+          "width": 1616,
+          "height": 1080
+        },
+        {
+          "src": "/images/photography/dsc04025.jpg",
+          "alt": "Pigeons on the brick paving of a temple square, pagodas behind a wooden rail.",
+          "width": 1080,
+          "height": 1616
+        },
+        {
+          "src": "/images/photography/dsc04104.jpg",
+          "alt": "Men resting on a temple step in a square, one smoking, a red and white sign beside them.",
+          "width": 1616,
+          "height": 1080
+        },
+        {
+          "src": "/images/photography/dsc04031.jpg",
+          "alt": "Black and white: a narrow street of small shops, people walking past the signs.",
+          "width": 1616,
+          "height": 1080
         }
       ]
     },

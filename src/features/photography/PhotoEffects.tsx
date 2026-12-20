@@ -237,6 +237,9 @@ export const PhotoEffects = () => {
     showToggles();
     // sound needs a gesture first: any click or key arms it; buttons and links click
     addEventListener("pointerdown", (e) => { armSound(); if ((e.target as Element).closest?.("a, button")) play("click"); }, { capture: true, passive: true });
+    // touch: pointerdown isn't a gesture for audio, the pointerup is; a swipe-scroll ends in touchend
+    addEventListener("pointerup", armSound, { capture: true, passive: true });
+    addEventListener("touchend", armSound, { capture: true, passive: true });
     addEventListener("keydown", armSound, { capture: true, passive: true });
 
     // ---------- quotes under the camera: a new one every 9 s, with a pause ----------

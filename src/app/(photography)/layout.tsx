@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { sansMonoClasses } from "@/lib/fonts";
+import { sansMonoClasses, scriptClass } from "@/lib/fonts";
 import "@/styles/photography.css";
 
 // Photography has its own root layout, so its darkroom styles never reach the other sections.
@@ -36,7 +36,7 @@ const BEFORE_PAINT = `(function () {
 
 export default function PhotographyLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={sansMonoClasses} suppressHydrationWarning>
+    <html lang="en" className={`${sansMonoClasses} ${scriptClass}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
       </head>
