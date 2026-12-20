@@ -24,5 +24,5 @@ export const topicUrl = (slug: string) => `${HOW_URL}topics/${slug}/`;
 export const CV_URL = site.cv.url;
 export const CV_FILENAME = site.cv.filename;
 
-// Photography: its own section, root layout and stylesheet.
-export const PHOTOGRAPHY_URL = "/photography/";
+// Digital Printouts: its own section, root layout and stylesheet.
+export const DIGITAL_PRINTOUTS_URL = "/digital-printouts/";

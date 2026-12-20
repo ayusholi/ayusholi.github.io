@@ -13,7 +13,7 @@ import { PHASES } from "@/features/os/os-content";
 import { formatRange } from "@/features/os/os-engine";
 import { Playground } from "@/features/portfolio/Playground";
 import home from "@/lib/content/data/home.json";
-import { ARCHIVE_URL, HOW_URL, JOURNEY_URL, PHOTOGRAPHY_URL, SITE, topicUrl } from "@/lib/site";
+import { ARCHIVE_URL, HOW_URL, JOURNEY_URL, DIGITAL_PRINTOUTS_URL, SITE, topicUrl } from "@/lib/site";
 
 const { sections: SECTIONS, spans: SPANS, hero, engineer, playground } = home;
 const COUNT = String(SECTIONS.length).padStart(2, "0");
@@ -55,7 +55,7 @@ export const HomePage = () => (
     <header className="bar">
       <a href="#top" className="bar__mark" aria-label={`${SITE.name}, back to top`}>AO</a>
       <button type="button" className="bar__chip bar__lite" data-lite="" aria-pressed="false">Lite view</button>
-      <a href={PHOTOGRAPHY_URL} className="bar__chip">Photography</a>
+      <a href={DIGITAL_PRINTOUTS_URL} className="bar__chip">Digital Printouts</a>
       <a href={ARCHIVE_URL} className="bar__chip">Archive</a>
       <a href="#contact" className="btn btn--primary bar__cta">Get in touch</a>
     </header>
@@ -132,7 +132,7 @@ export const HomePage = () => (
             <dl className="eng__facts">
               <div><dt>Founder</dt><dd>{engineer.founder}</dd></div>
               <div><dt>Education</dt><dd>{engineer.education}</dd></div>
-              <div><dt>Beyond code</dt><dd>{engineer.beyondCode} <a href={PHOTOGRAPHY_URL} className="link">See the photos</a></dd></div>
+              <div><dt>Beyond code</dt><dd>{engineer.beyondCode} <a href={DIGITAL_PRINTOUTS_URL} className="link">See the photos</a></dd></div>
             </dl>
           </div>
         </section>

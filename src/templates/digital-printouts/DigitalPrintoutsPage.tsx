@@ -1,15 +1,15 @@
-// Photography: the site seen through a camera. A hero where a film camera turns to
+// Digital Printouts: the site seen through a camera. A hero where a film camera turns to
 // you and you pass through its lens, then each roll as a film strip, newest first. Every photo
 // and word is server markup, so it reads without JavaScript or WebGL; the
 // viewfinder, the 3D camera and the motion are layered on by PhotoEffects.
 /* eslint-disable @next/next/no-img-element -- a static export: no image optimiser to hand off to */
 import type { CSSProperties } from "react";
-import { afPoints } from "@/features/photography/af";
-import { CameraPart } from "@/features/photography/CameraParts";
-import { CameraPoster } from "@/features/photography/CameraPoster";
-import { dxBits, edgeMarks, position } from "@/features/photography/film";
-import { PhotoEffects } from "@/features/photography/PhotoEffects";
-import type { Photography } from "@/lib/content/content-types";
+import { afPoints } from "@/features/digital-printouts/af";
+import { CameraPart } from "@/features/digital-printouts/CameraParts";
+import { CameraPoster } from "@/features/digital-printouts/CameraPoster";
+import { dxBits, edgeMarks, position } from "@/features/digital-printouts/film";
+import { PhotoEffects } from "@/features/digital-printouts/PhotoEffects";
+import type { DigitalPrintouts } from "@/lib/content/content-types";
 import { PORTFOLIO_URL, SITE } from "@/lib/site";
 
 const AF = afPoints(15, 9);
@@ -50,7 +50,7 @@ const StatusBar = ({ lcd }: { lcd: string }) => (
   </div>
 );
 
-export const PhotographyPage = ({ hero, quotes, empty, closing, rolls }: Photography) => {
+export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: DigitalPrintouts) => {
   const total = rolls.reduce((n, r) => n + r.frames.length, 0);
   const cover = hero.cover;
   let flat = 0;
@@ -61,7 +61,7 @@ export const PhotographyPage = ({ hero, quotes, empty, closing, rolls }: Photogr
 
       <header className="bar">
         <a href={PORTFOLIO_URL} className="bar__mark" aria-label={`${SITE.name}, home`}>AO</a>
-        <p className="bar__label">Photography</p>
+        <p className="bar__label">Digital Printouts</p>
         {/* the camera's flash is the light switch; these two need JS, so they only show with it */}
         <button type="button" className="bar__chip bar__toggle" data-flash="" aria-pressed="false">⚡ Flash <span className="bar__state">· light</span></button>
         <button type="button" className="bar__chip bar__toggle" data-sound="" aria-pressed="true">♪ Sound <span className="bar__state">· on</span></button>

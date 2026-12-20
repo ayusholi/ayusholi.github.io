@@ -27,7 +27,7 @@ export type Topic = z.infer<typeof TopicSchema>;
 export type TopicStatus = Topic["status"];
 export type Collection = z.infer<typeof CollectionSchema>;
 
-// Photography: rolls of frames. Local JPEGs only, so no external or javascript: URLs reach an <img>.
+// Digital Printouts: rolls of frames. Local JPEGs only, so no external or javascript: URLs reach an <img>.
 export const FrameSchema = z.object({
   src: z.string().regex(/^\/images\/[a-z0-9/_-]+\.jpe?g$/i),
   alt: z.string().trim().min(1),
@@ -42,7 +42,7 @@ export const RollSchema = z.object({
   frames: z.array(FrameSchema).min(1),
 });
 export const QuoteSchema = z.object({ text: z.string().trim().min(1), by: z.string().min(1), role: z.string().min(1) });
-export const PhotographySchema = z.object({
+export const DigitalPrintoutsSchema = z.object({
   hero: z.object({ title: z.string().min(1), lede: z.string().min(1), cover: FrameSchema.omit({ alt: true, caption: true }) }),
   quotes: z.array(QuoteSchema).min(1),
   empty: z.string().min(1),
@@ -52,5 +52,5 @@ export const PhotographySchema = z.object({
 
 export type Frame = z.infer<typeof FrameSchema>;
 export type Roll = z.infer<typeof RollSchema>;
-export type Photography = z.infer<typeof PhotographySchema>;
+export type DigitalPrintouts = z.infer<typeof DigitalPrintoutsSchema>;
 export type Quote = z.infer<typeof QuoteSchema>;

@@ -18,7 +18,7 @@ const AF = afPoints(15, 9);
 let started = false; // once per page (Strict Mode runs effects twice)
 
 /**
- * The photography page's controller. Scroll becomes the hero's pose (the camera turns to you,
+ * The digital-printouts page's controller. Scroll becomes the hero's pose (the camera turns to you,
  * the iris opens, you pass through the lens) and each roll's strip sliding by; from those come
  * the active frame, the AF lock, the f-stop and the position readout. Nothing re-renders React.
  */

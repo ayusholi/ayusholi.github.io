@@ -1,10 +1,10 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, test } from "vitest";
-import data from "@/lib/content/data/photography.json";
-import { PhotographyPage } from "./PhotographyPage";
+import data from "@/lib/content/data/digital-printouts.json";
+import { DigitalPrintoutsPage } from "./DigitalPrintoutsPage";
 
-const render = (rolls: typeof data.rolls) => renderToStaticMarkup(createElement(PhotographyPage, { ...data, rolls }));
+const render = (rolls: typeof data.rolls) => renderToStaticMarkup(createElement(DigitalPrintoutsPage, { ...data, rolls }));
 
 test("with no rolls: an intentional empty state, a way home, no strip or viewer", () => {
   const html = render([]);

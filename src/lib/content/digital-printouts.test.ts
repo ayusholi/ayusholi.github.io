@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
-import data from "./data/photography.json";
-import { validatePhotography } from "./photography";
+import data from "./data/digital-printouts.json";
+import { validateDigitalPrintouts } from "./digital-printouts";
 
 const PUBLIC = resolve(__dirname, "../../../public");
 const MAX_BYTES = 900 * 1024;
@@ -32,20 +32,20 @@ test("the parser sees metadata, skips fill bytes, and reads the size", () => {
   expect(jpeg(Buffer.from([0xff, 0xd8, ...seg(0xed, [1]), ...sof]))!.meta).toBe(true);
 });
 
-describe("photography.json", () => {
-  test("validates", () => expect(() => validatePhotography(data)).not.toThrow());
+describe("digital-printouts.json", () => {
+  test("validates", () => expect(() => validateDigitalPrintouts(data)).not.toThrow());
 
   test("rejects a frame without alt text", () => {
     const bad = structuredClone(data);
     if (!bad.rolls[0]) bad.rolls.push({ id: "x", title: "x", frames: [{ src: "/images/x.jpg", alt: "a", width: 1, height: 1 }] });
     bad.rolls[0]!.frames[0]!.alt = "  ";
-    expect(() => validatePhotography(bad)).toThrow();
+    expect(() => validateDigitalPrintouts(bad)).toThrow();
   });
 
   test("rejects duplicate roll ids and non-local sources", () => {
     const roll = { id: "a", title: "A", frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
-    expect(() => validatePhotography({ ...data, rolls: [roll, roll] })).toThrow(/duplicate roll id/);
-    expect(() => validatePhotography({ ...data, rolls: [{ ...roll, frames: [{ ...roll.frames[0], src: "https://x.com/a.jpg" }] }] })).toThrow();
+    expect(() => validateDigitalPrintouts({ ...data, rolls: [roll, roll] })).toThrow(/duplicate roll id/);
+    expect(() => validateDigitalPrintouts({ ...data, rolls: [{ ...roll, frames: [{ ...roll.frames[0], src: "https://x.com/a.jpg" }] }] })).toThrow();
   });
 
   test.each(frames)("$at exists, matches its size, and is small enough", (f) => {
@@ -54,8 +54,8 @@ describe("photography.json", () => {
     expect(statSync(path).size, `${f.at} is over 900 KB: export it smaller`).toBeLessThanOrEqual(MAX_BYTES);
     const info = jpeg(readFileSync(path));
     expect(info, `${f.at} is not a readable JPEG`).not.toBeNull();
-    expect({ width: info!.width, height: info!.height }, `${f.at}: put the real size in photography.json`).toEqual({ width: f.width, height: f.height });
+    expect({ width: info!.width, height: info!.height }, `${f.at}: put the real size in digital-printouts.json`).toEqual({ width: f.width, height: f.height });
     // Camera and editor files carry GPS and device data: strip it before publishing.
-    if (f.src.startsWith("/images/photography/")) expect(info!.meta, `${f.at} still has EXIF, XMP or IPTC metadata`).toBe(false);
+    if (f.src.startsWith("/images/digital-printouts/")) expect(info!.meta, `${f.at} still has EXIF, XMP or IPTC metadata`).toBe(false);
   });
 });

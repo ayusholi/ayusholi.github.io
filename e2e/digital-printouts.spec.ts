@@ -1,11 +1,11 @@
-// /photography/: content in the HTML, the fallbacks, the viewer, and the 3D kept to this section.
+// /digital-printouts/: content in the HTML, the fallbacks, the viewer, and the 3D kept to this section.
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
-import data from "../src/lib/content/data/photography.json" with { type: "json" };
+import data from "../src/lib/content/data/digital-printouts.json" with { type: "json" };
 
 test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
 
-const URL = "/photography/";
+const URL = "/digital-printouts/";
 const frames = data.rolls.flatMap((r) => r.frames);
 const settle = (page: Page) => page.waitForFunction(() => !document.documentElement.classList.contains("boot"));
 
@@ -179,7 +179,7 @@ test("the 3D camera stays in this section and out of the first load", async ({ r
 
 test("the homepage links here, and this page links home", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(`.bar a[href="${URL}"]`)).toHaveText("Photography");
+  await expect(page.locator(`.bar a[href="${URL}"]`)).toHaveText("Digital Printouts");
   await expect(page.getByRole("link", { name: "See the photos" })).toHaveAttribute("href", URL);
   await page.goto(URL);
   await expect(page.locator('.bar a[href="/"]')).toHaveCount(2);

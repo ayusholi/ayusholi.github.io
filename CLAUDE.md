@@ -36,7 +36,7 @@ Each route group in `src/app/` has its own root layout and stylesheet, so styles
 | `(run-and-debug)` | `/run-and-debug/my-journey/` | `styles/portfolio.css` |
 | `(how)` | `/run-and-debug/how-things-works/` (+ `topics/<slug>/`) | Tailwind v4 via `(how)/globals.css` |
 | `(os)` | `/the-terminal/` | `styles/os.css` |
-| `(photography)` | `/photography/` (camera-themed photo rolls, three.js camera in the hero) | `styles/photography.css` |
+| `(digital-printouts)` | `/digital-printouts/` (camera-themed photo rolls, three.js camera in the hero) | `styles/digital-printouts.css` |
 
 `app/global-not-found.tsx` is the 404 (experimental `globalNotFound`). The README's URL table predates `(home)`/`(os)`.
 

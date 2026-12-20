@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { sansMonoClasses, scriptClass } from "@/lib/fonts";
-import "@/styles/photography.css";
+import "@/styles/digital-printouts.css";
 
-// Photography has its own root layout, so its darkroom styles never reach the other sections.
-const TITLE = "Photography | Ayush Oli";
-const DESCRIPTION = "Photographs by Ayush Oli, a roll at a time: mountains, temples, towers, skies and the city after dark.";
+// Digital Printouts has its own root layout, so its darkroom styles never reach the other sections.
+const TITLE = "Digital Printouts | Ayush Oli";
+const DESCRIPTION = "Digital printouts by Ayush Oli, a roll at a time: mountains, temples, towers, skies and the city after dark.";
 const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
 
 export const viewport: Viewport = { themeColor: "#0A0A0A", colorScheme: "dark light" };
@@ -15,10 +15,10 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   authors: [{ name: "Ayush Oli" }],
-  alternates: { canonical: "/photography/" },
+  alternates: { canonical: "/digital-printouts/" },
   icons: { icon: [{ url: "/images/assets/favicon.ico", sizes: "any" }, { url: "/images/assets/ayush-oli-favicon-512.png", type: "image/png", sizes: "512x512" }], apple: "/images/assets/ayush-oli-favicon-512.png" },
   openGraph: {
-    type: "website", siteName: "Ayush Oli", url: "/photography/", title: TITLE, description: DESCRIPTION,
+    type: "website", siteName: "Ayush Oli", url: "/digital-printouts/", title: TITLE, description: DESCRIPTION,
     images: [{ url: SHARE, width: 512, height: 512, alt: "AO monogram in black on yellow" }],
   },
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [SHARE] },
@@ -34,7 +34,7 @@ const BEFORE_PAINT = `(function () {
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
 })();`;
 
-export default function PhotographyLayout({ children }: { children: ReactNode }) {
+export default function DigitalPrintoutsLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${sansMonoClasses} ${scriptClass}`} suppressHydrationWarning>
       <head>
