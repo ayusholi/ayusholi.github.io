@@ -91,6 +91,7 @@ Content is JSON in `src/lib/content/data/`; components only lay it out.
 | `journey.json` | `/run-and-debug/my-journey/` |
 | `topics.json`, `collections.json` | the How Things Work catalogue (validated at build) |
 | `quotes.json` | the watch's daily film quote |
+| `photography.json` | `/photography/`: the hero cover, the quotes under the camera, and the rolls and their frames (validated by tests) |
 
 In `archive.json` and `journey.json`, `*word*` marks emphasis; HTML is not interpreted.
 Page titles and meta descriptions are still in each `app/` layout, and simulation
@@ -98,6 +99,26 @@ narration and article prose stay with their code.
 
 A backend can replace these files by writing the same shapes before `npm run build`.
 Whatever goes into the build is public, so never put private fields in them.
+
+## Adding photos
+
+Photos live in `public/images/photography/` and are listed, roll by roll, in
+`src/lib/content/data/photography.json`. Each roll is one film strip on the page.
+Rolls are collections of one kind of picture (mountains, skies, night streets...), shown in the order listed, by title only: no dates or counts on the page.
+
+1. Export a web copy: JPEG, about 2400 px on the long edge, under 900 KB,
+   with all metadata removed. Camera files carry EXIF, and that can include where
+   the photo was taken. Use lowercase file names with no spaces.
+2. Put the file in `public/images/photography/`.
+3. Add a frame to a roll (or add a roll) in `photography.json`:
+   `{ "src": "/images/photography/name.jpg", "alt": "What the photo shows", "width": 2400, "height": 1600 }`.
+   You can add an optional `caption` to a frame or a roll. Rolls appear in the order listed.
+4. Run `npm test`. It fails, naming the frame, if a file is missing, the alt
+   text is empty, the size in the JSON doesn't match the file, the file is over
+   900 KB, or the file still has EXIF, XMP or IPTC metadata.
+
+The f-stops and edge markings on the page are decoration, labelled illustrative.
+They are not the photos' real settings.
 
 ## Adding a topic
 

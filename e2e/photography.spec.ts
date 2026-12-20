@@ -1,0 +1,220 @@
+// /photography/: content in the HTML, the fallbacks, the viewer, and the 3D kept to this section.
+import { expect, test, type Page } from "@playwright/test";
+import { readdirSync, readFileSync } from "node:fs";
+import data from "../src/lib/content/data/photography.json" with { type: "json" };
+
+test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+
+const URL = "/photography/";
+const frames = data.rolls.flatMap((r) => r.frames);
+const settle = (page: Page) => page.waitForFunction(() => !document.documentElement.classList.contains("boot"));
+
+test("every roll and photo is in the static HTML", async ({ request }) => {
+  const html = await (await request.get(URL)).text();
+  for (const r of data.rolls) expect(html).toContain(r.title);
+  for (const f of frames) expect(html).toContain(`href="${f.src}"`);
+});
+
+test("without JavaScript: titles, photos and the way home, no canvas", async ({ browser }) => {
+  const ctx = await browser.newContext({ javaScriptEnabled: false });
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  await expect(page.locator("h1")).toBeVisible();
+  await expect(page.locator(".frame__link img")).toHaveCount(frames.length);
+  await expect(page.locator(".frame__link").first()).toBeVisible();
+  await expect(page.locator(".poster")).toBeVisible();
+  await expect(page.locator('a[href="/"]').first()).toBeVisible();
+  expect(await page.locator("canvas").count()).toBe(0);
+  await ctx.close();
+});
+
+test("reduced motion: no pinning, no iris clip, the still tier, nothing animating", async ({ browser }) => {
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  await settle(page);
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "still");
+  expect(await page.evaluate(() => document.documentElement.classList.contains("pin") || document.documentElement.classList.contains("js-anim"))).toBe(false);
+  await page.evaluate(() => window.scrollTo(0, innerHeight * 3));
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(() => document.querySelector<HTMLElement>(".hero__iris")?.style.clipPath ?? "")).toBe("");
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+  expect(data.rolls.map((r) => r.title)).toContain(await page.locator("[data-pos]").textContent());
+  await ctx.close();
+});
+
+test("reduced motion: closing the viewer after crossing rolls lands focus on a visible frame", async ({ browser }) => {
+  test.skip(data.rolls.length < 2, "needs two rolls");
+  const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  await settle(page);
+  await page.locator(".frame__link").first().focus();
+  await page.keyboard.press("Enter");
+  for (let i = 0; i < data.rolls[0]!.frames.length; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("dialog.viewer")).not.toHaveAttribute("open", "");
+  await page.waitForTimeout(200);
+  const box = await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, i: (document.activeElement as HTMLElement).dataset.i }; });
+  expect(box.i).toBe(String(data.rolls[0]!.frames.length));
+  expect(box.t).toBeLessThan(900); expect(box.b).toBeGreaterThan(0);
+  expect(box.l).toBeLessThan(1440); expect(box.r).toBeGreaterThan(0);
+  await ctx.close();
+});
+
+test("the viewer: keyboard in, across rolls, Esc out, focus back, page held still", async ({ page }) => {
+  test.skip(frames.length < 3, "needs a few frames");
+  await page.goto(URL);
+  await settle(page);
+  const first = data.rolls[0]!.frames.length;
+  await page.locator(".frame__link").first().focus();
+  await page.keyboard.press("Enter");
+  const dialog = page.locator("dialog.viewer");
+  await expect(dialog).toHaveAttribute("open", "");
+  await expect(dialog).toHaveAttribute("aria-labelledby", "viewer-title");
+  expect(await page.evaluate(() => !!document.activeElement?.closest("dialog"))).toBe(true);
+  const y = await page.evaluate(() => scrollY);
+  for (let i = 1; i < first; i++) await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("ArrowRight"); // over the roll boundary
+  await expect(page.locator("#viewer-title")).toHaveText(data.rolls[1]!.title);
+  await expect(page.locator("[data-viewer-pos]")).toHaveText(`Frame 1 of ${data.rolls[1]!.frames.length}`);
+  await expect(page.locator(".viewer__img")).toHaveAttribute("src", data.rolls[1]!.frames[0]!.src);
+  await page.mouse.wheel(0, 800);
+  await page.waitForTimeout(300);
+  expect(await page.evaluate(() => scrollY)).toBe(y);
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toHaveAttribute("open", "");
+  expect(await page.evaluate(() => (document.activeElement as HTMLElement)?.dataset.i)).toBe(String(first));
+  // swipe and the Close button
+  await page.locator(".frame__link").first().focus();
+  await page.keyboard.press("Enter");
+  await expect(dialog).toHaveAttribute("open", "");
+  const box = (await page.locator(".viewer__img").boundingBox())!;
+  await page.mouse.move(box.x + box.width * 0.8, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.2, box.y + box.height / 2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.locator("[data-viewer-pos]")).toContainText("Frame 2");
+  await page.getByRole("button", { name: /close/i }).click();
+  await expect(dialog).not.toHaveAttribute("open", "");
+});
+
+test("on a phone: a real touch swipe steps the viewer, and nothing scrolls sideways", async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  const page = await ctx.newPage();
+  await page.goto(URL);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+  await page.locator(".frame__link").first().tap();
+  await expect(page.locator("dialog.viewer")).toHaveAttribute("open", "");
+  await page.waitForTimeout(700);
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number) => cdp.send("Input.dispatchTouchEvent", { type, touchPoints: type === "touchEnd" ? [] : [{ x, y: 400 }] });
+  await touch("touchStart", 320);
+  for (const x of [280, 220, 160, 100]) await touch("touchMove", x);
+  await touch("touchEnd", 100);
+  await expect(page.locator("[data-viewer-pos]")).toContainText("Frame 2");
+  await ctx.close();
+});
+
+test("a mouse click on a frame that isn't centred opens it", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  const big = data.rolls.findIndex((r) => r.frames.length >= 4);
+  test.skip(big < 0, "needs a roll of 4+ frames");
+  await page.evaluate((i) => { const r = document.querySelectorAll<HTMLElement>(".roll")[i]!; window.scrollTo(0, r.offsetTop + 10); }, big);
+  await page.waitForTimeout(500);
+  const second = page.locator(".roll").nth(big).locator(".frame__link").nth(1);
+  const box = (await second.boundingBox())!;
+  const w = page.viewportSize()!.width;
+  await page.mouse.click(Math.min(box.x + box.width / 2, (box.x + w) / 2), box.y + box.height / 2); // on the part that's on screen
+  await expect(page.locator("dialog.viewer")).toHaveAttribute("open", "");
+  await expect(page.locator("[data-viewer-pos]")).toContainText("Frame 2 of");
+});
+
+test("on desktop the page never scrolls sideways", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(800, innerHeight * 4));
+  expect(await page.evaluate(() => scrollX)).toBe(0);
+});
+
+test("scrolling moves the AF lock and the position readout; layout holds still", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  await page.evaluate(() => new PerformanceObserver(() => {}).observe({ type: "layout-shift", buffered: true }));
+  const read = () => page.evaluate(() => [document.querySelector<SVGElement>("[data-af-lock]")!.style.transform, document.querySelector("[data-pos]")!.textContent]);
+  const before = await read();
+  const roll = await page.evaluate(() => document.querySelectorAll<HTMLElement>(".roll")[1]!.offsetTop);
+  await page.evaluate((y) => window.scrollTo(0, y + 300), roll);
+  await page.waitForTimeout(800);
+  const after = await read();
+  expect(after[1]).toBe(data.rolls[1]!.title);
+  // every pinned roll whose film is wider than the view actually slides, and its head stays clear of the bar
+  const runs = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>(".roll")].map((r) => [r.offsetHeight - innerHeight, r.querySelector<HTMLElement>(".strip__track")!.scrollWidth - r.querySelector<HTMLElement>(".strip")!.clientWidth]));
+  for (const [run, over] of runs) expect(run).toBe(Math.max(0, over!));
+  expect(runs.some(([run]) => run! > 0)).toBe(true);
+  expect(after[0]).not.toBe(before[0]);
+  for (let y = 0; y < 6; y++) { await page.mouse.wheel(0, 900); await page.waitForTimeout(120); }
+  const cls = await page.evaluate(() => performance.getEntriesByType("layout-shift").reduce((n, e) => n + ((e as PerformanceEntry & { hadRecentInput: boolean; value: number }).hadRecentInput ? 0 : (e as PerformanceEntry & { value: number }).value), 0));
+  expect(cls).toBeLessThan(0.1);
+});
+
+test("only the cover loads eagerly; every image is sized", async ({ page }) => {
+  await page.goto(URL);
+  expect(await page.locator(".frame__link img:not([loading=lazy])").count()).toBe(0);
+  expect(await page.locator("img:not([width])").count()).toBe(1); // the viewer's, filled on open
+});
+
+test("the 3D camera stays in this section and out of the first load", async ({ request }) => {
+  const dir = "out/_next/static/chunks";
+  const ours = readdirSync(dir).filter((f) => f.endsWith(".js") && /photo-camera|data-fstop/.test(readFileSync(`${dir}/${f}`, "utf8")));
+  expect(ours.length).toBeGreaterThan(0);
+  const camera = ours.filter((f) => readFileSync(`${dir}/${f}`, "utf8").includes("photo-camera"));
+  expect(await (await request.get(URL)).text()).not.toMatch(new RegExp(camera.join("|")));
+  for (const path of ["/", "/archive/", "/the-terminal/", "/run-and-debug/my-journey/"]) {
+    const html = await (await request.get(path)).text();
+    for (const f of ours) expect(html, `${path} loads ${f}`).not.toContain(f);
+  }
+});
+
+test("the homepage links here, and this page links home", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(`.bar a[href="${URL}"]`)).toHaveText("Photography");
+  await expect(page.getByRole("link", { name: "See the photos" })).toHaveAttribute("href", URL);
+  await page.goto(URL);
+  await expect(page.locator('.bar a[href="/"]')).toHaveCount(2);
+});
+
+test("the flash switches light and dark mode, and the choice survives a reload", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  const flash = page.locator("[data-flash]");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(flash).toHaveAttribute("aria-pressed", "false");
+  await flash.click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect(flash).toHaveAttribute("aria-pressed", "true");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(236, 234, 227)");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await page.locator("[data-flash]").click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+});
+
+test("sound can be muted, and quotes can be stepped and paused", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  const sound = page.locator("[data-sound]");
+  await expect(sound).toHaveAttribute("aria-pressed", "true");
+  await sound.click();
+  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  await page.reload();
+  await expect(page.locator("[data-sound]")).toHaveAttribute("aria-pressed", "false");
+  const shown = () => page.locator(".quote__item:not([hidden]) .quote__by").textContent();
+  const q0 = await shown();
+  await page.locator("[data-quote-next]").click();
+  expect(await shown()).not.toBe(q0);
+  const pause = page.locator("[data-quote-pause]");
+  await pause.click();
+  await expect(pause).toHaveAttribute("aria-pressed", "true");
+});

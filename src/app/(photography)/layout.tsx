@@ -1,0 +1,46 @@
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+import { sansMonoClasses } from "@/lib/fonts";
+import "@/styles/photography.css";
+
+// Photography has its own root layout, so its darkroom styles never reach the other sections.
+const TITLE = "Photography | Ayush Oli";
+const DESCRIPTION = "Photographs by Ayush Oli, a roll at a time: mountains, temples, towers, skies and the city after dark.";
+const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
+
+export const viewport: Viewport = { themeColor: "#0A0A0A", colorScheme: "dark light" };
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://www.ayusholi.com.np"),
+  title: TITLE,
+  description: DESCRIPTION,
+  authors: [{ name: "Ayush Oli" }],
+  alternates: { canonical: "/photography/" },
+  icons: { icon: [{ url: "/images/assets/favicon.ico", sizes: "any" }, { url: "/images/assets/ayush-oli-favicon-512.png", type: "image/png", sizes: "512x512" }], apple: "/images/assets/ayush-oli-favicon-512.png" },
+  openGraph: {
+    type: "website", siteName: "Ayush Oli", url: "/photography/", title: TITLE, description: DESCRIPTION,
+    images: [{ url: SHARE, width: 512, height: 512, alt: "AO monogram in black on yellow" }],
+  },
+  twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [SHARE] },
+};
+
+// Before first paint: `js` arms the live chrome, `js-anim` the scroll choreography (not under
+// reduced motion), `data-theme` is the flash's light/dark choice from last visit, `boot` hides the SVG camera until we know whether the 3D one replaces it (4 s net).
+const BEFORE_PAINT = `(function () {
+  var r = document.documentElement;
+  r.classList.add("js", "boot");
+  try { r.dataset.theme = localStorage.getItem("photo-theme") === "light" ? "light" : "dark"; } catch (e) {}
+  setTimeout(function () { r.classList.remove("boot"); }, 4000);
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
+})();`;
+
+export default function PhotographyLayout({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en" className={sansMonoClasses} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
+      </head>
+      <body className="photo">{children}</body>
+    </html>
+  );
+}

@@ -23,3 +23,6 @@ export const topicUrl = (slug: string) => `${HOW_URL}topics/${slug}/`;
 // The downloadable CV. Replace the file in public/docs/ to update it.
 export const CV_URL = site.cv.url;
 export const CV_FILENAME = site.cv.filename;
+
+// Photography: its own section, root layout and stylesheet.
+export const PHOTOGRAPHY_URL = "/photography/";
