@@ -1,7 +1,7 @@
 // Before-and-after checks for design work: screenshots of every page, and frame
 // times while scrolling. Needs a GPU. Run `npm run build && npm run preview`, then
 //   node scripts/look.mjs shots <1440|768|390> <outDir>
-//   node scripts/look.mjs scroll    (alone: anything else running skews the times)
+//   node scripts/look.mjs scroll [home|printouts]    (alone: anything else running skews the times)
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -19,10 +19,12 @@ const PAGES = {
   404: "/nope/",
 };
 
-const [mode, widthArg, outDir] = process.argv.slice(2);
-const width = Number(widthArg);
-if (mode !== "scroll" && !(mode === "shots" && HEIGHTS[width] && outDir)) {
-  console.error("usage: node scripts/look.mjs shots <1440|768|390> <outDir> | scroll");
+const SCROLLS = { home: "/?tier=full", printouts: "/digital-printouts/?tier=full" };
+
+const [mode, arg, outDir] = process.argv.slice(2);
+const width = Number(arg);
+if (!(mode === "scroll" && (!arg || SCROLLS[arg])) && !(mode === "shots" && HEIGHTS[width] && outDir)) {
+  console.error("usage: node scripts/look.mjs shots <1440|768|390> <outDir> | scroll [home|printouts]");
   process.exit(1);
 }
 
@@ -59,17 +61,39 @@ async function shots() {
   }
 }
 
+// A scene that fails to load falls back to 2d without a page error, and the still picture times beautifully.
+async function assertScene(page, home, when) {
+  const state = await page.evaluate(() => {
+    const stage = document.querySelector(".stage");
+    return { tier: document.documentElement.dataset.tier, shown: stage?.dataset.shown, assembling: stage?.dataset.assembling !== undefined };
+  });
+  if (state.tier !== "full" || (home && (state.shown === undefined || state.assembling)))
+    throw new Error(`${page.url()}: the 3D scene is not running ${when} (${JSON.stringify(state)}), so these frame times mean nothing`);
+}
+
 async function scroll() {
-  for (const path of ["/?tier=full", "/digital-printouts/?tier=full"]) {
+  let renderer;
+  for (const path of arg ? [SCROLLS[arg]] : Object.values(SCROLLS)) {
+    const home = path === SCROLLS.home;
     for (let run = 1; run <= 3; run++) {
       const page = await open({ viewport: { width: 1440, height: 900 } });
       await page.goto(BASE + path);
       await page.waitForTimeout(6000);
+      await assertScene(page, home, "before scrolling");
+      if (!renderer) {
+        renderer = await page.evaluate(() => {
+          const gl = document.createElement("canvas").getContext("webgl2");
+          const info = gl.getExtension("WEBGL_debug_renderer_info");
+          return gl.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : gl.RENDERER);
+        });
+        console.log(`WebGL renderer: ${renderer}`);
+      }
       await page.evaluate(() => {
         const frames = (window.frames_ = []);
+        const from = performance.now();
         let last = 0;
         const tick = (now) => {
-          if (last) frames.push({ gap: now - last, at: now, stage: document.querySelector(".stage")?.dataset.stage ?? "-" });
+          if (last) frames.push({ gap: now - last, at: now - from, stage: document.querySelector(".stage")?.dataset.stage ?? "-" });
           last = now;
           requestAnimationFrame(tick);
         };
@@ -81,6 +105,7 @@ async function scroll() {
         await page.mouse.wheel(0, 90);
         await page.waitForTimeout(Math.max(0, start + i * 80 - Date.now())); // every 80 ms, however long the wheel call took
       }
+      await assertScene(page, home, "after scrolling");
       const { frames, bytes } = await page.evaluate(() => ({
         frames: window.frames_,
         bytes: performance.getEntriesByType("resource")
