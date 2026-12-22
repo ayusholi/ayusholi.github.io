@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { activeIndex, dxBits, edgeMarks, frameDepth, position, progressForFrame, stripX } from "./film";
+import { activeIndex, dxBits, edgeMarks, frameDepth, position, progressForFrame, stripX, scaleAt } from "./film";
 
 describe("film", () => {
   test("edge markings and position text", () => {
@@ -38,4 +38,13 @@ describe("film", () => {
     expect(frameDepth(-1).ry).toBe(18);
     expect(frameDepth(0.2).z).toBeGreaterThan(frameDepth(0.4).z);
   });
+});
+
+test("the scale gives each roll an equal share, and stays at its ends outside them", () => {
+  const tops = [100, 200, 1000], at = (y: number) => scaleAt(y, tops, 2000);
+  expect([at(0), at(100), at(2000), at(9999)]).toEqual([0, 0, 1, 1]);
+  expect(at(150)).toBeCloseTo(1 / 6);
+  expect(at(600)).toBeCloseTo(0.5);
+  expect(at(1500)).toBeCloseTo(5 / 6);
+  expect(scaleAt(5, [], 0)).toBe(0);
 });

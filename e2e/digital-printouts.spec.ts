@@ -218,3 +218,35 @@ test("sound can be muted, and quotes can be stepped and paused", async ({ page }
   await pause.click();
   await expect(pause).toHaveAttribute("aria-pressed", "true");
 });
+
+test("the finder's grid stays off the hero, and comes on with a roll's opening photo", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  const grid = () => page.evaluate(() => getComputedStyle(document.querySelector(".vf__thirds")!).opacity);
+  await expect.poll(grid).toBe("0");
+  await page.evaluate(() => window.scrollTo(0, document.querySelectorAll<HTMLElement>(".chapter")[1]!.offsetTop));
+  await expect(page.locator("[data-pos]")).toHaveText(data.rolls[1]!.title);
+  await expect(page.locator(".chapter").nth(1).locator(".opener__img")).toBeInViewport();
+  await expect.poll(async () => Number(await grid())).toBeGreaterThan(0);
+  expect(await page.evaluate(() => parseFloat(document.querySelector<HTMLElement>("[data-scale]")!.style.left))).toBeGreaterThan(100 / data.rolls.length - 0.1);
+});
+
+test("a still of the camera stands in until the live one is ready, and losing the GPU brings the 3D back", async ({ page }) => {
+  let let3D = () => {};
+  const held = new Promise<void>((r) => { let3D = r; });
+  await page.route(/chunks\/.*\.js/, async (route) => {
+    const response = await route.fetch(), body = await response.text();
+    if (body.includes("photo-camera")) await held;
+    await route.fulfill({ response, body });
+  });
+  await page.goto(`${URL}?tier=full`);
+  await expect(page.locator(".stage__still")).toHaveCSS("opacity", "1");
+  await expect(page.locator(".poster")).toBeHidden();
+  let3D();
+  await settle(page);
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full");
+  await expect(page.locator(".stage__still")).toHaveCSS("opacity", "0");
+  await page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>(".stage canvas")!; c.dataset.old = ""; c.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext(); });
+  await expect(page.locator(".stage canvas:not([data-old])")).toHaveCount(1, { timeout: 20_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full");
+});

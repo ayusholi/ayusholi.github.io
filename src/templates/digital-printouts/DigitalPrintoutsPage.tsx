@@ -1,4 +1,4 @@
-// Digital Printouts: the site seen through a camera. A hero where a film camera turns to
+// Digital Printouts: the site seen through a camera. A hero where an X-E3 turns to
 // you and you pass through its lens, then each roll as a film strip, newest first. Every photo
 // and word is server markup, so it reads without JavaScript or WebGL; the
 // viewfinder, the 3D camera and the motion are layered on by PhotoEffects.
@@ -9,7 +9,7 @@ import { CameraPart } from "@/features/digital-printouts/CameraParts";
 import { CameraPoster } from "@/features/digital-printouts/CameraPoster";
 import { dxBits, edgeMarks, position } from "@/features/digital-printouts/film";
 import { PhotoEffects } from "@/features/digital-printouts/PhotoEffects";
-import type { DigitalPrintouts } from "@/lib/content/content-types";
+import type { DigitalPrintouts, Roll } from "@/lib/content/content-types";
 import { PORTFOLIO_URL, SITE } from "@/lib/site";
 
 const AF = afPoints(15, 9);
@@ -39,16 +39,37 @@ const Viewfinder = () => (
   </div>
 );
 
-const StatusBar = ({ lcd }: { lcd: string }) => (
+const StatusBar = ({ lcd, rolls }: { lcd: string; rolls: number }) => (
   <div className="lcd">
     <p className="lcd__pos" data-pos="">{lcd}</p>
+    {/* the scale along the bottom of a Fujifilm finder: a mark per roll, and a pointer at where you are */}
+    {rolls > 0 && (
+      <span className="lcd__scale" aria-hidden="true">
+        {Array.from({ length: rolls + 1 }, (_, i) => <i key={i} style={{ left: `${(i / rolls) * 100}%` }} />)}
+        <b data-scale="" />
+      </span>
+    )}
     <p className="lcd__f" aria-hidden="true">
       <svg viewBox="-1 -1 2 2" className="lcd__iris"><circle r="0.96" /><path data-mini-iris="" /></svg>
       <span data-fstop="">f/16</span>
     </p>
-    <p className="lcd__note">Illustrative · not the photo’s settings</p>
+    <p className="lcd__note">Aperture is illustrative</p>
   </div>
 );
+
+/** One photo from the roll, filling the screen. It stays put while the film strip rises over it, like a shutter's second curtain. */
+const Opener = ({ roll }: { roll: Roll }) => {
+  const f = roll.frames[(roll.opener?.frame ?? 1) - 1]!;
+  return (
+    <div className="opener">
+      <img className="opener__img" src={f.src} width={f.width} height={f.height} alt="" loading="lazy" decoding="async" style={{ objectPosition: roll.opener?.focus }} />
+      <div className="opener__words">
+        <h2 id={`roll-${roll.id}-title`} className="roll__title">{roll.title}</h2>
+        {roll.caption && <p className="roll__caption">{roll.caption}</p>}
+      </div>
+    </div>
+  );
+};
 
 export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: DigitalPrintouts) => {
   const total = rolls.reduce((n, r) => n + r.frames.length, 0);
@@ -63,8 +84,8 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
         <a href={PORTFOLIO_URL} className="bar__mark" aria-label={`${SITE.name}, home`}>AO</a>
         <p className="bar__label">Digital Printouts</p>
         {/* the camera's flash is the light switch; these two need JS, so they only show with it */}
-        <button type="button" className="bar__chip bar__toggle" data-flash="" aria-pressed="false">⚡ Flash <span className="bar__state">· light</span></button>
-        <button type="button" className="bar__chip bar__toggle" data-sound="" aria-pressed="true">♪ Sound <span className="bar__state">· on</span></button>
+        <button type="button" className="bar__chip bar__toggle" data-flash="" aria-pressed="false">⚡︎ Flash <span className="bar__state">light</span></button>
+        <button type="button" className="bar__chip bar__toggle" data-sound="" aria-pressed="true">♪ Sound <span className="bar__state">on</span></button>
         <a href={PORTFOLIO_URL} className="bar__chip">← Home</a>
       </header>
 
@@ -78,6 +99,8 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
             <div className="hero__left">
               <div className="stage" aria-hidden="true">
                 <CameraPoster />
+                {/* the 3D camera, photographed (scripts/camera-still.mjs): there from the first paint until the live one takes over */}
+                <img className="stage__still" src="/images/assets/camera-still.webp" width={1280} height={920} alt="" decoding="async" />
                 <div className="stage__canvas" />
               </div>
               <figure className="quote" aria-label="Quotes on seeing">
@@ -104,7 +127,7 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
                 <>
                   <ul className="index" aria-label="Rolls">
                     {rolls.map((r) => (
-                      <li key={r.id}><a href={`#roll-${r.id}`} className="index__can">{r.title}</a></li>
+                      <li key={r.id}><a href={`#roll-${r.id}`} className="index__link">{r.title}</a></li>
                     ))}
                   </ul>
                   <a href={`#roll-${rolls[0]!.id}`} className="btn">Start viewing ↓</a>
@@ -115,32 +138,32 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
         </section>
 
         {rolls.map((roll, r) => (
-          <section className="roll" id={`roll-${roll.id}`} key={roll.id} aria-labelledby={`roll-${roll.id}-title`}>
-            <div className="roll__pin">
-              <header className="roll__head">
-                <div className="roll__words">
-                  <h2 id={`roll-${roll.id}-title`} className="roll__title">{roll.title}</h2>
-                  {roll.caption && <p className="roll__caption">{roll.caption}</p>}
+          <section className="chapter" id={`roll-${roll.id}`} key={roll.id} aria-labelledby={`roll-${roll.id}-title`}>
+            <Opener roll={roll} />
+            <div className="roll">
+              <div className="roll__pin">
+                <header className="roll__head">
+                  <p className="roll__name" aria-hidden="true">{roll.title}</p>
+                  <CameraPart i={r + 1} className="part--head" />
+                  <span className="dx" aria-hidden="true">{dxBits(r).map((on, k) => <i key={k} className={on ? "on" : undefined} />)}</span>
+                </header>
+                <div className="strip">
+                  <ol className="strip__track">
+                    {roll.frames.map((f, i) => {
+                      const m = edgeMarks(i), at = flat++;
+                      return (
+                        <li className="frame" key={f.src + i} style={{ "--arw": f.width, "--arh": f.height } as CSSProperties}>
+                          <span className="frame__edge" aria-hidden="true"><b>{m.num}</b><span>{m.half}</span><span>AO</span></span>
+                          <a className="frame__link" href={f.src} data-i={at} data-roll={roll.title} data-where={`Frame ${i + 1} of ${roll.frames.length}`} data-caption={f.caption}>
+                            <img src={f.src} width={f.width} height={f.height} alt={f.alt} decoding="async" loading="lazy" />
+                            <span className="sr-only">{position(r + 1, rolls.length, i + 1, roll.frames.length).text}</span>
+                          </a>
+                          <span className="frame__af" aria-hidden="true">▣ AF</span>
+                        </li>
+                      );
+                    })}
+                  </ol>
                 </div>
-                <CameraPart i={r + 1} className="part--head" />
-                <span className="dx" aria-hidden="true">{dxBits(r).map((on, k) => <i key={k} className={on ? "on" : undefined} />)}</span>
-              </header>
-              <div className="strip">
-                <ol className="strip__track">
-                  {roll.frames.map((f, i) => {
-                    const m = edgeMarks(i), at = flat++;
-                    return (
-                      <li className="frame" key={f.src + i} style={{ "--arw": f.width, "--arh": f.height } as CSSProperties}>
-                        <span className="frame__edge" aria-hidden="true"><b>{m.num}</b><span>{m.half}</span><span>AO</span></span>
-                        <a className="frame__link" href={f.src} data-i={at} data-roll={roll.title} data-where={`Frame ${i + 1} of ${roll.frames.length}`} data-caption={f.caption}>
-                          <img src={f.src} width={f.width} height={f.height} alt={f.alt} decoding="async" loading="lazy" />
-                          <span className="sr-only">{position(r + 1, rolls.length, i + 1, roll.frames.length).text}</span>
-                        </a>
-                        <span className="frame__af" aria-hidden="true">▣ AF</span>
-                      </li>
-                    );
-                  })}
-                </ol>
               </div>
             </div>
           </section>
@@ -157,7 +180,7 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
         )}
       </main>
 
-      <StatusBar lcd={rolls.length ? hero.title : "Film loading"} />
+      <StatusBar lcd={rolls.length ? hero.title : "Film loading"} rolls={rolls.length} />
       <p className="sr-only" aria-live="polite" data-announce="" />
 
       {total > 0 && (

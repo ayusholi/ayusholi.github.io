@@ -37,7 +37,7 @@ describe("digital-printouts.json", () => {
 
   test("rejects a frame without alt text", () => {
     const bad = structuredClone(data);
-    if (!bad.rolls[0]) bad.rolls.push({ id: "x", title: "x", frames: [{ src: "/images/x.jpg", alt: "a", width: 1, height: 1 }] });
+    if (!bad.rolls[0]) bad.rolls.push({ id: "x", title: "x", opener: { frame: 1 }, frames: [{ src: "/images/x.jpg", alt: "a", width: 1, height: 1 }] });
     bad.rolls[0]!.frames[0]!.alt = "  ";
     expect(() => validateDigitalPrintouts(bad)).toThrow();
   });
@@ -46,6 +46,11 @@ describe("digital-printouts.json", () => {
     const roll = { id: "a", title: "A", frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
     expect(() => validateDigitalPrintouts({ ...data, rolls: [roll, roll] })).toThrow(/duplicate roll id/);
     expect(() => validateDigitalPrintouts({ ...data, rolls: [{ ...roll, frames: [{ ...roll.frames[0], src: "https://x.com/a.jpg" }] }] })).toThrow();
+  });
+
+  test("rejects an opener that isn't on the roll", () => {
+    const roll = { id: "a", title: "A", opener: { frame: 2 }, frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
+    expect(() => validateDigitalPrintouts({ ...data, rolls: [roll] })).toThrow(/opens on frame 2 of 1/);
   });
 
   test.each(frames)("$at exists, matches its size, and is small enough", (f) => {

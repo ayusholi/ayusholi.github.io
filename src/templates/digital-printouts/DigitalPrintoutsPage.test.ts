@@ -18,7 +18,7 @@ test("with no rolls: an intentional empty state, a way home, no strip or viewer"
 test("every frame is a plain link to its photo with alt text, and nothing invites contact", () => {
   const html = render(data.rolls);
   for (const f of data.rolls.flatMap((r) => r.frames)) expect(html).toContain(`href="${f.src}"`);
-  expect((html.match(/<img [^>]*alt=""/g) ?? []).length).toBe(data.rolls.length ? 3 : 0); // the hero's two decorative copies and the empty viewer
+  expect((html.match(/<img [^>]*alt=""/g) ?? []).length).toBe(data.rolls.length ? 4 + data.rolls.length : 0); // the hero's two decorative copies, the camera's still, each roll's opener (its frame carries the alt) and the empty viewer
   expect(html).not.toMatch(/mailto:|contact me|get in touch/i);
 });
 

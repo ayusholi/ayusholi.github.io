@@ -55,6 +55,19 @@ describe("QualityMonitor", () => {
     expect(m.tier).toBe("2d");
   });
 
+  test("a few slow frames between idle spells (a browser zoom) don't step it down", () => {
+    const m = new QualityMonitor("full", 0);
+    for (let t = 2000; t < 60_000; t += 3000) expect(m.sample(t, 120)).toBeNull();
+  });
+
+  test("resting forgets the slow frames so far, and warms up again", () => {
+    const m = new QualityMonitor("full", 0);
+    expect(run(m, 1000, 2900, 50)).toBeNull();
+    m.rest(2900);
+    expect(run(m, 2950, 5800, 50)).toBeNull();
+    expect(run(m, 5850, 6000, 50)).toBe("lite");
+  });
+
   test("a still scene is never measured", () => {
     const m = new QualityMonitor("still", 0);
     expect(run(m, 0, 10_000, 100)).toBeNull();

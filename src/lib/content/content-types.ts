@@ -39,6 +39,8 @@ export const RollSchema = z.object({
   id: z.string().regex(/^[a-z0-9-]+$/),
   title: z.string().min(1),
   caption: z.string().optional(),
+  /** The photo that fills the screen before the strip: its place on the roll (from 1; the first if left out), and where to centre the crop. */
+  opener: z.object({ frame: z.number().int().min(1), focus: z.string().regex(/^\d+% \d+%$/).optional() }).optional(),
   frames: z.array(FrameSchema).min(1),
 });
 export const QuoteSchema = z.object({ text: z.string().trim().min(1), by: z.string().min(1), role: z.string().min(1) });

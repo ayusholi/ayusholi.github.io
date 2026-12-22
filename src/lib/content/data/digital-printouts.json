@@ -14,6 +14,7 @@
     {
       "id": "after-dark",
       "title": "After dark",
+      "opener": { "frame": 10 },
       "frames": [
         {
           "src": "/images/digital-printouts/after-dark-01.jpg",
@@ -98,6 +99,7 @@
     {
       "id": "above-the-valley",
       "title": "Above the valley",
+      "opener": { "frame": 1 },
       "frames": [
         {
           "src": "/images/digital-printouts/above-the-valley-01.jpg",
@@ -164,6 +166,7 @@
     {
       "id": "towers-in-blue",
       "title": "Towers in blue",
+      "opener": { "frame": 11 },
       "frames": [
         {
           "src": "/images/digital-printouts/towers-in-blue-01.jpg",
@@ -266,6 +269,7 @@
     {
       "id": "glass-and-stone",
       "title": "Glass and stone",
+      "opener": { "frame": 1, "focus": "50% 62%" },
       "frames": [
         {
           "src": "/images/digital-printouts/glass-and-stone-01.jpg",
@@ -302,6 +306,7 @@
     {
       "id": "long-evenings",
       "title": "Long evenings",
+      "opener": { "frame": 8 },
       "frames": [
         {
           "src": "/images/digital-printouts/long-evenings-01.jpg",
@@ -386,6 +391,7 @@
     {
       "id": "red-light-late",
       "title": "Red light, late",
+      "opener": { "frame": 3, "focus": "50% 78%" },
       "frames": [
         {
           "src": "/images/digital-printouts/red-light-late-01.jpg",
@@ -464,6 +470,7 @@
     {
       "id": "quiet-rooms",
       "title": "Old cameras, quiet rooms",
+      "opener": { "frame": 2, "focus": "50% 40%" },
       "frames": [
         {
           "src": "/images/digital-printouts/quiet-rooms-01.jpg",
@@ -530,6 +537,7 @@
     {
       "id": "bells-and-butter-lamps",
       "title": "Bells and butter lamps",
+      "opener": { "frame": 6 },
       "frames": [
         {
           "src": "/images/digital-printouts/bells-and-butter-lamps-01.jpg",
@@ -602,6 +610,7 @@
     {
       "id": "chrome-and-paint",
       "title": "Chrome and paint",
+      "opener": { "frame": 1, "focus": "50% 45%" },
       "frames": [
         {
           "src": "/images/digital-printouts/chrome-and-paint-01.jpg",

@@ -55,7 +55,13 @@ export function initViewer(o: Opts) {
     e.preventDefault();
     open(i);
   });
-  const step = (d: number) => { if (links[at + d]) play("ratchet"); show(at + d); };
+  const step = (d: number) => {
+    if (!links[at + d]) return;
+    play("ratchet");
+    show(at + d);
+    // the next frame winds in from the side it came from
+    if (!o.reduce) img.animate([{ transform: `translateX(${d * 48}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 360, easing: "cubic-bezier(.2,.8,.3,1)" });
+  };
   prev.addEventListener("click", () => step(-1));
   next.addEventListener("click", () => step(1));
   dialog.addEventListener("keydown", (e) => {

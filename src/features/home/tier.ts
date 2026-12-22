@@ -28,23 +28,27 @@ export function readTierEnv(lite: boolean): TierEnv {
 }
 
 const DOWN: Record<Tier, Tier> = { full: "lite", lite: "2d", still: "still", "2d": "2d" };
-const WARMUP = 1000, WINDOW = 2000, BUDGET = 33;
+const WARMUP = 1000, WINDOW = 2000, BUDGET = 33, HITCH = 100;
 
-/** Feed it every frame; it returns the new tier when it steps down, else null. Never steps up. */
+/** Feed it every frame; it judges two unbroken seconds of motion (a stray slow frame between idle spells proves nothing) and returns the new tier when it steps down, else null. Never steps up. */
 export class QualityMonitor {
-  private from: number; private sum = 0; private n = 0; private winStart = -1;
+  private from: number; private sum = 0; private n = 0; private prev = 0;
   constructor(public tier: Tier, now: number) { this.from = now + WARMUP; }
+
+  /** Start afresh: a resize or a browser zoom makes slow frames that say nothing about the device. */
+  rest(now: number) { this.from = now + WARMUP; this.sum = 0; this.n = 0; }
 
   sample(now: number, dt: number): Tier | null {
     if (this.tier === "still" || this.tier === "2d" || now < this.from) return null;
-    if (this.winStart < 0) this.winStart = now;
-    this.sum += dt; this.n++;
-    if (now - this.winStart < WINDOW) return null;
+    if (now - this.prev > dt + 1) { this.sum = 0; this.n = 0; } // it was idle in between
+    this.prev = now;
+    this.sum += Math.min(dt, HITCH); this.n++;
+    if (this.sum < WINDOW) return null;
     const slow = this.sum / this.n > BUDGET;
-    this.sum = 0; this.n = 0; this.winStart = -1;
+    this.sum = 0; this.n = 0;
     if (!slow) return null;
     this.tier = DOWN[this.tier];
-    this.from = now + WARMUP;
+    this.rest(now);
     return this.tier;
   }
 }

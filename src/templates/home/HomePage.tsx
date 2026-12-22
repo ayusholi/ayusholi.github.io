@@ -38,8 +38,25 @@ const SectionHead = ({ i }: { i: number }) => (
 
 const ext = (href: string) => (href.startsWith("http") ? { target: "_blank", rel: "noopener" } : {});
 
+const ORIGIN = "https://www.ayusholi.com.np";
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", "@id": `${ORIGIN}/#site`, url: `${ORIGIN}/`, name: SITE.name, inLanguage: "en" },
+    {
+      "@type": "Person", "@id": `${ORIGIN}/#person`, name: SITE.name, url: `${ORIGIN}/`,
+      jobTitle: "Senior Software Engineer", description: "Senior Software Engineer and AI Engineer in London.",
+      image: `${ORIGIN}/images/assets/og-home.png`, email: SITE.email, nationality: "Nepalese",
+      homeLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: "London", addressCountry: "GB" } },
+      knowsAbout: ["Software engineering", "AI engineering", "Large language models", "Retrieval-augmented generation", "AI agents", "Distributed systems", "Full-stack development"],
+      sameAs: [SITE.github, SITE.linkedin],
+    },
+  ],
+};
+
 export const HomePage = () => (
   <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
     <a href="#main" className="skip">Skip to content</a>
 
     {/* Fixed chrome: a measuring grid, the London time in outline, a side label. */}
@@ -89,6 +106,7 @@ export const HomePage = () => (
           <h1 className="hero__name" id="hero-name">
             <span className="hero__line"><span className="hero__in">{firstName}</span></span>{" "}
             <span className="hero__line"><span className="hero__in">{lastName}</span></span>
+            <span className="sr-only"> — Senior Software Engineer and AI Engineer in London</span>
           </h1>
           <div className="hero__spacer" aria-hidden="true" />
           <div className="hero__body">

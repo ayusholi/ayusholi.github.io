@@ -38,3 +38,11 @@ export const frameDepth = (s: number) => {
   const d = smoother(clamp01(Math.abs(s) * 1.6));
   return { z: 40 - 120 * d, ry: -Math.sign(s) * 18 * d };
 };
+
+/** How far through the rolls (0..1) position y is, each roll taking an equal share of the scale however long it is. */
+export function scaleAt(y: number, tops: number[], end: number) {
+  if (!tops.length || y <= tops[0]!) return 0;
+  if (y >= end) return 1;
+  const i = tops.findLastIndex((t) => y >= t), next = tops[i + 1] ?? end;
+  return (i + (y - tops[i]!) / (next - tops[i]!)) / tops.length;
+}

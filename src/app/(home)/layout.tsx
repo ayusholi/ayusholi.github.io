@@ -5,9 +5,9 @@ import "@/styles/home.css";
 
 // The homepage has its own root layout, so its dark system never reaches the
 // archive or the other sections, and their styles never reach it.
-const TITLE = "Ayush Oli | Software Engineer, Product Builder, AI";
-const DESCRIPTION = "Ayush Oli is a software engineer in London, from Nepal. He builds software, products and systems, across full-stack, distributed systems and applied AI.";
-const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
+const TITLE = "Ayush Oli | Senior Software Engineer & AI Engineer in London";
+const DESCRIPTION = "Ayush Oli is a Senior Software Engineer and AI Engineer in London, from Nepal. Full-stack, distributed systems and applied AI: LLMs, RAG and agents, shipped as real products.";
+const SHARE = "https://www.ayusholi.com.np/images/assets/og-home.png";
 
 export const viewport: Viewport = { themeColor: "#111111", colorScheme: "dark" };
 
@@ -16,13 +16,14 @@ export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
   authors: [{ name: "Ayush Oli" }],
+  keywords: ["Ayush Oli", "Senior Software Engineer", "AI Engineer", "Software Engineer London", "Full-stack engineer", "LLM", "RAG", "AI agents", "distributed systems"],
   alternates: { canonical: "/" },
   icons: { icon: [{ url: "/images/assets/favicon.ico", sizes: "any" }, { url: "/images/assets/ayush-oli-favicon-512.png", type: "image/png", sizes: "512x512" }], apple: "/images/assets/ayush-oli-favicon-512.png" },
   openGraph: {
     type: "website", siteName: "Ayush Oli", url: "/", title: TITLE, description: DESCRIPTION,
-    images: [{ url: SHARE, width: 512, height: 512, alt: "AO monogram in black on yellow" }],
+    images: [{ url: SHARE, width: 1200, height: 630, alt: "Ayush Oli, Senior Software Engineer and AI Engineer" }],
   },
-  twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [SHARE] },
+  twitter: { card: "summary_large_image", title: TITLE, description: DESCRIPTION, images: [SHARE] },
 };
 
 // Runs before first paint: `js` reveals the live clock hands, `js-anim` arms

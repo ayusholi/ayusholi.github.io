@@ -1,4 +1,4 @@
-// A film camera as a line drawing (dials, lever, crank, a flash on the shoe): the poster the 3D camera replaces, and the whole
+// The X-E3 as a line drawing, laid out like the 3D model (scene/xe3.ts): the poster it replaces, and the whole
 // picture without WebGL. The iris is the same maths as the 3D blades; the page's
 // controller rewrites the blade paths as you scroll.
 import { STOPS, irisBlades, pathOf } from "./optics";
@@ -7,8 +7,10 @@ export const LENS = { cx: 320, cy: 262, R: 64 } as const;
 export const BLADES = 7;
 const FOCUS = ["∞", "10", "5", "3", "2", "1.5", "1.2", "1"];
 
-// angle-of-view of a 50 mm lens on the 36 × 24 mm frame's diagonal (43.27 mm): 2·atan(21.6/50)
-const AOV = ((2 * Math.atan(43.27 / 2 / 50) * 180) / Math.PI).toFixed(1);
+// angle of view of a 35 mm lens on the APS-C sensor's 23.5 × 15.6 mm diagonal: 2·atan(14.1/35)
+const HALF = (Math.atan(Math.hypot(23.5, 15.6) / 2 / 35) * 180) / Math.PI;
+const AOV = (2 * HALF).toFixed(1);
+const L = -90 - HALF, R = -90 + HALF;
 
 const onArc = (r: number, deg: number) => {
   const a = (deg * Math.PI) / 180;
@@ -24,61 +26,49 @@ export const CameraPoster = ({ open = 0.25 }: { open?: number }) => (
     <g className="poster__guide">
       <line x1="0" y1={LENS.cy} x2="640" y2={LENS.cy} />
       <line x1={LENS.cx} y1="20" x2={LENS.cx} y2="450" />
-      <path d={`M${LENS.cx} ${LENS.cy} L${onArc(230, -113.4).x} ${onArc(230, -113.4).y} M${LENS.cx} ${LENS.cy} L${onArc(230, -66.6).x} ${onArc(230, -66.6).y}`} />
-      <path d={`M${onArc(200, -113.4).x} ${onArc(200, -113.4).y} A200 200 0 0 1 ${onArc(200, -66.6).x} ${onArc(200, -66.6).y}`} />
+      <path d={`M${LENS.cx} ${LENS.cy} L${onArc(230, L).x} ${onArc(230, L).y} M${LENS.cx} ${LENS.cy} L${onArc(230, R).x} ${onArc(230, R).y}`} />
+      <path d={`M${onArc(200, L).x} ${onArc(200, L).y} A200 200 0 0 1 ${onArc(200, R).x} ${onArc(200, R).y}`} />
     </g>
-    <text className="poster__dim" x={LENS.cx} y="28" textAnchor="middle">{AOV}° · 50 mm</text>
+    <text className="poster__dim" x={LENS.cx} y="28" textAnchor="middle">{AOV}° · 35 mm</text>
 
     <defs>
       <pattern id="leather" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" className="poster__grain" /></pattern>
     </defs>
 
-    {/* a rangefinder-style film body: chrome top deck, leatherette below, dials on top */}
+    {/* silver top plate (a step higher in the middle) over leatherette; dials and grip on the left, seen from the front */}
     <g className="poster__body">
-      <rect x="40" y="150" width="560" height="230" rx="22" />
-      <line x1="40" y1="192" x2="600" y2="192" />
-      <rect x="44" y="194" width="552" height="182" rx="18" fill="url(#leather)" />
-      {/* strap lugs */}
-      <circle cx="32" cy="176" r="7" /><circle cx="608" cy="176" r="7" />
-      {/* rewind knob with its folded crank, and the ISO window */}
-      <rect x="88" y="116" width="60" height="34" rx="3" />
-      <path d="M96 116 V106 H140 V116 M118 106 V96 L150 92" /><circle cx="150" cy="92" r="4" />
-      <rect x="160" y="132" width="44" height="18" rx="2" />
-      {/* flash on the hot shoe: the click target that turns the lights on (or off) */}
+      <circle cx="28" cy="182" r="8" /><circle cx="584" cy="182" r="8" />
+      <rect x="40" y="196" width="532" height="190" rx="16" />
+      <rect x="40" y="196" width="532" height="190" rx="16" fill="url(#leather)" />
+      <path d="M38 200 V152 Q38 142 48 142 H214 Q224 142 228 134 H562 Q574 134 574 146 V200 Z" />
+      {/* the finder's eyepiece shows behind the plate; the grip */}
+      <path d="M452 134 V126 Q452 122 457 122 H548 Q553 122 553 126 V134" />
+      <path d="M52 212 H142 Q154 212 156 226 L170 360 Q171 376 156 376 H66 Q52 376 52 362 Z" />
+      {/* exposure compensation, shutter release in its power switch, shutter speed */}
+      <rect x="58" y="122" width="76" height="20" rx="3" />
+      <rect x="108" y="128" width="54" height="14" rx="3" /><rect x="118" y="116" width="34" height="12" rx="3" />
+      <rect x="158" y="120" width="100" height="22" rx="3" />
+      {/* flash folded on the hot shoe: the click target that turns the lights on (or off) */}
       <g className="poster__flash" data-flash-hit="">
-        <rect x="280" y="138" width="40" height="12" rx="2" />
-        <rect x="270" y="92" width="60" height="46" rx="5" />
-        <rect x="276" y="98" width="48" height="22" rx="2" className="poster__diffuser" />
-        <path d="M280 104 H320 M280 110 H320 M280 116 H320" className="poster__fine" />
-        <circle cx="282" cy="129" r="3" className="poster__ready" />
+        <rect x="306" y="124" width="74" height="10" rx="2" />
+        <rect x="291" y="72" width="104" height="52" rx="6" />
+        <rect x="301" y="80" width="84" height="32" rx="2" className="poster__diffuser" />
+        <path d="M301 88 H385 M301 96 H385 M301 104 H385" className="poster__fine" />
       </g>
-      {/* shutter-speed dial with the release in its centre, exposure-compensation dial, advance lever */}
-      <rect x="430" y="112" width="84" height="38" rx="3" />
-      <ellipse cx="472" cy="112" rx="42" ry="9" />
-      <rect x="464" y="94" width="16" height="12" rx="2" /><ellipse cx="472" cy="94" rx="10" ry="3" />
-      <rect x="528" y="124" width="52" height="26" rx="3" /><ellipse cx="554" cy="124" rx="26" ry="6" />
-      <path d="M512 104 L594 92 L598 98 L516 110 Z" />
-      {/* frame counter, viewfinder and rangefinder windows, self-timer lamp */}
-      <rect x="396" y="160" width="30" height="18" rx="2" />
-      <rect x="466" y="204" width="104" height="58" rx="5" className="poster__window" />
-      <rect x="70" y="206" width="44" height="28" rx="4" className="poster__window" />
-      <circle cx="140" cy="220" r="7" />
-      {/* front command dial, focus-mode lever, lens release, the grip */}
-      <rect x="518" y="300" width="40" height="14" rx="3" />
-      <path d="M572 330 h18 v10 h-18z" /><circle cx="478" cy="340" r="10" />
-      <rect x="56" y="250" width="54" height="112" rx="12" />
+      {/* AF lamp, front command dial, focus-mode selector, lens release */}
+      <circle cx="248" cy="158" r="9" /><circle cx="248" cy="158" r="6" className="poster__window" />
+      <rect x="94" y="200" width="52" height="10" rx="3" />
+      <circle cx="472" cy="346" r="25" /><rect x="467" y="326" width="10" height="40" rx="3" />
+      <circle cx="204" cy="366" r="12" />
     </g>
     <g className="poster__knurl">
-      <path d="M94 120 V146 M102 120 V146 M110 120 V146 M118 120 V146 M126 120 V146 M134 120 V146 M142 120 V146" />
-      <path d="M436 118 V146 M444 118 V146 M452 118 V146 M460 118 V146 M468 118 V146 M476 118 V146 M484 118 V146 M492 118 V146 M500 118 V146 M508 118 V146" />
-      <path d="M534 130 V146 M542 130 V146 M550 130 V146 M558 130 V146 M566 130 V146 M574 130 V146" />
-      <path d="M522 303 V311 M528 303 V311 M534 303 V311 M540 303 V311 M546 303 V311 M552 303 V311" />
+      <path d="M64 126 V138 M72 126 V138 M80 126 V138 M88 126 V138 M96 126 V138 M104 126 V138" />
+      <path d="M166 124 V138 M174 124 V138 M182 124 V138 M190 124 V138 M198 124 V138 M206 124 V138 M214 124 V138 M222 124 V138 M230 124 V138 M238 124 V138 M246 124 V138" />
+      <path d="M100 202 V208 M108 202 V208 M116 202 V208 M124 202 V208 M132 202 V208 M140 202 V208" />
     </g>
     <g className="poster__engrave">
-      <text x="182" y="145" textAnchor="middle">ISO 400</text>
-      <text x="411" y="173" textAnchor="middle">24</text>
-      <text x="472" y="138" textAnchor="middle">1/125</text>
-      <text x="554" y="142" textAnchor="middle">±0</text>
+      <text x="508" y="172" textAnchor="middle" className="poster__name">FUJIFILM</text>
+      <text x="454" y="316" textAnchor="middle">S</text><text x="472" y="312" textAnchor="middle">C</text><text x="490" y="316" textAnchor="middle">M</text>
     </g>
 
     {/* lens: barrel, focus ring (knurled), aperture ring (engraved), front glass, iris */}
@@ -103,6 +93,6 @@ export const CameraPoster = ({ open = 0.25 }: { open?: number }) => (
     <g className="poster__guide">
       <path d={`M${LENS.cx - 134} 420 H${LENS.cx + 134} M${LENS.cx - 134} 412 V428 M${LENS.cx + 134} 412 V428`} />
     </g>
-    <text className="poster__dim" x={LENS.cx} y="446" textAnchor="middle">Ø 58 mm · 7 blades</text>
+    <text className="poster__dim" x={LENS.cx} y="446" textAnchor="middle">Ø 52 mm · 7 blades</text>
   </svg>
 );

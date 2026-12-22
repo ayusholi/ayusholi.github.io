@@ -8,7 +8,7 @@ export type HeroPose = { yaw: number; dolly: number; focus: number; open: number
 
 /** yaw in degrees; the rest 0..1. `open` is the iris's openness (0 = f/16, 1 = f/1.4). */
 export const heroPose = (p: number): HeroPose => ({
-  yaw: 35 * (1 - span(p, 0, 0.6)),
+  yaw: 28 * (1 - span(p, 0, 0.6)),
   dolly: span(p, 0.1, 0.8),
   focus: span(p, 0, 0.6),
   open: span(p, 0.15, 0.7),

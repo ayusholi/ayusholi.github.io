@@ -2,17 +2,17 @@
 
 import { useEffect } from "react";
 import { pickTier, readTierEnv, type Tier } from "@/features/home/tier";
-import { clamp01 } from "@/features/home/stage";
+import { clamp01, smoother } from "@/features/home/stage";
 import { nearest, afPoints } from "./af";
 import { BLADES, LENS } from "./CameraPoster";
-import { activeIndex, frameDepth, progressForFrame, stripX } from "./film";
+import { activeIndex, frameDepth, progressForFrame, scaleAt, stripX } from "./film";
 import { breathe, fAt, irisBlades, irisPolygon, pathOf, stopLabel } from "./optics";
 import { armSound, play, setSound, soundOn } from "./sound";
 import { heroPose, type HeroPose } from "./stage";
 
 type Scene = { dispose(): void; flash(): void };
 type Motion = { stop(): void; start(): void; destroy(): void };
-type Roll = { title: string; el: HTMLElement; track: HTMLElement; strip: HTMLElement; frames: HTMLElement[]; centres: number[]; top: number; run: number; trackW: number; viewW: number; left: number; midY: number };
+type Roll = { title: string; el: HTMLElement; track: HTMLElement; strip: HTMLElement; frames: HTMLElement[]; centres: number[]; open: number; top: number; run: number; trackW: number; viewW: number; left: number; midY: number };
 
 const AF = afPoints(15, 9);
 let started = false; // once per page (Strict Mode runs effects twice)
@@ -34,30 +34,33 @@ export const PhotoEffects = () => {
     const blades = [...stage.querySelectorAll<SVGPathElement>(".poster__blade")];
     const lock = $<SVGPathElement>("[data-af-lock]")!, vf = $<SVGSVGElement>(".vf__frame")!;
     const posEl = $<HTMLElement>("[data-pos]")!, fEl = $<HTMLElement>("[data-fstop]")!, fBox = $<HTMLElement>(".lcd__f")!;
-    const mini = $<SVGPathElement>("[data-mini-iris]")!, announce = $<HTMLElement>("[data-announce]")!;
+    const mini = $<SVGPathElement>("[data-mini-iris]")!, announce = $<HTMLElement>("[data-announce]")!, scale = $<HTMLElement>("[data-scale]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pin = !reduce && matchMedia("(pointer: fine)").matches;
     if (pin) html.classList.add("pin");
 
     const rolls: Roll[] = [...document.querySelectorAll<HTMLElement>(".roll")].map((el) => ({
-      title: el.querySelector(".roll__title")?.textContent ?? "", el, strip: el.querySelector(".strip")!, track: el.querySelector(".strip__track")!,
-      frames: [...el.querySelectorAll<HTMLElement>(".frame")], centres: [], top: 0, run: 0, trackW: 0, viewW: 0, left: 0, midY: 0,
+      title: el.closest(".chapter")!.querySelector(".roll__title")?.textContent ?? "", el, strip: el.querySelector(".strip")!, track: el.querySelector(".strip__track")!,
+      frames: [...el.querySelectorAll<HTMLElement>(".frame")], centres: [], open: 0, top: 0, run: 0, trackW: 0, viewW: 0, left: 0, midY: 0,
     }));
 
     // ---------- measure (on resize only: the scroll handler never reads layout it can compute) ----------
-    let heroTop = 0, heroRun = 1, vfBox = { left: 0, top: 0, width: 1, height: 1 }, lens = { x: 0, y: 0 }, view = { W: 1, H: 1 };
+    let heroTop = 0, heroRun = 1, vfBox = { left: 0, top: 0, width: 1, height: 1 }, lens = { x: 0, y: 0, reach: 0 }, view = { W: 1, H: 1 };
     const measure = () => {
       heroTop = hero.offsetTop;
       heroRun = Math.max(1, hero.offsetHeight - innerHeight);
       vfBox = vf.getBoundingClientRect(); // fixed: only moves on resize
       const sb = stage.getBoundingClientRect(), pb = pinEl.getBoundingClientRect();
-      lens = { x: sb.left - pb.left + sb.width / 2, y: sb.top - pb.top + sb.height * (262 / 460) }; // in the hero's pin
+      const flat = html.dataset.tier === "2d" && !html.classList.contains("boot");
+      // in the hero's pin: the drawing's lens, or the 3D one, whose glass stands 2.3 units forward (3.05 as seen, being nearer; the stage is 8.8 tall)
+      lens = { x: sb.left - pb.left + sb.width / 2, y: sb.top - pb.top + sb.height * (flat ? LENS.cy / 460 : 0.5), reach: flat ? 0 : (3.05 / 8.8) * sb.height };
       view = { W: iris?.clientWidth || innerWidth, H: iris?.clientHeight || innerHeight };
       for (const r of rolls) {
         r.viewW = r.strip.clientWidth;
         r.trackW = r.track.scrollWidth;
         r.centres = r.frames.map((f) => f.offsetLeft + f.offsetWidth / 2);
         if (pin) r.el.style.height = `${innerHeight + Math.max(0, r.trackW - r.viewW)}px`;
+        r.open = r.el.closest<HTMLElement>(".chapter")!.offsetTop; // where its opener starts
         r.top = r.el.offsetTop;
         r.run = Math.max(1, r.el.offsetHeight - innerHeight);
         r.left = r.strip.getBoundingClientRect().left;
@@ -86,6 +89,12 @@ export const PhotoEffects = () => {
       announceTimer = window.setTimeout(() => { announce.textContent = text; }, 500);
     };
     let lockAt = -1;
+    /** The hero shows no lattice, so there the brackets sit exactly on the lens. */
+    const lockFree = (cx: number, cy: number) => {
+      const b = vfBox;
+      lockAt = -1;
+      lock.style.transform = `translate(${(((cx - b.left) / b.width) * 1500).toFixed(1)}px, ${(((cy - b.top) / b.height) * 1000).toFixed(1)}px)`;
+    };
     const lockOn = (cx: number, cy: number) => {
       const b = vfBox;
       const i = nearest(AF, (cx - b.left) / b.width, (cy - b.top) / b.height);
@@ -96,7 +105,7 @@ export const PhotoEffects = () => {
 
     // ---------- the hero: pose, iris reveal, poster blades ----------
     let pose: HeroPose = heroPose(0), intro = reduce ? 1 : 0;
-    const heroOpen = () => Math.max(pose.open, intro * 0.55);
+    const heroOpen = () => Math.max(pose.open, smoother(intro) * 0.55);
     const paintHero = () => {
       hero.style.setProperty("--yaw", pose.yaw.toFixed(2));
       hero.style.setProperty("--dolly", pose.dolly.toFixed(4));
@@ -111,6 +120,7 @@ export const PhotoEffects = () => {
       const { W, H } = view, cx = lens.x, cy = lens.y;
       const R = pose.reveal * Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy)) * 1.15;
       const rr = Math.max(pose.reveal, 0.001);
+      iris.style.scale = (1.14 - 0.14 * pose.reveal).toFixed(4); // the photo settles into place as it opens
       iris.style.clipPath = `polygon(${irisPolygon(BLADES, rr).map(([x, y]) => `${(cx + (x / rr) * R).toFixed(1)}px ${(cy + (y / rr) * R).toFixed(1)}px`).join(",")})`;
     };
 
@@ -140,9 +150,17 @@ export const PhotoEffects = () => {
       paintHero();
       const ri = rolls.findIndex((r) => mid >= r.top && mid < r.top + r.run + innerHeight);
       for (const r of seenRolls) paintRoll(r, xs.get(r)!);
-      let next: HTMLElement | null = null, target = { x: lens.x, y: pinTop(heroTop, heroRun) + lens.y };
-      if (ri < 0) {
-        const past = rolls.length > 0 && mid >= rolls.at(-1)!.top;
+      let next: HTMLElement | null = null, target = { x: lens.x + lens.reach * Math.sin((pose.yaw * Math.PI) / 180), y: pinTop(heroTop, heroRun) + lens.y + lens.reach * 0.08 * (1 - pose.dolly) };
+      const inHero = !rolls.length || mid < rolls[0]!.open, opener = rolls.find((r) => mid >= r.open && mid < r.top);
+      html.classList.toggle("framing", !inHero); // the viewfinder's grid comes on once there are photos to frame
+      const last = rolls.at(-1);
+      if (last) scale?.style.setProperty("left", `${(scaleAt(mid, rolls.map((r) => r.open), last.top + last.run + innerHeight) * 100).toFixed(2)}%`);
+      if (opener) {
+        setOpen(1); // one photo, wide open
+        setPos(opener.title, opener.title);
+        target = { x: innerWidth / 2, y: innerHeight / 2 };
+      } else if (ri < 0) {
+        const past = !inHero;
         setOpen(past ? 0 : heroOpen());
         if (past) setPos("End of film", "End of film");
         else setPos(heroTitle, heroTitle);
@@ -159,7 +177,8 @@ export const PhotoEffects = () => {
         if (active && next) play("ratchet"); // the film winds on a frame
         active?.removeAttribute("data-active"); next?.setAttribute("data-active", ""); active = next;
       }
-      if (pointer) lockOn(pointer.x, pointer.y);
+      if (inHero) lockFree(pointer?.x ?? target.x, pointer?.y ?? target.y);
+      else if (pointer) lockOn(pointer.x, pointer.y);
       else lockOn(target.x, target.y); // the active frame, or the lens in the hero
     };
     const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
@@ -188,7 +207,7 @@ export const PhotoEffects = () => {
     addEventListener("pointerdown", () => { keyboard = false; }, { capture: true });
     document.addEventListener("focusin", (e) => { if (keyboard) follow(e.target as Element); });
 
-    // ---------- entry: the lens pulls focus and opens a little; any input skips to the end ----------
+    // ---------- entry: the lens opens a little; any input skips to the end ----------
     let introStarted = false;
     const startIntro = () => {
       if (introStarted) return;
@@ -199,22 +218,22 @@ export const PhotoEffects = () => {
       for (const ev of ["wheel", "keydown", "pointerdown", "touchstart"]) addEventListener(ev, skip, { once: true, passive: true });
       const step = (now: number) => {
         if (intro >= 1) return;
-        intro = clamp01((now - t0) / 900);
+        intro = clamp01((now - t0) / 1500);
         queue();
         requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
     };
 
-    // ---------- tiers: the 3D camera after the first photo, else the SVG one ----------
+    // ---------- tiers: a still of the 3D camera until the live one is ready, else the SVG one ----------
     let scene: Scene | null = null, motion: Motion | null = null;
-    const setTier = (t: Tier) => { html.dataset.tier = t; html.classList.remove("boot"); queue(); };
+    const setTier = (t: Tier) => { html.dataset.tier = t; html.classList.remove("boot"); measure(); queue(); };
     // ---------- the flash: light mode and dark mode, with a pop ----------
     const flashBtn = $<HTMLButtonElement>("[data-flash]"), soundBtn = $<HTMLButtonElement>("[data-sound]");
     const showToggles = () => {
       const light = html.dataset.theme === "light";
-      if (flashBtn) { flashBtn.setAttribute("aria-pressed", String(light)); flashBtn.querySelector(".bar__state")!.textContent = light ? "· light" : "· dark"; }
-      if (soundBtn) { soundBtn.setAttribute("aria-pressed", String(soundOn)); soundBtn.querySelector(".bar__state")!.textContent = soundOn ? "· on" : "· off"; }
+      if (flashBtn) { flashBtn.setAttribute("aria-pressed", String(light)); flashBtn.querySelector(".bar__state")!.textContent = light ? "light" : "dark"; }
+      if (soundBtn) { soundBtn.setAttribute("aria-pressed", String(soundOn)); soundBtn.querySelector(".bar__state")!.textContent = soundOn ? "on" : "off"; }
     };
     const fire = () => {
       play("flash");
@@ -264,14 +283,15 @@ export const PhotoEffects = () => {
     html.dataset.tier = "2d";
     if (tier === "2d") { setTier("2d"); startIntro(); }
     else {
-      const go = () => import("./scene/camera")
-        .then((m) => m.mountCamera(host, { tier, pinned: !!forced, pose: () => ({ ...pose, open: heroOpen() }), onReady: (t) => { setTier(t); startIntro(); }, onFail: toTwoD, onFlash: fire }))
+      let lives = 2; // the GPU can drop a page's context (sleep, a driver reset): build the scene again rather than give up
+      const go = (): Promise<void> => import("./scene/camera")
+        .then((m) => m.mountCamera(host, {
+          tier, pinned: !!forced, pose: () => ({ ...pose, open: heroOpen() }), onReady: (t) => { setTier(t); startIntro(); }, onFlash: fire,
+          onFail: (lost) => { scene = null; if (lost && --lives > 0) void go(); else toTwoD(); },
+        }))
         .then((s) => { scene = s; }) // a scene that failed while mounting has already disposed itself
         .catch(toTwoD);
-      const bg = $<HTMLImageElement>(".hero__bg");
-      // the first photo goes first; the camera follows it (or after 2 s, whichever is sooner)
-      if (!bg || bg.complete) go();
-      else { const t = setTimeout(go, 2000); bg.addEventListener("load", () => { clearTimeout(t); go(); }, { once: true }); bg.addEventListener("error", () => { clearTimeout(t); go(); }, { once: true }); }
+      void go();
     }
 
     // ---------- smooth wheel scrolling and the viewer, off the first paint's path ----------

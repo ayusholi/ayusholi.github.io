@@ -25,12 +25,12 @@ export const metadata: Metadata = {
 };
 
 // Before first paint: `js` arms the live chrome, `js-anim` the scroll choreography (not under
-// reduced motion), `data-theme` is the flash's light/dark choice from last visit, `boot` hides the SVG camera until we know whether the 3D one replaces it (4 s net).
+// reduced motion), `data-theme` is the flash's light/dark choice from last visit, `boot` shows the camera's still picture until the 3D one replaces it (or the drawing, if it can't; 12 s net).
 const BEFORE_PAINT = `(function () {
   var r = document.documentElement;
   r.classList.add("js", "boot");
   try { r.dataset.theme = localStorage.getItem("photo-theme") === "light" ? "light" : "dark"; } catch (e) {}
-  setTimeout(function () { r.classList.remove("boot"); }, 4000);
+  setTimeout(function () { r.classList.remove("boot"); }, 12000);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
 })();`;
 

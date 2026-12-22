@@ -102,6 +102,10 @@ Whatever goes into the build is public, so never put private fields in them.
 
 ## Adding photos
 
+The hero shows `public/images/assets/camera-still.webp` until the live 3D camera is ready. After changing the model
+(`features/digital-printouts/scene/xe3.ts`), take it again: `npm run build && npm run preview`, then
+`node scripts/camera-still.mjs`.
+
 Photos live in `public/images/digital-printouts/` and are listed, roll by roll, in
 `src/lib/content/data/digital-printouts.json`. Each roll is one film strip on the page.
 Rolls are collections of one kind of picture (mountains, skies, night streets...), shown in the order listed, by title only: no dates or counts on the page.
@@ -110,7 +114,8 @@ Rolls are collections of one kind of picture (mountains, skies, night streets...
    with all metadata removed. Camera files carry EXIF, and that can include where
    the photo was taken. Use lowercase file names with no spaces.
 2. Put the file in `public/images/digital-printouts/`.
-3. Add a frame to a roll (or add a roll) in `digital-printouts.json`:
+3. Add a frame to a roll (or add a roll) in `digital-printouts.json`. A roll's `opener` picks the frame that
+   fills the screen first, counting from 1, and optionally the crop's centre (`"focus": "50% 20%"`):
    `{ "src": "/images/digital-printouts/name.jpg", "alt": "What the photo shows", "width": 2400, "height": 1600 }`.
    You can add an optional `caption` to a frame or a roll. Rolls appear in the order listed.
 4. Run `npm test`. It fails, naming the frame, if a file is missing, the alt
