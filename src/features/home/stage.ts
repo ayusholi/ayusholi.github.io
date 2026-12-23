@@ -68,3 +68,10 @@ export const slabZ = (slab: Slab, spread: number): [number, number] => {
   const { z, fan } = SLAB_Z[slab];
   return [z[0] + fan * spread, z[1] + fan * spread];
 };
+
+/** Degrees the watch leans toward a mouse at (nx, ny), each -1..1 from the middle of the window.
+ * Level while the jewels are up, so none slides from under a click. */
+export function lean(nx: number, ny: number, e: Pose) {
+  const k = (v: number) => Math.min(1, Math.max(-1, v)) * (1 - e.jewelRise);
+  return { yaw: 4 * k(nx), pitch: 3 * k(ny) };
+}

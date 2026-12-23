@@ -6,7 +6,7 @@ import {
 } from "three";
 import { BALANCE } from "../gears";
 import { londonTime, secondsSinceMidnight } from "../london-time";
-import { SLAB_Z, STAGES, clamp01, explode, slabZ, smoother, stageOf, type Slab } from "../stage";
+import { SLAB_Z, STAGES, clamp01, explode, lean, slabZ, smoother, stageOf, type Slab } from "../stage";
 import { QualityMonitor, type Tier } from "../tier";
 import type { Quote } from "../quotes";
 import { materials } from "./materials";
@@ -136,6 +136,15 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   resyncTime();
   const clockTimer = setInterval(resyncTime, 1000);
 
+  // ---------- pointer lean ----------
+  const aim = { x: 0, y: 0 }, at = { x: 0, y: 0 }; // where the mouse is, and where the watch has got to
+  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { aim.x = (e.clientX / innerWidth) * 2 - 1; aim.y = (e.clientY / innerHeight) * 2 - 1; } };
+  const onLeave = () => { aim.x = aim.y = 0; };
+  if (tier !== "still") {
+    addEventListener("pointermove", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", onLeave);
+  }
+
   // ---------- pose ----------
   const tau = () => (document.documentElement.classList.contains("lenis") ? 0.05 : 0.09);
   const look = new Vector3(), cellWorld = new Vector3(), jScale = new Vector3();
@@ -200,8 +209,12 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     w.cell.rotation.x = deg(25) * e.batteryRise;
     w.glow(e.batteryRise);
 
-    // Contact: the watch turns over to its caseback
-    w.root.rotation.y = Math.PI * e.flip;
+    // Contact: the watch turns over to its caseback; a few degrees of lean on top, toward the mouse
+    const ease = 1 - Math.exp(-dt * 5);
+    at.x += (aim.x - at.x) * ease;
+    at.y += (aim.y - at.y) * ease;
+    const tip = lean(at.x, at.y, e);
+    w.root.rotation.set(deg(tip.pitch), Math.PI * e.flip + deg(tip.yaw), 0);
 
     // camera: tilt across the movement; close in on the jewels; frame the cell
     w.root.updateMatrixWorld();
@@ -282,6 +295,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
       disposed = true;
       stop();
       clearInterval(clockTimer);
+      removeEventListener("pointermove", onMove);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVis);
       io.disconnect(); ro.disconnect();
       scene.traverse((ob: Object3D) => {

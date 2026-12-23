@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SLAB_Z, explode, progressAt, slabZ, stageOf, STAGES, type Pose } from "./stage";
+import { SLAB_Z, explode, progressAt, slabZ, stageOf, STAGES, lean, type Pose } from "./stage";
 
 const anchors = [0, 900, 2000, 3500, 4200, 5000];
 const N = STAGES.length - 1;
@@ -88,5 +88,20 @@ describe("slabZ", () => {
         expect(below[1], `${order[i]} under ${order[i - 1]} at ${spread}`).toBeLessThan(above[0]);
       }
     }
+  });
+});
+
+describe("lean", () => {
+  test("a few degrees at most, and level when the pointer is centred", () => {
+    expect(lean(1, 1, explode(0))).toEqual({ yaw: 4, pitch: 3 });
+    expect(lean(-1, -1, explode(0))).toEqual({ yaw: -4, pitch: -3 });
+    expect(lean(9, 9, explode(0))).toEqual({ yaw: 4, pitch: 3 });
+    const c = lean(0, 0, explode(0));
+    expect([c.yaw, c.pitch]).toEqual([0, 0]);
+  });
+  test("holds still at Work, so a jewel never slides from under a click", () => {
+    const w = lean(1, 1, explode(0.6));
+    expect(w.yaw).toBeCloseTo(0, 10);
+    expect(w.pitch).toBeCloseTo(0, 10);
   });
 });

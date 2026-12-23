@@ -3,6 +3,8 @@ import { ClockHands } from "./ClockHands";
 import { BEZEL, C, CHAPTER, DIAL, FACE, HUD, MINUTE_NUMERALS, RAILS, RING, ROMAN, polar, range } from "./dial";
 import { GEARS, TOOTH_DEPTH, gearPath, pitchRadius, type Gear } from "./gears";
 
+const CASE = 468; // the outer edge of the 3D case (parts.ts), so the swap keeps its size
+
 // The hero instrument: gears behind, the dial, then the live hands on top.
 // Everything but the hands is static server markup; the gears turn with CSS.
 // This is the 2D tier and the poster the 3D movement loads over.
@@ -36,23 +38,32 @@ export const MechanicalClock = () => (
     <svg className="clock__dial" viewBox="0 0 1000 1000" aria-hidden="true">
       <defs>
         <linearGradient id="ck-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3f4244" />
-          <stop offset=".35" stopColor="#151718" />
-          <stop offset=".62" stopColor="#2c2f31" />
-          <stop offset="1" stopColor="#0d0e0f" />
+          <stop offset="0" stopColor="#34373a" />
+          <stop offset=".35" stopColor="#090a0b" />
+          <stop offset=".62" stopColor="#1f2224" />
+          <stop offset="1" stopColor="#07080a" />
+        </linearGradient>
+        {/* polished steel: the two places the studio's softboxes catch the 3D case */}
+        <linearGradient id="ck-edge" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#a4a8a9" />
+          <stop offset=".4" stopColor="#2c2f32" />
+          <stop offset=".62" stopColor="#4a4e51" />
+          <stop offset=".84" stopColor="#d4d4cf" />
+          <stop offset="1" stopColor="#55595c" />
         </linearGradient>
         <radialGradient id="ck-face" cx=".5" cy=".42" r=".6">
-          <stop offset="0" stopColor="#3A3D3F" />
-          <stop offset="1" stopColor="#2A2D2F" />
+          <stop offset="0" stopColor="#14140f" />
+          <stop offset="1" stopColor="#0e0d0a" />
         </radialGradient>
         <path id="ck-arc-top" d={`M${C - 427} ${C}A427 427 0 0 1 ${C + 427} ${C}`} />
         <path id="ck-arc-bottom" d={`M${C - 427} ${C}A427 427 0 0 0 ${C + 427} ${C}`} />
       </defs>
 
-      <circle cx={C} cy={C} r={RING} fill="url(#ck-ring)" />
+      <circle cx={C} cy={C} r={RING} fill="url(#ck-ring)" className="dial__case" />
+      <circle cx={C} cy={C} r={CASE} stroke="url(#ck-edge)" className="dial__rim" />
       <path d={DIAL.knurl} className="dial__knurl" />
-      <circle cx={C} cy={C} r={BEZEL} className="dial__bezel" />
-      <circle cx={C} cy={C} r={FACE} fill="url(#ck-face)" />
+      <circle cx={C} cy={C} r={BEZEL} stroke="url(#ck-edge)" className="dial__bezel" />
+      <circle cx={C} cy={C} r={FACE} fill="url(#ck-face)" className="dial__face" />
 
       <text className="dial__engrave"><textPath href="#ck-arc-top" startOffset="50%" textAnchor="middle">51°30′N · 0°07′W · EUROPE/LONDON</textPath></text>
       <text className="dial__engrave"><textPath href="#ck-arc-bottom" startOffset="50%" textAnchor="middle" dominantBaseline="hanging">NEPAL → LONDON · AO–01</textPath></text>
@@ -75,7 +86,7 @@ export const MechanicalClock = () => (
     {/* electronics: three traces run from the case to a control chip in the poster's corner */}
     <svg className="clock__circuit" viewBox="0 0 1000 1000" aria-hidden="true">
       {[125, 135, 145].map((a, i) => {
-        const p = polar(RING + 4, a), xt = 815 + i * 30;
+        const p = polar(CASE + 4, a), xt = 815 + i * 30;
         return (
           <g key={a}>
             <path d={`M${p.x.toFixed(1)} ${p.y.toFixed(1)}L${xt} 860`} className={i === 1 ? "circuit__trace circuit__trace--live" : "circuit__trace"} />

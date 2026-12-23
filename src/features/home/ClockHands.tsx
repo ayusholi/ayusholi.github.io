@@ -74,11 +74,9 @@ export const ClockHands = () => {
     <div className="clock__hands" ref={ref}>
       <svg className="clock__hand clock__hand--hour" data-hand="hour" viewBox="0 0 1000 1000" aria-hidden="true">
         <path d="M486 560L490 300L500 272L510 300L514 560Z" className="hand__body" />
-        <path d="M500 312V520" className="hand__inlay" />
       </svg>
       <svg className="clock__hand clock__hand--minute" data-hand="minute" viewBox="0 0 1000 1000" aria-hidden="true">
         <path d="M491 572L494 150L500 128L506 150L509 572Z" className="hand__body" />
-        <path d="M500 170V520" className="hand__inlay" />
       </svg>
       <svg className="clock__hand clock__hand--second" data-hand="second" viewBox="0 0 1000 1000" aria-hidden="true">
         <path d="M500 600V112" className="hand__second" />
@@ -86,7 +84,6 @@ export const ClockHands = () => {
       </svg>
       <svg className="clock__cap" viewBox="0 0 1000 1000" aria-hidden="true">
         <circle cx="500" cy="500" r="20" className="cap__outer" />
-        <circle cx="500" cy="500" r="7" className="cap__inner" />
       </svg>
 
       <p className="clock__readout" aria-hidden="true">
