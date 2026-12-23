@@ -1,7 +1,7 @@
 // The 3D watch movement: renderer, timing and the exploded-view choreography.
 // Parts are built in parts.ts from the same maths as the SVG clock and tests.
 import {
-  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
   PMREMGenerator, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
 } from "three";
 import { BALANCE } from "../gears";
@@ -235,7 +235,12 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
       tier = "lite";
       renderer.setPixelRatio(1);
       renderer.shadowMap.enabled = false;
-      scene.traverse((ob: Object3D) => { const mat = (ob as Mesh).material as MeshStandardMaterial | undefined; if (mat) mat.needsUpdate = true; });
+      scene.traverse((ob: Object3D) => {
+        const mat = (ob as Mesh).material as MeshStandardMaterial | undefined;
+        if (!mat) return;
+        if (mat instanceof MeshPhysicalMaterial) mat.anisotropy = mat.clearcoat = 0; // the costly extras: this device is already slow
+        mat.needsUpdate = true;
+      });
       o.onReady(tier);
     } else if (next === "2d") fail();
   };
