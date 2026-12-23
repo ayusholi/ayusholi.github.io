@@ -15,13 +15,6 @@ function engraveText(g: CanvasRenderingContext2D, text: string, x: number, y: nu
   g.fillText(text, x, y, maxWidth);
 }
 
-const fit = (g: CanvasRenderingContext2D, text: string, weight: string, size: number, family: string, max: number, floor = 8) => {
-  let s = size;
-  g.font = `${weight} ${s}px ${family}`;
-  while (g.measureText(text).width > max && s > floor) { s -= 1; g.font = `${weight} ${s}px ${family}`; }
-  return `${weight} ${s}px ${family}`;
-};
-
 /** Greedy word wrap. A word wider than the line gets a line of its own (layoutQuote then shrinks the type). */
 export function wrapLines(text: string, maxWidth: number, measure: (s: string) => number): string[] {
   const lines: string[] = [];
@@ -42,6 +35,26 @@ export function layoutQuote(text: string, measure: (s: string, size: number) => 
     if (lines.length <= maxLines && lines.every((l) => measure(l, size) <= maxWidth)) return { size, lines };
   }
   return { size: 40, lines };
+}
+
+const CITE_LINE = 36;
+
+/**
+ * Where the engraving goes: the quote, a rule, then the film and year (wrapped at its own size), the block centred.
+ * shortcut: a title over 3 lines (about 75 characters) would reach the rim; shrink its type if one is ever added.
+ */
+export function layoutEngraving(quote: string, cite: string, measureQuote: (s: string, size: number) => number, measureCite: (s: string) => number) {
+  const citeLines = wrapLines(cite, 560, measureCite);
+  // a third line of title lifts the quote towards the rim: narrow it so its corners stay inside the disc
+  const width = citeLines.length > 2 ? 580 : 600;
+  const { size, lines } = layoutQuote(quote, measureQuote, width);
+  const lh = size * 1.2, top = 500 - (lines.length * lh + 80 + (citeLines.length - 1) * CITE_LINE) / 2;
+  const ruleY = top + lines.length * lh + 16;
+  return {
+    size, width, lines, ruleY,
+    ys: lines.map((_, i) => top + lh * (i + 0.5)),
+    cite: citeLines.map((text, i) => ({ text, y: ruleY + 36 + i * CITE_LINE })),
+  };
 }
 
 /**
@@ -90,14 +103,17 @@ export function drawCaseback(g: CanvasRenderingContext2D, size: number, quote: Q
   g.textAlign = "center"; g.textBaseline = "middle";
   (g as CanvasRenderingContext2D & { fontStretch?: string }).fontStretch = "condensed"; // as on the dial
   const face = (size: number) => `700 ${size}px ${fonts.sans}`;
-  const { size: fs, lines } = layoutQuote(text, (t, sz) => { g.font = face(sz); return g.measureText(t).width; });
-  const lh = fs * 1.2, cite = `${quote.film} (${quote.year})`.toUpperCase();
-  const top = 500 - (lines.length * lh + 80) / 2;
-  lines.forEach((line, i) => engraveText(g, line, 500, top + lh * (i + 0.5), face(fs), 600)); // never wider than the disc
+  const small = `500 30px ${fonts.mono}`;
+  const { size: fs, width, lines, ys, ruleY, cite } = layoutEngraving(
+    text,
+    `${quote.film} (${quote.year})`.toUpperCase(),
+    (t, sz) => { g.font = face(sz); return g.measureText(t).width; },
+    (t) => { g.font = small; return g.measureText(t).width; },
+  );
+  lines.forEach((line, i) => engraveText(g, line, 500, ys[i]!, face(fs), width)); // never wider than the disc
   g.strokeStyle = INK_CUT; g.lineWidth = 2;
-  const ruleY = top + lines.length * lh + 16;
   g.beginPath(); g.moveTo(420, ruleY); g.lineTo(580, ruleY); g.stroke();
-  engraveText(g, cite, 500, ruleY + 36, fit(g, cite, "500", 30, fonts.mono, 560, 22), 560); // readable floor, then condensed
+  for (const c of cite) engraveText(g, c.text, 500, c.y, small, 560);
   g.restore();
 }
 
