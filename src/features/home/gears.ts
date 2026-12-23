@@ -111,23 +111,9 @@ export const MODULES = [
   { id: "sensor", x: -235, y: 250, w: 40, h: 40 },
 ] as const;
 
-/** What the Mechanism section names, part by part. `members` are MECHANISM ids or the static parts below. */
-export const STATIC_PARTS = ["balance", "pallet", "cock", "regulator", "battery", "jewels", "screws", "windingPinion"] as const;
-export const PARTS: { id: string; name: string; members: string[] }[] = [
-  { id: "barrel", name: "Mainspring barrel", members: ["barrel", "centrePinion"] },
-  { id: "keyless", name: "Keyless works: ratchet and crown wheel", members: ["ratchet", "crownWheel", "windingPinion"] },
-  { id: "train", name: "Going train", members: ["centre", "third", "fourth"] },
-  { id: "seconds", name: "Centre seconds train", members: ["secondsDriver", "inter", "centreSeconds"] },
-  { id: "escapement", name: "Escapement: escape wheel, pallet fork, balance", members: ["escape", "pallet", "balance"] },
-  { id: "regulator", name: "Balance cock and regulator", members: ["cock", "regulator"] },
-  { id: "motion", name: "Motion works", members: ["cannon", "minuteWheel", "minutePinion", "hourWheel"] },
-  { id: "battery", name: "Battery cell", members: ["battery"] },
-  { id: "jewels", name: "Jewels and screws", members: ["jewels", "screws"] },
-];
-
 /** What else runs in the movement: the owner's interests, as modules stacked beside the case at the
  * Mechanism stage (the right, clear of the text panel), each wired across to the case. Data units, y down. */
-export const HOBBY_X = 600, HOBBY_SIZE = 104, CASE_R = 472;
+export const HOBBY_X = 560, HOBBY_SIZE = 104, CASE_R = 472;
 export const HOBBIES = [
   { id: "software", name: "Software", y: -255 },
   { id: "infrastructure", name: "Infrastructure", y: -85 },
@@ -135,19 +121,19 @@ export const HOBBIES = [
   { id: "creative", name: "Creative", y: 255 },
 ] as const;
 
-/** The Mechanism stage boxes each part group like a component in a system diagram: its wheels' footprint plus `pad`. */
-export function partBoxes(pad = 14) {
-  return PARTS.flatMap((p) => {
-    const ws = p.members.flatMap((id) => {
-      const g = MECHANISM.find((w) => w.id === id);
-      if (g) return [{ x: g.x, y: g.y, r: pitchRadius(g.teeth, g.m) + toothDepth(g.m) / 2, slab: g.slab! }];
-      return id === "balance" ? [{ x: BALANCE.x, y: BALANCE.y, r: BALANCE.r + 6, slab: "T" as Slab }] : [];
-    });
-    if (!ws.length) return [];
-    const x0 = Math.min(...ws.map((w) => w.x - w.r)) - pad, x1 = Math.max(...ws.map((w) => w.x + w.r)) + pad;
-    const y0 = Math.min(...ws.map((w) => w.y - w.r)) - pad, y1 = Math.max(...ws.map((w) => w.y + w.r)) + pad;
-    return [{ id: p.id, label: p.name.split(":")[0]!.toUpperCase(), slab: ws[0]!.slab, x: (x0 + x1) / 2, y: (y0 + y1) / 2, w: x1 - x0, h: y1 - y0 }];
-  });
+/** The Mechanism stage's one label per layer (plus the escapement's), top to bottom. Each rides its own
+ * layer, so the fan-out stacks them; `edge` is where its leader line stops, at or near that layer's parts. */
+export function layerLabels(): { id: string; label: string; slab: Slab; y: number; edge: number }[] {
+  const at = (id: string, label: string, slab: Slab, edge: number, y = 0) => ({ id, label, slab, y, edge });
+  return [
+    at("motion", "MOTION WORKS", "F2", -96),
+    at("keyless", "KEYLESS WORKS", "K", -100),
+    at("cock", "BALANCE COCK", "BR", -250),
+    at("train", "GOING TRAIN", "T", -144),
+    at("escapement", "ESCAPEMENT", "T", BALANCE.x - BALANCE.r, BALANCE.y),
+    at("seconds", "SECONDS TRAIN", "S", -100),
+    at("barrel", "MAINSPRING BARREL", "B", -168),
+  ];
 }
 
 /** Outline points of trapezoid teeth around (0,0); tooth 0 points along +x. */

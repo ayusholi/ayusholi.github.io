@@ -2,7 +2,7 @@
 // Parts are built in parts.ts from the same maths as the SVG clock and tests.
 import {
   AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
-  PMREMGenerator, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
+  PMREMGenerator, type PlaneGeometry, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
 } from "three";
 import { BALANCE } from "../gears";
 import { londonTime, secondsSinceMidnight } from "../london-time";
@@ -55,7 +55,9 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 30 });
   key.shadow.normalBias = 0.02;
   const rim = new DirectionalLight("#b8c4cc", 0.7); rim.position.set(8, -4, -6);
-  const back = new DirectionalLight("#fff4e6", 1.1); back.position.set(4, 6, -10); // lights the caseback once turned over
+  // behind the watch until it turns over, then swung round low across the caseback to rake the engraving
+  const back = new DirectionalLight("#fff4e6", 1.1);
+  const BACK_REST = new Vector3(4, 6, -10), BACK_RAKE = new Vector3(-10, 5, 3);
   scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
 
   await document.fonts.ready; // canvas art is drawn with the page's fonts
@@ -126,6 +128,20 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     return w.jewelAt.map((_, i) => {
       w.jewels.getMatrixAt(i, jm); v.setFromMatrixPosition(jm).applyMatrix4(w.movement.matrixWorld).project(camera);
       return [Math.round(r.left + ((v.x + 1) / 2) * r.width), Math.round(r.top + ((1 - v.y) / 2) * r.height)];
+    });
+  };
+
+  /** Each label's [left, top, right, bottom] on screen. */
+  const labelScreen = () => {
+    const r = canvas.getBoundingClientRect(), v = new Vector3();
+    return w.labels.map((mesh) => {
+      const { width, height } = (mesh.geometry as PlaneGeometry).parameters;
+      const xs: number[] = [], ys: number[] = [];
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+        v.set((sx * width) / 2, (sy * height) / 2, 0).applyMatrix4(mesh.matrixWorld).project(camera);
+        xs.push(r.left + ((v.x + 1) / 2) * r.width); ys.push(r.top + ((1 - v.y) / 2) * r.height);
+      }
+      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)].map(Math.round);
     });
   };
 
@@ -214,12 +230,17 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     at.y += (aim.y - at.y) * ease;
     const tip = lean(at.x, at.y, e);
     w.root.rotation.set(deg(tip.pitch), Math.PI * e.flip + deg(tip.yaw), 0);
+    back.position.lerpVectors(BACK_REST, BACK_RAKE, e.flip);
+    back.intensity = 1.1 + 3.4 * e.flip;
+
+    // beside the text panel the diagram sits a little right of the watch, clear of it
+    w.root.position.x = frame.W >= 1024 ? 1.25 * e.boxes : 0;
 
     // camera: tilt across the movement; close in on the jewels; frame the cell
     w.root.updateMatrixWorld();
     w.cell.getWorldPosition(cellWorld);
     look.set(0, 0, 0).lerp(cellWorld, e.focus);
-    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + 0.32 * e.boxes); // pull back so the modules fit
+    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + 0.55 * e.boxes); // pull back so the labels and modules fit
     camera.position.set(look.x, look.y - Math.sin(t) * d, look.z + Math.cos(t) * d);
     camera.lookAt(look);
   };
@@ -243,6 +264,9 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     // test hook: where the jewels are on screen at the Work stage
     if (stageEl && stageOf(shown) === 3 && Math.abs(shown - 0.6) < 0.002 && !stageEl.dataset.jewels && now - readyAt > ASSEMBLED * 1000) stageEl.dataset.jewels = JSON.stringify(jewelScreen());
     else if (stageEl && stageOf(shown) !== 3) delete stageEl.dataset.jewels;
+    // and the labels at the Mechanism stage; a still scene draws it only once, however early
+    if (stageEl && stageOf(shown) === 2 && Math.abs(shown - 0.4) < 0.002 && !stageEl.dataset.labels && (tier === "still" || now - readyAt > ASSEMBLED * 1000)) stageEl.dataset.labels = JSON.stringify(labelScreen());
+    else if (stageEl && stageOf(shown) !== 2) delete stageEl.dataset.labels;
     const next = last && !o.pinned ? qm.sample(now, now - last) : null;
     last = now;
     if (next === "lite") {

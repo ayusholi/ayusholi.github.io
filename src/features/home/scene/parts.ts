@@ -10,13 +10,14 @@ import {
 import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN } from "../dial";
 import { drawBattery, drawCaseback, pageFonts } from "../engrave";
 import type { Quote } from "../quotes";
-import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, MECHANISM, MODULES, STILL_WHEELS, gearPoints, partBoxes, pitchRadius, toothDepth, type Gear } from "../gears";
+import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, MECHANISM, MODULES, STILL_WHEELS, gearPoints, layerLabels, pitchRadius, toothDepth, type Gear } from "../gears";
 import { SLAB_Z, type Slab } from "../stage";
 import type { Tier } from "../tier";
 import { ACCENT, INK, type Mats } from "./materials";
 
 const PRINT = "#A9AAA5";
 const FRAME = 5; // width of the raised frame round the LCD window
+const LABEL_X = -420, LABEL_W = 280; // the layer labels' right edge, just past the case (radius 472) on screen
 const deg = (d: number) => (d * Math.PI) / 180;
 
 type Q = { curve: number; bevel: number; seg: number; tex: number };
@@ -369,11 +370,12 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   dialGroup.add(dial, indices, ...chapter, lcdFrame, hour, minute, second, cap, neonRing(404, 3), crystal);
 
   // ---------- Mechanism stage: the watch as a system diagram ----------
-  // Each part group gets a neon box and a label, like a component in a product diagram; the
-  // hobbies are modules round the case, each turning its own wheel, wired to the movement.
+  // Each layer gets a thin orange leader and a label on the left, clear of the case; the hobbies are
+  // modules round the other side, each turning its own wheel, wired to the movement.
   const boxLine = new LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0, toneMapped: false });
   const boxFill = new MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
   const labelMats: MeshBasicMaterial[] = [];
+  const labels: Mesh[] = []; // for the test hook that measures them on screen
   const fonts = pageFonts();
   const frame = (w: number, h: number, d: number) => {
     const geo = new BoxGeometry(w, h, d);
@@ -381,27 +383,32 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     grp.add(new LineSegments(new EdgesGeometry(geo), boxLine), new Mesh(geo, boxFill));
     return grp;
   };
+  const wire = (from: number, to: number) => new Line(new BufferGeometry().setFromPoints([new Vector3(from, 0, 0), new Vector3(to, 0, 0)]), boxLine);
+  /** The plane hugs its ink, so its box is the label's box; `w` is the width a full 512 px canvas would span. */
   const label = (tag: string, text: string, w: number) => {
-    const mat = new MeshBasicMaterial({
-      transparent: true, opacity: 0, depthWrite: false, toneMapped: false,
-      map: canvasTexture(renderer, 512, (g) => {
-        g.textBaseline = "middle";
-        g.fillStyle = ACCENT; g.font = `500 30px ${fonts.mono}`; g.fillText(tag, 6, 64);
-        g.fillStyle = INK; g.font = `700 44px ${fonts.sans}`; g.fillText(text, 6 + g.measureText(tag).width + 22, 64, 512 - 40 - g.measureText(tag).width);
-      }, 128),
-    });
+    let ink = 512;
+    const map = canvasTexture(renderer, 512, (g) => {
+      g.textBaseline = "middle";
+      g.fillStyle = ACCENT; g.font = `500 30px ${fonts.mono}`; g.fillText(tag, 6, 28);
+      const x = tag ? 6 + g.measureText(tag).width + 22 : 6;
+      g.fillStyle = INK; g.font = `700 44px ${fonts.sans}`; g.fillText(text, x, 28, 506 - x);
+      ink = Math.min(512, Math.ceil(x + g.measureText(text).width) + 6);
+    }, 56); // short: fanned-out layers are barely 37 units apart on screen
+    map.repeat.x = ink / 512;
+    const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false, map });
     labelMats.push(mat);
-    return new Mesh(new PlaneGeometry(w, w / 4), mat);
+    const mesh = new Mesh(new PlaneGeometry((w * ink) / 512, (w * 56) / 512), mat);
+    labels.push(mesh);
+    return mesh;
   };
   const diagram: Group[] = [];
-  partBoxes().forEach((b, i) => {
-    const zc = (SLAB_Z[b.slab].z[0] + SLAB_Z[b.slab].z[1]) / 2;
+  layerLabels().forEach((l) => {
     const grp = new Group();
-    const box = frame(b.w, b.h, 30); box.position.set(b.x, -b.y, zc);
-    const tag = label(String(i + 1).padStart(2, "0"), b.label, 260);
-    tag.position.set(b.x - b.w / 2 + 130, -b.y + b.h / 2 + 36, zc + 15);
-    grp.add(box, tag);
-    slabs[b.slab].add(grp); // rides with its layer as the movement fans out
+    grp.position.set(0, -l.y, (SLAB_Z[l.slab].z[0] + SLAB_Z[l.slab].z[1]) / 2);
+    const tag = label("", l.label, LABEL_W);
+    tag.position.x = LABEL_X - tag.geometry.parameters.width / 2; // right-aligned, against its leader
+    grp.add(tag, wire(LABEL_X + 8, l.edge));
+    slabs[l.slab].add(grp); // rides with its layer as the movement fans out
     diagram.push(grp);
   });
   const hobbies = new Group();
@@ -412,11 +419,10 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     wh.position.z = -3;
     hobbyWheels.push(wh);
     const tag = label(`M${i + 1}`, h.name.toUpperCase(), 240);
-    tag.position.set(-HOBBY_SIZE / 2 + 120, HOBBY_SIZE / 2 + 16, 20); // above the module, clear of the section dial
+    tag.position.set(0, HOBBY_SIZE / 2 + 16, 20); // above the module, clear of the section dial
     // a bus wire from the module's inner face straight across to the case rim
     const rim = Math.sqrt(CASE_R ** 2 - h.y ** 2) - HOBBY_X;
-    const wire = new Line(new BufferGeometry().setFromPoints([new Vector3(-HOBBY_SIZE / 2, 0, 0), new Vector3(rim, 0, 0)]), boxLine);
-    grp.add(frame(HOBBY_SIZE, HOBBY_SIZE, 40), wh, tag, wire);
+    grp.add(frame(HOBBY_SIZE, HOBBY_SIZE, 40), wh, tag, wire(-HOBBY_SIZE / 2, rim));
     hobbies.add(grp);
   });
   movement.add(hobbies);
@@ -454,5 +460,5 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     };
   };
 
-  return { root, caseGroup, dial, bezel, movement, modules, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
+  return { root, caseGroup, dial, bezel, movement, modules, labels, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
 }

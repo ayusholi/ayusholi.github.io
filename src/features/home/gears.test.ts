@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, partBoxes, COAXIAL, GEARS, MECHANISM, MODULES, MECHANISM_MESHES, MESHES, MOVEMENT, MOVEMENT_MESHES, PARTS, STATIC_PARTS, WINDING_PINION_R, gearPath, gearPoints, meshRotation, pitchRadius, toothPhase, TOOTH_DEPTH, type Gear } from "./gears";
-import { slabZ } from "./stage";
+import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, layerLabels, COAXIAL, GEARS, MECHANISM, MODULES, MECHANISM_MESHES, MESHES, MOVEMENT, MOVEMENT_MESHES, WINDING_PINION_R, gearPath, gearPoints, meshRotation, pitchRadius, toothPhase, TOOTH_DEPTH, type Gear } from "./gears";
+import { SLAB_Z, slabZ } from "./stage";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 const frac = (n: number) => ((n % 1) + 1) % 1;
@@ -160,23 +160,12 @@ describe("the full mechanism", () => {
     }
   });
 
-  test("the parts list names every wheel, and nothing that isn't there", () => {
-    const known = new Set<string>([...MECHANISM.map((g) => g.id), ...STATIC_PARTS]);
-    const listed = PARTS.flatMap((p) => p.members);
-    for (const m of listed) expect(known.has(m), m).toBe(true);
-    for (const g of MECHANISM) expect(listed, g.id).toContain(g.id);
-  });
-
-  test("each part box holds all of its wheels", () => {
-    const boxes = partBoxes(0);
-    expect(boxes.map((b) => b.id)).toEqual(["barrel", "keyless", "train", "seconds", "escapement", "motion"]);
-    for (const b of boxes) for (const id of PARTS.find((p) => p.id === b.id)!.members) {
-      const g = MECHANISM.find((w) => w.id === id);
-      if (!g) continue;
-      const r = pitchRadius(g.teeth, g.m) + (g.m ?? 6); // tip radius
-      expect(Math.abs(g.x - b.x) + r <= b.w / 2 + 1e-9, `${id} in ${b.id} (x)`).toBe(true);
-      expect(Math.abs(g.y - b.y) + r <= b.h / 2 + 1e-9, `${id} in ${b.id} (y)`).toBe(true);
-    }
+  test("one label per layer, plus the escapement, and none collide once fanned out", () => {
+    const ls = layerLabels();
+    expect(ls.map((l) => l.label)).toEqual(["MOTION WORKS", "KEYLESS WORKS", "BALANCE COCK", "GOING TRAIN", "ESCAPEMENT", "SECONDS TRAIN", "MAINSPRING BARREL"]);
+    const t = (35 * Math.PI) / 180, fan = 1.6; // the Mechanism pose: tilt 35, spread 1 + 0.6
+    const ys = ls.map((l) => -l.y * Math.cos(t) + SLAB_Z[l.slab].fan * fan * Math.sin(t)).sort((a, b) => a - b);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThan(30);
   });
 
   test("the hobby modules sit outside the case, clear of each other", () => {

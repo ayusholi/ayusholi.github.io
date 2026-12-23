@@ -449,6 +449,42 @@ test("every project from the previous homepage is listed with its link", async (
   await expect(page.locator(".work__item[data-jewel]")).toHaveCount(6);
 });
 
+for (const [w, h] of [[1440, 900], [1280, 720]] as const) {
+  test(`mechanism labels stay clear of each other, the panel and the nav (${w}x${h})`, async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/?tier=full");
+    await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+    await go(page, "systems");
+    const stage = page.locator(".stage");
+    const panel = (await page.locator("#systems .panel").first().boundingBox())!;
+    const nav = Math.min(...(await page.locator(".bezel__link").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().left))));
+    const clear = async () => {
+      await expect(stage).toHaveAttribute("data-labels", /\[\[/, { timeout: 20_000 });
+      const r = JSON.parse((await stage.getAttribute("data-labels"))!) as number[][];
+      expect(r).toHaveLength(11);
+      for (const [l, , right] of r) { expect(l!).toBeGreaterThan(panel.x + panel.width); expect(right!).toBeLessThan(nav); }
+      for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) {
+        const [a, b] = [r[i]!, r[j]!];
+        expect(a[0]! < b[2]! && b[0]! < a[2]! && a[1]! < b[3]! && b[1]! < a[3]!, `labels ${i} and ${j}`).toBe(false);
+      }
+    };
+    await clear();
+    // the watch leans toward the mouse, carrying the labels with it
+    for (const [x, y] of [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]] as const) {
+      await page.mouse.move(x, y);
+      await page.waitForTimeout(1500);
+      await stage.evaluate((el) => delete (el as HTMLElement).dataset.labels); // measured again on the next frame
+      await clear();
+    }
+  });
+}
+
+test("the side label runs in one line", async ({ page }) => {
+  await page.goto(HOME);
+  expect((await page.locator(".chrome__side").boundingBox())!.width).toBeLessThan(16);
+});
+
 test.describe("3D movement", () => {
   test.setTimeout(120_000);
 
