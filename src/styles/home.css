@@ -20,9 +20,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-/* sections carry their own top padding under the fixed bar; the page colour is on the root too, as on
-   Digital Printouts, and not left to propagate from body */
-html { -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { -webkit-text-size-adjust: 100%; } /* sections carry their own top padding under the fixed bar */
 body.home {
   margin: 0;
   background: var(--bg);
