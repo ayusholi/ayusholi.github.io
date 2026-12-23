@@ -323,16 +323,19 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     art.battery();
     art.caseback(o.quote);
     await renderer.compileAsync(scene, camera);
+    // the flat watch is already on screen (a slow load, or back from Lite view): take over whole
+    if (!document.documentElement.classList.contains("boot")) readyAt = -Infinity;
     pose(Date.now() / 1000 + offset, 1);
     renderer.render(scene, camera);
   } catch {
     fail();
   }
   if (!failed) {
-    readyAt = performance.now();
-    qm = new QualityMonitor(tier, readyAt + ASSEMBLED * 1000); // judge the frame rate once loading and assembly are over
+    const whole = readyAt === -Infinity, now = performance.now();
+    if (!whole) readyAt = now;
+    qm = new QualityMonitor(tier, whole ? now : now + ASSEMBLED * 1000); // judge the frame rate once loading and assembly are over
     // the HTML readout joins once the watch is whole, so nothing floats over a half-built movement
-    if (stageEl && tier !== "still") stageEl.dataset.assembling = ""; // cleared by the first frame drawn whole (draw)
+    if (stageEl && !whole && tier !== "still") stageEl.dataset.assembling = ""; // cleared by the first frame drawn whole (draw)
     o.onReady(tier);
     start();
   }

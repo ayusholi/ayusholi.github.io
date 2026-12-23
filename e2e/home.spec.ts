@@ -602,3 +602,91 @@ for (const [width, height] of [[360, 740], [1440, 900]] as const) {
     }
   });
 }
+
+// ---------- the hand-over from the flat watch to the 3D one ----------
+type Step = { dial: number; hand: number; canvas: number; readout: number };
+type Log = { steps: Step[]; assembled: boolean; flashed: boolean };
+/**
+ * Note whether the 3D watch ever assembled or the flat one showed beside it, and
+ * step through the hand-over's transitions the moment the tier changes, so a slow
+ * machine can't skip past them.
+ */
+const record = (page: Page) => page.addInitScript(() => {
+  const log: Log = ((window as unknown as { __log: Log }).__log = { steps: [], assembled: false, flashed: false });
+  const css = (s: string) => getComputedStyle(document.querySelector(s)!);
+  const shown = (s: string) => (css(s).visibility === "visible" ? Number(css(s).opacity) : 0);
+  new MutationObserver(() => {
+    if (document.querySelector(".stage[data-assembling]")) log.assembled = true;
+    if (document.documentElement?.dataset.tier !== "full" || log.steps.length) return;
+    css(".clock__dial"); // a style read starts the transitions
+    const all = document.getAnimations().filter((a) => (a.effect as KeyframeEffect).target?.closest(".stage"));
+    for (const a of all) a.pause();
+    for (const t of [0, 300, 600, 900, 1100, 1300]) {
+      for (const a of all) a.currentTime = t;
+      log.steps.push({ dial: shown(".clock__dial"), hand: shown(".clock__hand--hour"), canvas: Number(css(".stage__canvas canvas").opacity), readout: shown(".clock__readout") });
+    }
+    for (const a of all) { a.currentTime = 0; a.play(); }
+  }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-tier", "data-assembling"] });
+  const frame = () => {
+    requestAnimationFrame(frame);
+    if (document.documentElement.dataset.tier === "full" && document.querySelector(".clock__dial") && shown(".clock__dial") + shown(".clock__hand--hour") > 0) log.flashed = true;
+  };
+  requestAnimationFrame(frame);
+});
+const logged = (page: Page) => page.evaluate(() => (window as unknown as { __log: Log }).__log);
+const flatGone = (page: Page) => expect.poll(() => page.evaluate(() => [".clock__dial", ".clock__hand--hour"].map((s) => getComputedStyle(document.querySelector(s)!).visibility).join()), { timeout: 30_000 }).toBe("hidden,hidden");
+
+function expectHandOver({ steps, assembled }: Log) {
+  expect(assembled, "the 3D watch assembled under the flat one").toBe(false);
+  expect(steps.some((s) => s.dial > 0 && s.dial < 1), "the flat dial fades").toBe(true);
+  expect(steps.at(-1)).toMatchObject({ dial: 0, hand: 0, canvas: 1 });
+  // the flat watch only starts to go once the 3D one under it is solid, so nothing dims
+  expect(steps.filter((s) => (s.dial < 1 || s.hand < 1) && s.canvas < 0.99)).toEqual([]);
+  expect(steps.filter((s) => s.readout !== 1), "the readout stays").toEqual([]);
+}
+
+test("a slow load: the 3D watch starts whole and the flat one fades off it", async ({ page }) => {
+  await page.route("**/_next/static/chunks/*.js", async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes("WebGLRenderer")) await new Promise((ok) => setTimeout(ok, 5000)); // past the 4 s safety net
+    await route.fulfill({ response, body });
+  });
+  await record(page);
+  await page.goto("/?tier=full");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+  await flatGone(page);
+  expectHandOver(await logged(page));
+});
+
+test("3D view after Lite view hands over the same way, and Lite view brings the flat watch back at once", async ({ page }) => {
+  await lite(page);
+  await record(page);
+  await page.goto("/?tier=full");
+  await expect(page.locator(".clock")).toHaveAttribute("data-live", "");
+  await page.click(".bar__lite");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+  await flatGone(page);
+  expectHandOver(await logged(page));
+  // read in the same task as the click: not even one frame without a watch
+  const back = await page.evaluate(() => {
+    (document.querySelector(".bar__lite") as HTMLElement).click();
+    return [".clock__dial", ".clock__hand--hour"].map((s) => { const c = getComputedStyle(document.querySelector(s)!); return `${c.visibility} ${c.opacity}`; });
+  });
+  expect(back).toEqual(["visible 1", "visible 1"]);
+});
+
+test("a normal load assembles the 3D watch and never flashes the flat one", async ({ page }) => {
+  // a slow machine must not reach the 4 s safety net here
+  await page.addInitScript(() => {
+    const later = window.setTimeout.bind(window);
+    window.setTimeout = ((fn: TimerHandler, ms?: number, ...args: unknown[]) => (ms === 4000 ? 0 : later(fn, ms, ...args))) as typeof window.setTimeout;
+  });
+  await record(page);
+  await page.goto("/?tier=full");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+  await expect(page.locator(".stage[data-assembling]")).toHaveCount(0, { timeout: 30_000 });
+  const { assembled, flashed } = await logged(page);
+  expect(assembled).toBe(true);
+  expect(flashed, "the flat watch flashed").toBe(false);
+});
