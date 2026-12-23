@@ -136,8 +136,8 @@ for (const [url, token] of [["/", "--accent"], ["/digital-printouts/", "--signal
   });
 }
 
-for (const [url, sel] of [["/run-and-debug/my-journey/", ".masthead__back"], ["/run-and-debug/how-things-works/", '.mast a[href="/"]'], ["/the-terminal/", ".ident__classic"], ["/digital-printouts/", '.bar__chip[href="/"]']] as const) {
-  test(`the way home reads "← Home": ${url}`, async ({ page }) => {
+for (const [url, sel] of [["/run-and-debug/my-journey/", ".masthead__back"], ["/run-and-debug/how-things-works/", '.mast a[href="/"]'], ["/the-terminal/", ".ident__classic"], ["/digital-printouts/", '.bar__chip[href="/"]'], ["/run-and-debug/my-journey/", ".colophon__links a"]] as const) {
+  test(`the way home reads "← Home": ${url} ${sel}`, async ({ page }) => {
     await page.goto(url);
     await expect(page.locator(sel)).toHaveText("← Home");
   });

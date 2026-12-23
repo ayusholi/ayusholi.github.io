@@ -244,7 +244,7 @@ export const RunDebugPage = () => (
       <p className="wordmark__title colophon__mark"><em>Run</em> &amp; Debug</p>
       <p className="colophon__more">More to come.</p>
       <p className="colophon__links">
-        <a className="link" href="/"><span aria-hidden="true">←</span> Back to the portfolio</a>
+        <a className="link" href="/"><span aria-hidden="true">←</span> Home</a>
       </p>
       <ul className="meta colophon__meta"><li>London, UK</li><li>© <span id="year">2026</span></li></ul>
     </div>

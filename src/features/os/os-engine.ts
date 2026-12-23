@@ -214,7 +214,7 @@ export function runCommand(input: string, now: Month): TermResult {
         out("  cat <id>        print a summary"),
         out("  stack <tech>    where a technology was used, e.g. stack go"),
         out("  history         the career, as shell history"),
-        out("  uptime          time since the first role"),
+        out("  uptime          time since my first job"),
         out("  contact         ways to get in touch"),
         out("  clear · exit"),
         out("Tab completes. ↑/↓ recall.", "dim"),
