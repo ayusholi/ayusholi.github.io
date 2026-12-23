@@ -225,6 +225,21 @@ for (const [name, presses, tier, canvases] of [["Lite view", 1, "2d", 0], ["Lite
   });
 }
 
+test("Lite view pressed while the watch is assembling still shows the digital time", async ({ page }) => {
+  await page.addInitScript(() => {
+    const seen = new MutationObserver(() => {
+      if (!document.querySelector(".stage[data-assembling]")) return;
+      seen.disconnect();
+      setTimeout(() => { document.querySelector<HTMLButtonElement>(".bar__lite")!.click(); (window as unknown as { __pressed: boolean }).__pressed = true; });
+    });
+    seen.observe(document, { subtree: true, attributes: true, attributeFilter: ["data-assembling"] });
+  });
+  await page.goto("/?tier=full");
+  await page.waitForFunction(() => (window as unknown as { __pressed?: boolean }).__pressed, null, { timeout: 30_000 });
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "2d");
+  await expect(page.locator(".clock__readout")).toHaveCSS("opacity", "1");
+});
+
 // ---------- the exploded movement: stages, keyboard, fallbacks ----------
 const stageOf = (page: Page) => page.locator(".stage").getAttribute("data-stage");
 

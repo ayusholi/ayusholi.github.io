@@ -86,6 +86,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   veil.renderOrder = 1000;
   scene.add(veil);
   const sideNav = matchMedia("(min-width: 768px)"); // below it the nav is a bottom bar, with no side of the screen to fade out
+  const wide = matchMedia("(min-width: 1024px)"); // the text panel sits beside the watch; the canvas's own width leaves out the scrollbar
   const named = matchMedia("(min-width: 1280px)"); // below it the diagram's labels are too small to read
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 200);
@@ -256,8 +257,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     back.intensity = 1.1 + 0.5 * e.flip;
 
     // beside the text panel the diagram sits right of the watch, clear of it: further where labels hang off its left
-    const beside = frame.W >= 1024;
-    w.root.position.x = beside ? (named.matches ? 1.25 : 0.6) * e.boxes : 0;
+    const beside = wide.matches;
+    w.root.position.x = beside ? (named.matches ? 1.25 : 0.85) * e.boxes : 0;
 
     // where the watch fills the frame (Run & Debug) the fade starts further in and softer; a phone has none,
     // so it doesn't draw the pass (it still compiles with the rest: compile takes hidden meshes too)
@@ -364,6 +365,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
       pmrem.dispose();
       renderer.dispose();
       canvas.remove();
+      delete stageEl?.dataset.assembling; // dropped half-built (Lite view): the flat watch needs its readout
     },
   };
 }
