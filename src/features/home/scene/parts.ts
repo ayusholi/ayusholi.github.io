@@ -10,14 +10,14 @@ import {
 import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN } from "../dial";
 import { drawBattery, drawCaseback, pageFonts } from "../engrave";
 import type { Quote } from "../quotes";
-import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, MECHANISM, MODULES, STILL_WHEELS, gearPoints, layerLabels, pitchRadius, toothDepth, type Gear } from "../gears";
+import { BALANCE, BATTERY, CASE_R, COCK, HOBBIES, HOBBY_SIZE, HOBBY_X, LABEL_H, LABEL_W, MECHANISM, MODULES, STILL_WHEELS, gearPoints, layerLabels, pitchRadius, toothDepth, type Gear } from "../gears";
 import { SLAB_Z, type Slab } from "../stage";
 import type { Tier } from "../tier";
 import { ACCENT, INK, type Mats } from "./materials";
 
 const PRINT = "#A9AAA5";
 const FRAME = 5; // width of the raised frame round the LCD window
-const LABEL_X = -420, LABEL_W = 280; // the layer labels' right edge, just past the case (radius 472) on screen
+const LABEL_X = -420; // the layer labels' right edge, just past the case (radius 472) on screen
 const deg = (d: number) => (d * Math.PI) / 180;
 
 type Q = { curve: number; bevel: number; seg: number; tex: number };
@@ -240,8 +240,8 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const bridgeShape = (pts: [number, number][]) => { const s = new Shape(); pts.forEach(([x, y], i) => (i ? s.lineTo(x, -y) : s.moveTo(x, -y))); s.closePath(); return s; };
   const barrelBridge = new Shape(); barrelBridge.absarc(0, 198, 150, deg(200), deg(-20), false); barrelBridge.lineTo(60, 60); barrelBridge.lineTo(-60, 60); barrelBridge.closePath();
   const trainBridge = bridgeShape([[-20, -26], [210, 120], [250, 190], [210, 220], [80, 240], [40, 190], [150, 150], [-26, 26]]);
-  const cockShape = new Shape(); cockShape.absarc(BALANCE.x, -BALANCE.y, 52, 0, Math.PI * 2, false);
-  const cockArm = bridgeShape([[BALANCE.x - 30, BALANCE.y - 20], [BALANCE.x - 230, BALANCE.y - 40], [BALANCE.x - 240, BALANCE.y + 10], [BALANCE.x - 30, BALANCE.y + 30]]);
+  const cockShape = new Shape(); cockShape.absarc(BALANCE.x, -BALANCE.y, COCK.r, 0, Math.PI * 2, false);
+  const cockArm = bridgeShape(COCK.arm);
   m.bridge.bumpMap = stripes(renderer);
   for (const s of [barrelBridge, trainBridge, cockShape, cockArm]) {
     const b = new Mesh(extrude(s, 6, q, s === barrelBridge || s === cockShape ? q.seg / 2 : q.curve), m.bridge);
@@ -383,7 +383,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     grp.add(new LineSegments(new EdgesGeometry(geo), boxLine), new Mesh(geo, boxFill));
     return grp;
   };
-  const wire = (from: number, to: number) => new Line(new BufferGeometry().setFromPoints([new Vector3(from, 0, 0), new Vector3(to, 0, 0)]), boxLine);
+  const wire = (...pts: [number, number][]) => new Line(new BufferGeometry().setFromPoints(pts.map(([x, y]) => new Vector3(x, y, 0))), boxLine);
   /** The plane hugs its ink, so its box is the label's box; `w` is the width a full 512 px canvas would span. */
   const label = (tag: string, text: string, w: number) => {
     let ink = 512;
@@ -393,21 +393,23 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
       const x = tag ? 6 + g.measureText(tag).width + 22 : 6;
       g.fillStyle = INK; g.font = `700 44px ${fonts.sans}`; g.fillText(text, x, 28, 506 - x);
       ink = Math.min(512, Math.ceil(x + g.measureText(text).width) + 6);
-    }, 56); // short: fanned-out layers are barely 37 units apart on screen
+    }, 56); // LABEL_H, short: fanned-out layers are barely 37 units apart on screen
     map.repeat.x = ink / 512;
     const mat = new MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false, map });
     labelMats.push(mat);
-    const mesh = new Mesh(new PlaneGeometry((w * ink) / 512, (w * 56) / 512), mat);
+    const mesh = new Mesh(new PlaneGeometry((w * ink) / 512, (w * LABEL_H) / LABEL_W), mat);
     labels.push(mesh);
     return mesh;
   };
   const diagram: Group[] = [];
+  const names: Object3D[] = []; // every label and leader: too small to read on a phone
   layerLabels().forEach((l) => {
     const grp = new Group();
-    grp.position.set(0, -l.y, (SLAB_Z[l.slab].z[0] + SLAB_Z[l.slab].z[1]) / 2);
+    grp.position.set(0, -l.y, SLAB_Z[l.slab].z[1] + 4); // just above the layer, or its own wheel hides the leader's end
     const tag = label("", l.label, LABEL_W);
     tag.position.x = LABEL_X - tag.geometry.parameters.width / 2; // right-aligned, against its leader
-    grp.add(tag, wire(LABEL_X + 8, l.edge));
+    grp.add(tag, wire([LABEL_X + 8, 0], [l.target.x, 0], [l.target.x, l.y - l.target.y]));
+    names.push(grp);
     slabs[l.slab].add(grp); // rides with its layer as the movement fans out
     diagram.push(grp);
   });
@@ -419,25 +421,27 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     wh.position.z = -3;
     hobbyWheels.push(wh);
     const tag = label(`M${i + 1}`, h.name.toUpperCase(), 240);
+    names.push(tag);
     tag.position.set(0, HOBBY_SIZE / 2 + 16, 20); // above the module, clear of the section dial
     // a bus wire from the module's inner face straight across to the case rim
     const rim = Math.sqrt(CASE_R ** 2 - h.y ** 2) - HOBBY_X;
-    grp.add(frame(HOBBY_SIZE, HOBBY_SIZE, 40), wh, tag, wire(-HOBBY_SIZE / 2, rim));
+    grp.add(frame(HOBBY_SIZE, HOBBY_SIZE, 40), wh, tag, wire([-HOBBY_SIZE / 2, 0], [rim, 0]));
     hobbies.add(grp);
   });
   movement.add(hobbies);
   diagram.push(hobbies);
   /** 0 = hidden, 1 = the full diagram; `S` turns the hobby wheels (0 holds them still). */
-  const modules = (k: number, S: number) => {
+  const modules = (k: number, S: number, named: boolean) => {
     const on = k > 0.001;
     for (const g of diagram) g.visible = on;
+    for (const o of names) o.visible = on && named;
     if (!on) return;
     boxLine.opacity = 0.75 * k; boxFill.opacity = 0.04 * k;
     for (const l of labelMats) l.opacity = k;
     hobbies.position.z = 80 * k;
     hobbyWheels.forEach((w, i) => { w.rotation.z = (i % 2 ? 1 : -1) * S * 0.6; });
   };
-  modules(0, 0);
+  modules(0, 0, false);
 
   root.add(caseGroup, movement, dialGroup);
 

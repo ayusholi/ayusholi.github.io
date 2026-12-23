@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, layerLabels, COAXIAL, GEARS, MECHANISM, MODULES, MECHANISM_MESHES, MESHES, MOVEMENT, MOVEMENT_MESHES, WINDING_PINION_R, gearPath, gearPoints, meshRotation, pitchRadius, toothPhase, TOOTH_DEPTH, type Gear } from "./gears";
-import { SLAB_Z, slabZ } from "./stage";
+import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, layerLabels, COCK, LABEL_H, COAXIAL, GEARS, MECHANISM, MODULES, MECHANISM_MESHES, MESHES, MOVEMENT, MOVEMENT_MESHES, WINDING_PINION_R, gearPath, gearPoints, meshRotation, pitchRadius, toothPhase, TOOTH_DEPTH, type Gear } from "./gears";
+import { SLAB_Z, explode, fanOf, slabZ } from "./stage";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 const frac = (n: number) => ((n % 1) + 1) % 1;
@@ -163,9 +163,26 @@ describe("the full mechanism", () => {
   test("one label per layer, plus the escapement, and none collide once fanned out", () => {
     const ls = layerLabels();
     expect(ls.map((l) => l.label)).toEqual(["MOTION WORKS", "KEYLESS WORKS", "BALANCE COCK", "GOING TRAIN", "ESCAPEMENT", "SECONDS TRAIN", "MAINSPRING BARREL"]);
-    const t = (35 * Math.PI) / 180, fan = 1.6; // the Mechanism pose: tilt 35, spread 1 + 0.6
+    const e = explode(0.4), t = (e.tilt * Math.PI) / 180, fan = fanOf(e); // the Mechanism pose
     const ys = ls.map((l) => -l.y * Math.cos(t) + SLAB_Z[l.slab].fan * fan * Math.sin(t)).sort((a, b) => a - b);
-    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThan(30);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThan(LABEL_H);
+  });
+
+  test("each leader ends on metal of a part in its label's layer", () => {
+    const inside = (p: { x: number; y: number }, poly: [number, number][]) => poly.reduce((odd, [x1, y1], i) => {
+      const [x2, y2] = poly[(i + 1) % poly.length]!;
+      return (y1 > p.y) !== (y2 > p.y) && p.x < x1 + ((p.y - y1) / (y2 - y1)) * (x2 - x1) ? !odd : odd;
+    }, false);
+    for (const { label, slab, target } of layerLabels()) {
+      const onWheel = MECHANISM.some((g) => {
+        const rim = pitchRadius(g.teeth, g.m), d = dist(g, target);
+        // big wheels are spoked: only their rim (outside 0.74 r) is solid all round
+        return g.slab === slab && d <= rim + (g.m ?? 6) && (rim <= 60 || d >= 0.74 * rim);
+      });
+      const onBalance = slab === "T" && Math.abs(dist(BALANCE, target) - BALANCE.r) <= 6;
+      const onCock = slab === "BR" && (dist(BALANCE, target) <= COCK.r || inside(target, COCK.arm));
+      expect(onWheel || onBalance || onCock, label).toBe(true);
+    }
   });
 
   test("the hobby modules sit outside the case, clear of each other", () => {

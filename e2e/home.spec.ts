@@ -449,7 +449,7 @@ test("every project from the previous homepage is listed with its link", async (
   await expect(page.locator(".work__item[data-jewel]")).toHaveCount(6);
 });
 
-for (const [w, h] of [[1440, 900], [1280, 720]] as const) {
+for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]] as const) {
   test(`mechanism labels stay clear of each other, the panel and the nav (${w}x${h})`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize({ width: w, height: h });
@@ -479,6 +479,15 @@ for (const [w, h] of [[1440, 900], [1280, 720]] as const) {
     }
   });
 }
+
+test("a phone shows the modules without labels too small to read", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?tier=lite");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "lite", { timeout: 30_000 });
+  await go(page, "systems");
+  await expect(page.locator(".stage")).toHaveAttribute("data-labels", "[]", { timeout: 20_000 });
+});
 
 test("the side label runs in one line", async ({ page }) => {
   await page.goto(HOME);

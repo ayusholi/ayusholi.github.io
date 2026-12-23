@@ -1,12 +1,13 @@
 // The 3D watch movement: renderer, timing and the exploded-view choreography.
 // Parts are built in parts.ts from the same maths as the SVG clock and tests.
 import {
-  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshPhysicalMaterial, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
-  PMREMGenerator, type PlaneGeometry, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
+  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshPhysicalMaterial, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  CustomBlending, PlaneGeometry, ShaderMaterial, SrcAlphaFactor, ZeroFactor,
+  PMREMGenerator, Scene, Vector3, WebGLRenderer, type Object3D,
 } from "three";
 import { BALANCE } from "../gears";
 import { londonTime, secondsSinceMidnight } from "../london-time";
-import { SLAB_Z, STAGES, clamp01, explode, lean, slabZ, smoother, stageOf, type Slab } from "../stage";
+import { SLAB_Z, STAGES, clamp01, explode, fanOf, lean, slabZ, smoother, stageOf, type Slab } from "../stage";
 import { QualityMonitor, type Tier } from "../tier";
 import type { Quote } from "../quotes";
 import { materials } from "./materials";
@@ -55,9 +56,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   Object.assign(key.shadow.camera, { left: -5.5, right: 5.5, top: 5.5, bottom: -5.5, near: 1, far: 30 });
   key.shadow.normalBias = 0.02;
   const rim = new DirectionalLight("#b8c4cc", 0.7); rim.position.set(8, -4, -6);
-  // behind the watch until it turns over, then swung round low across the caseback to rake the engraving
+  // behind the watch until it turns over, then brought round near the caseback's mirror angle (from the
+  // camera's side, a little up and left): the only place rough metal shows a highlight that can be seen
   const back = new DirectionalLight("#fff4e6", 1.1);
-  const BACK_REST = new Vector3(4, 6, -10), BACK_RAKE = new Vector3(-10, 5, 3);
+  const BACK_REST = new Vector3(4, 6, -10), BACK_SETTLED = new Vector3(-1.7, 2, 9.8);
   scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
 
   await document.fonts.ready; // canvas art is drawn with the page's fonts
@@ -68,6 +70,22 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   // Such a material ignores scene.environmentRotation, so it shares that Euler to turn with the rest.
   for (const mat of [m.crystal, m.back, w.dial.material]) { mat.envMap = env.texture; mat.envMapRotation = scene.environmentRotation; }
   scene.add(w.root);
+
+  // the watch fades out before the side nav: a last pass that scales what's drawn (it scrolls with the pose,
+  // where a CSS mask couldn't widen without repainting). `fade` is in CSS px in from the right edge.
+  const FADE_END = 116; // the round nav starts about 112 px in, at every width that has it
+  const fade = { rest: 150, soft: 150 };
+  const veil = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
+    uniforms: { from: { value: 1e6 }, to: { value: 1e6 } },
+    vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: "uniform float from; uniform float to; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - smoothstep(from, to, gl_FragCoord.x)); }",
+    transparent: true, depthTest: false, depthWrite: false,
+    blending: CustomBlending, blendSrc: ZeroFactor, blendDst: SrcAlphaFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: SrcAlphaFactor,
+  }));
+  veil.frustumCulled = false;
+  veil.renderOrder = 1000;
+  scene.add(veil);
+  const sideNav = matchMedia("(min-width: 768px)"); // below it the nav is a bottom bar, and labels are too small to read
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 200);
   const poster = stageEl?.querySelector(".stage__poster") as HTMLElement | null;
@@ -84,6 +102,9 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     const cy = pr ? pr.top - hr.top + pr.height / 2 : H / 2;
     frame.dist = (4.4 * H) / (2 * size * 0.44 * Math.tan(deg(camera.fov / 2)));
     frame.W = W; frame.H = H;
+    // never into the resting watch or its crown, which end where the poster does
+    fade.rest = Math.max(FADE_END + 8, Math.min(150, pr ? hr.right - pr.right : 150));
+    fade.soft = FADE_END + Math.min(260, W * 0.18);
     camera.aspect = W / H;
     camera.setViewOffset(W, H, W / 2 - cx, H / 2 - cy, W, H);
     camera.updateProjectionMatrix();
@@ -134,7 +155,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   /** Each label's [left, top, right, bottom] on screen. */
   const labelScreen = () => {
     const r = canvas.getBoundingClientRect(), v = new Vector3();
-    return w.labels.map((mesh) => {
+    return (sideNav.matches ? w.labels : []).map((mesh) => {
       const { width, height } = (mesh.geometry as PlaneGeometry).parameters;
       const xs: number[] = [], ys: number[] = [];
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
@@ -193,11 +214,11 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     for (const { grp, g, still: s } of w.wheels) grp.rotation.z = -deg(g.rotation + (still || s ? 0 : (g.dir * 360 * S) / g.period));
     // Mechanism: the layers fan out along the arbors, so every pair stays meshed, and break
     // further apart into a labelled diagram while the case drops away behind them
-    const fan = e.spread + 0.6 * e.boxes;
+    const fan = fanOf(e);
     const away = (k: Slab) => { const i = ASSEMBLY.indexOf(k as (typeof ASSEMBLY)[number]); return i < 0 ? 0 : 1.6 * apart(0.1 + i * STEP); };
     for (const k of Object.keys(SLAB_Z) as Slab[]) w.slabs[k].position.z = SLAB_Z[k].fan * (fan + away(k));
     w.caseGroup.position.z = -240 * Math.max(e.boxes, apart(0, 1.2));
-    w.modules(e.boxes, still ? 0 : S);
+    w.modules(e.boxes, still ? 0 : S, sideNav.matches);
     const swing = still ? 0 : Math.sin(2 * Math.PI * BALANCE.hz * S) * 1.4;
     w.balance.rotation.z = swing;
     w.fork.rotation.z = w.forkBase + Math.sign(swing) * 0.1;
@@ -230,17 +251,24 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     at.y += (aim.y - at.y) * ease;
     const tip = lean(at.x, at.y, e);
     w.root.rotation.set(deg(tip.pitch), Math.PI * e.flip + deg(tip.yaw), 0);
-    back.position.lerpVectors(BACK_REST, BACK_RAKE, e.flip);
-    back.intensity = 1.1 + 3.4 * e.flip;
+    back.position.lerpVectors(BACK_REST, BACK_SETTLED, e.flip);
+    back.intensity = 1.1 + 0.5 * e.flip;
 
-    // beside the text panel the diagram sits a little right of the watch, clear of it
-    w.root.position.x = frame.W >= 1024 ? 1.25 * e.boxes : 0;
+    // beside the text panel the diagram sits a little right of the watch, clear of it; a narrower
+    // laptop has less room beside the panel, so it moves and shrinks a little more
+    const beside = frame.W >= 1024, tight = beside ? clamp01((1280 - frame.W) / 256) : 0;
+    w.root.position.x = beside ? (1.25 + 1.1 * tight) * e.boxes : 0;
+
+    // where the watch fills the frame (Run & Debug) the fade starts further in and softer
+    const u = (veil.material as ShaderMaterial).uniforms, px = renderer.getPixelRatio();
+    u.from!.value = sideNav.matches ? (frame.W - fade.rest - (fade.soft - fade.rest) * e.focus) * px : 1e6;
+    u.to!.value = sideNav.matches ? (frame.W - FADE_END) * px : 2e6;
 
     // camera: tilt across the movement; close in on the jewels; frame the cell
     w.root.updateMatrixWorld();
     w.cell.getWorldPosition(cellWorld);
     look.set(0, 0, 0).lerp(cellWorld, e.focus);
-    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + 0.55 * e.boxes); // pull back so the labels and modules fit
+    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + (sideNav.matches ? 0.55 + 0.1 * tight : 0.32) * e.boxes); // pull back so the diagram fits
     camera.position.set(look.x, look.y - Math.sin(t) * d, look.z + Math.cos(t) * d);
     camera.lookAt(look);
   };

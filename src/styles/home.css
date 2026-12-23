@@ -170,8 +170,6 @@ main { position: relative; z-index: 1; }
   pointer-events: none; overflow: clip;
 }
 .stage__canvas, .stage__canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-/* the exploded watch never runs under the section numbers; the resting one ends short of the fade */
-@media (min-width: 1024px) { .stage__canvas { mask-image: linear-gradient(to right, #000 calc(100% - 150px), transparent calc(100% - 116px)); } }
 .stage__poster { position: absolute; z-index: 1; right: max(11vw, 150px); top: 50%; translate: 0 -50%; width: min(44vw, 76svh); }
 /* while the 3D movement runs, the SVG clock steps back; its readout and spoken time stay */
 html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage__poster :is(.clock__dial, .clock__gear, .clock__notes, .clock__hand, .clock__cap, .clock__circuit) { visibility: hidden; }

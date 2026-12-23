@@ -121,18 +121,29 @@ export const HOBBIES = [
   { id: "creative", name: "Creative", y: 255 },
 ] as const;
 
-/** The Mechanism stage's one label per layer (plus the escapement's), top to bottom. Each rides its own
- * layer, so the fan-out stacks them; `edge` is where its leader line stops, at or near that layer's parts. */
-export function layerLabels(): { id: string; label: string; slab: Slab; y: number; edge: number }[] {
-  const at = (id: string, label: string, slab: Slab, edge: number, y = 0) => ({ id, label, slab, y, edge });
+/** The balance cock: its round boss over the balance, and the arm out to the plate's edge. */
+export const COCK = {
+  r: 52,
+  arm: [[BALANCE.x - 30, BALANCE.y - 20], [BALANCE.x - 230, BALANCE.y - 40], [BALANCE.x - 240, BALANCE.y + 10], [BALANCE.x - 30, BALANCE.y + 30]] as [number, number][],
+};
+
+/** A layer label's full-canvas width, and its height. */
+export const LABEL_W = 280, LABEL_H = (LABEL_W * 56) / 512;
+
+/** The Mechanism stage's one label per layer (plus the escapement's). Each rides its own layer, so the
+ * fan-out stacks them at height `y`; its leader runs level to `target.x`, then up or down to `target`,
+ * a point on the named part, in view where the layers above allow. Each elbow is right of where the leaders
+ * it passes end, so none cross. */
+export function layerLabels(): { id: string; label: string; slab: Slab; y: number; target: { x: number; y: number } }[] {
+  const at = (id: string, label: string, slab: Slab, x: number, to: number, y = 0) => ({ id, label, slab, y, target: { x, y: to } });
   return [
-    at("motion", "MOTION WORKS", "F2", -96),
-    at("keyless", "KEYLESS WORKS", "K", -100),
-    at("cock", "BALANCE COCK", "BR", -250),
-    at("train", "GOING TRAIN", "T", -144),
-    at("escapement", "ESCAPEMENT", "T", BALANCE.x - BALANCE.r, BALANCE.y),
-    at("seconds", "SECONDS TRAIN", "S", -100),
-    at("barrel", "MAINSPRING BARREL", "B", -168),
+    at("motion", "MOTION WORKS", "F2", -96, 45), // minute pinion
+    at("keyless", "KEYLESS WORKS", "K", 165, -28), // crown wheel: the ratchet is covered
+    at("cock", "BALANCE COCK", "BR", -40, 245), // the cock's boss
+    at("train", "GOING TRAIN", "T", -140, 0), // centre wheel
+    at("escapement", "ESCAPEMENT", "T", BALANCE.x - BALANCE.r, BALANCE.y, BALANCE.y),
+    at("seconds", "SECONDS TRAIN", "S", -100, 0), // centre seconds wheel: under the going train from here
+    at("barrel", "MAINSPRING BARREL", "B", -104, -90), // barrel: under the going train too
   ];
 }
 

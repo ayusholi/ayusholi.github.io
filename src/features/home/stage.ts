@@ -69,6 +69,9 @@ export const slabZ = (slab: Slab, spread: number): [number, number] => {
   return [z[0] + fan * spread, z[1] + fan * spread];
 };
 
+/** How far the layers are fanned out along the arbors: further still as the Mechanism diagram. */
+export const fanOf = (e: Pose) => e.spread + 0.6 * e.boxes;
+
 /** Degrees the watch leans toward a mouse at (nx, ny), each -1..1 from the middle of the window.
  * Level while the jewels are up, so none slides from under a click. */
 export function lean(nx: number, ny: number, e: Pose) {
