@@ -175,6 +175,8 @@ main { position: relative; z-index: 1; }
 html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage__poster :is(.clock__dial, .clock__gear, .clock__notes, .clock__hand, .clock__cap, .clock__circuit) { visibility: hidden; opacity: 0; }
 /* a hand-over: the flat parts lie over the canvas, so they leave once it has faded in. Only the way into 3D fades; to 2D they return at once */
 html:is([data-tier="full"], [data-tier="lite"]) .stage__poster :is(.clock__dial, .clock__gear, .clock__notes, .clock__hand, .clock__cap, .clock__circuit) { transition: opacity 600ms var(--ease-mech) 600ms, visibility 0s 1200ms; }
+/* away from the hero the two watches are in different poses, so leave sooner; by 200ms the canvas is nearly solid */
+html:is([data-tier="full"], [data-tier="lite"]) .stage:not([data-stage="0"]) .stage__poster :is(.clock__dial, .clock__gear, .clock__notes, .clock__hand, .clock__cap, .clock__circuit) { transition: opacity 300ms var(--ease-mech) 200ms, visibility 0s 500ms; }
 html:is([data-tier="full"], [data-tier="lite"], [data-tier="still"]) .stage:not([data-stage="0"]) .clock__readout { opacity: 0; }
 .clock__readout { transition: opacity var(--t-reveal) var(--ease-mech); }
 html.boot .clock__readout, .stage[data-assembling] .clock__readout { opacity: 0; } /* the 3D movement is still putting itself together */
@@ -757,7 +759,11 @@ html:not(.js) .clock__hands { display: none; }
 
 /* 2D tier: the battery and caseback, painted from the same art as the 3D */
 .stage__alt { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
-html[data-tier="2d"] .stage:is([data-stage="4"], [data-stage="5"]) .stage__alt { display: block; }
+html:is([data-tier="2d"], [data-tier="full"], [data-tier="lite"]) .stage:is([data-stage="4"], [data-stage="5"]) .stage__alt { display: block; }
+/* it is the flat watch at these stages, so it hands over like the parts do (no transition from display: none, so scrolling in 3D never shows it) */
+html:is([data-tier="full"], [data-tier="lite"]) .stage__alt { visibility: hidden; opacity: 0; transition: opacity 300ms var(--ease-mech) 200ms, visibility 0s 500ms; }
+/* the readout wasn't on screen here, so it mustn't turn up to fade out */
+html:is([data-tier="full"], [data-tier="lite"]) .stage:is([data-stage="4"], [data-stage="5"]) .clock__readout { visibility: hidden; }
 html[data-tier="2d"] .stage:is([data-stage="4"], [data-stage="5"]) .clock { visibility: hidden; }
 
 @media (max-width: 1023px) {

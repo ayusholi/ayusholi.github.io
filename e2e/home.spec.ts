@@ -604,7 +604,7 @@ for (const [width, height] of [[360, 740], [1440, 900]] as const) {
 }
 
 // ---------- the hand-over from the flat watch to the 3D one ----------
-type Step = { dial: number; hand: number; canvas: number; readout: number };
+type Step = { dial: number; hand: number; art: number; canvas: number; readout: number };
 type Log = { steps: Step[]; assembled: boolean; flashed: boolean };
 /**
  * Note whether the 3D watch ever assembled or the flat one showed beside it, and
@@ -614,16 +614,16 @@ type Log = { steps: Step[]; assembled: boolean; flashed: boolean };
 const record = (page: Page) => page.addInitScript(() => {
   const log: Log = ((window as unknown as { __log: Log }).__log = { steps: [], assembled: false, flashed: false });
   const css = (s: string) => getComputedStyle(document.querySelector(s)!);
-  const shown = (s: string) => (css(s).visibility === "visible" ? Number(css(s).opacity) : 0);
+  const shown = (s: string) => (document.querySelector(s) && css(s).display !== "none" && css(s).visibility === "visible" ? Number(css(s).opacity) : 0);
   new MutationObserver(() => {
     if (document.querySelector(".stage[data-assembling]")) log.assembled = true;
     if (document.documentElement?.dataset.tier !== "full" || log.steps.length) return;
     css(".clock__dial"); // a style read starts the transitions
     const all = document.getAnimations().filter((a) => (a.effect as KeyframeEffect).target?.closest(".stage"));
     for (const a of all) a.pause();
-    for (const t of [0, 300, 600, 900, 1100, 1300]) {
+    for (const t of [0, 300, 400, 600, 900, 1100, 1300]) {
       for (const a of all) a.currentTime = t;
-      log.steps.push({ dial: shown(".clock__dial"), hand: shown(".clock__hand--hour"), canvas: Number(css(".stage__canvas canvas").opacity), readout: shown(".clock__readout") });
+      log.steps.push({ dial: shown(".clock__dial"), hand: shown(".clock__hand--hour"), art: shown(".stage__alt"), canvas: Number(css(".stage__canvas canvas").opacity), readout: shown(".clock__readout") });
     }
     for (const a of all) { a.currentTime = 0; a.play(); }
   }).observe(document, { subtree: true, attributes: true, attributeFilter: ["data-tier", "data-assembling"] });
@@ -674,6 +674,31 @@ test("3D view after Lite view hands over the same way, and Lite view brings the 
     return [".clock__dial", ".clock__hand--hour"].map((s) => { const c = getComputedStyle(document.querySelector(s)!); return `${c.visibility} ${c.opacity}`; });
   });
   expect(back).toEqual(["visible 1", "visible 1"]);
+});
+
+test("3D view at Contact: the flat caseback fades off the 3D one and stays gone", async ({ page }) => {
+  await lite(page);
+  await record(page);
+  await page.goto("/?tier=full");
+  await go(page, "contact");
+  await expect(page.locator(".stage__alt")).toBeVisible();
+  await page.click(".bar__lite");
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+  const { steps, assembled } = await logged(page);
+  expect(assembled).toBe(false);
+  expect(steps.some((s) => s.art > 0 && s.art < 1), "the caseback art fades").toBe(true);
+  expect(steps.at(-1)).toMatchObject({ art: 0, dial: 0, canvas: 1 });
+  expect(steps.filter((s) => s.art < 1 && s.canvas < 0.85), "no dip to dark").toEqual([]);
+  expect(steps.filter((s) => s.dial || s.hand || s.readout), "no other part of the flat watch turns up").toEqual([]);
+  await go(page, "run-and-debug");
+  await expect(page.locator(".stage")).toHaveAttribute("data-stage", "4");
+  await expect(page.locator(".stage__alt")).toBeHidden({ timeout: 30_000 });
+  // scrolling away and back in 3D: hidden from the first frame, no fade
+  await go(page, "top");
+  await expect(page.locator(".stage")).toHaveAttribute("data-stage", "0");
+  await go(page, "contact");
+  await expect(page.locator(".stage")).toHaveAttribute("data-stage", "5");
+  expect(await page.locator(".stage__alt").evaluate((e) => [getComputedStyle(e).visibility, e.getAnimations().length])).toEqual(["hidden", 0]);
 });
 
 test("a normal load assembles the 3D watch and never flashes the flat one", async ({ page }) => {
