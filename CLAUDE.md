@@ -19,6 +19,8 @@ npm run build        # static export to out/
 npm run preview      # serve out/ like GitHub Pages on :8124 (build first)
 npm run test:e2e     # Playwright against out/ via the preview server (build first)
 npx playwright test e2e/home.spec.ts             # single e2e spec
+node scripts/look.mjs shots 1440 <dir>           # screenshot every page (also 768, 390); needs preview + GPU
+node scripts/look.mjs scroll [home|printouts]    # frame times; run with nothing else running
 ```
 
 Pushing to `main` runs `.github/workflows/deploy.yml` (`npm run check`, then publishes `out/`). Build output is never committed.
@@ -37,6 +39,8 @@ Each route group in `src/app/` has its own root layout and stylesheet, so styles
 | `(how)` | `/run-and-debug/how-things-works/` (+ `topics/<slug>/`) | Tailwind v4 via `(how)/globals.css` |
 | `(os)` | `/the-terminal/` | `styles/os.css` |
 | `(digital-printouts)` | `/digital-printouts/` (camera-themed photo rolls, three.js camera in the hero) | `styles/digital-printouts.css` |
+
+Every root layout and the 404 import `styles/shared.css` before their own stylesheet: the brand orange (`--brand`, `#F15A24`), motion tokens and the cross-document page transition. Archive's theme switch is also a view transition, so it sets a `theme-swap` class to keep the page transition out of it.
 
 `app/global-not-found.tsx` is the 404 (experimental `globalNotFound`). The README's URL table predates `(home)`/`(os)`.
 

@@ -26,12 +26,13 @@ src/
     portfolio/  run-and-debug/    the original page scripts, ported and typed
   components/   reusable presentation with no domain knowledge
   lib/          content catalogue, simulation runtime, fonts, site constants
-  styles/       portfolio.css, home.css, os.css and publication.css (Tailwind layer)
+  styles/       shared.css (every page), then one stylesheet per section
+                (publication.css is the Tailwind layer)
 public/         served as-is: images/, favicon, redirects for old URLs
 source-images/  full-size originals. Not served; images/web are the resized copies
 docs/reference/ reference material
 e2e/            Playwright journeys
-scripts/        the preview server
+scripts/        the preview server, look.mjs and camera-still.mjs
 .github/        the deploy workflow
 ```
 
@@ -47,6 +48,16 @@ Each section has its own root layout, so styles never cross: the portfolio and
 Run & Debug load `portfolio.css` and no Tailwind. Moving between sections is a full page
 load. Portfolio and Run & Debug markup is kept element for element, because their CSS
 and scripts target it.
+
+`styles/shared.css` is what the sections have in common, and every root layout imports it first:
+the brand orange (`--brand`, `#F15A24`), the easing curve and durations, and the page transition
+(the next page opens through a circle; none with reduced motion or in browsers without support).
+Archive's theme switch is a view transition too, and sets a `theme-swap` class to keep the two apart.
+
+To compare design changes, build, run `npm run preview`, then (needs a GPU):
+
+    node scripts/look.mjs shots 1440 <dir>   # every page; also 768 and 390
+    node scripts/look.mjs scroll             # frame times; run with nothing else running
 
 ## Deploying
 
@@ -103,7 +114,7 @@ Whatever goes into the build is public, so never put private fields in them.
 ## Adding photos
 
 The hero shows `public/images/assets/camera-still.webp` until the live 3D camera is ready. After changing the model
-(`features/digital-printouts/scene/xe3.ts`), take it again: `npm run build && npm run preview`, then
+(`features/digital-printouts/scene/xe3.ts`, or its light in `features/home/scene/studio.ts`), take it again: `npm run build && npm run preview`, then
 `node scripts/camera-still.mjs`.
 
 Photos live in `public/images/digital-printouts/` and are listed, roll by roll, in
