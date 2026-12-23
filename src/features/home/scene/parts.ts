@@ -16,6 +16,7 @@ import type { Tier } from "../tier";
 import { ACCENT, INK, type Mats } from "./materials";
 
 const PRINT = "#A9AAA5";
+const FRAME = 5; // width of the raised frame round the LCD window
 const deg = (d: number) => (d * Math.PI) / 180;
 
 type Q = { curve: number; bevel: number; seg: number; tex: number };
@@ -85,7 +86,7 @@ function windowFrame(q: Q) {
     p.moveTo(l, b); p.lineTo(r, b); p.lineTo(r, t); p.lineTo(l, t); p.closePath();
     return p;
   };
-  const shape = rect(new Shape(), 5) as Shape;
+  const shape = rect(new Shape(), FRAME) as Shape;
   shape.holes.push(rect(new Path(), 0));
   return extrude(shape, 3, q);
 }
@@ -355,11 +356,17 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const sWeight = new Mesh(new CylinderGeometry(15, 15, 3, 32), m.accent); sWeight.rotation.x = Math.PI / 2; sWeight.position.y = -72;
   second.add(sBar, sWeight); second.position.z = 18;
   const cap = new Mesh(new CylinderGeometry(20, 20, 8, 32), m.polished); cap.rotation.x = Math.PI / 2; cap.position.z = 22;
-  // the ring stops short of the HUD's orange arc (332–358° from twelve), which it would split in two
-  const chapter = new Mesh(new TorusGeometry(CHAPTER, 1.5, 8, q.seg, deg(330)), m.polished); chapter.position.z = 3; chapter.rotation.z = deg(120);
+  // the chapter ring, in two arcs (degrees anticlockwise from three): it stops at the LCD frame, which it
+  // would otherwise cross in front of the screen, and at the HUD's orange arc, which it would split in two
+  const atFrame = Math.asin((HUD.window.y - FRAME - 500) / CHAPTER) / deg(1);
+  const chapter = [[-atFrame, 90], [120, 180 + atFrame]].map(([from, to]) => {
+    const arc = new Mesh(new TorusGeometry(CHAPTER, 1.5, 8, q.seg / 2, deg(to! - from!)), m.polished);
+    arc.position.z = 3; arc.rotation.z = deg(from!);
+    return arc;
+  });
   const lcdFrame = new Mesh(windowFrame(q), m.polished); lcdFrame.position.z = 2;
   const crystal = new Mesh(dome(q.seg), m.crystal);
-  dialGroup.add(dial, indices, chapter, lcdFrame, hour, minute, second, cap, neonRing(404, 3), crystal);
+  dialGroup.add(dial, indices, ...chapter, lcdFrame, hour, minute, second, cap, neonRing(404, 3), crystal);
 
   // ---------- Mechanism stage: the watch as a system diagram ----------
   // Each part group gets a neon box and a label, like a component in a product diagram; the
