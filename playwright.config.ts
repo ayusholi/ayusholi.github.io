@@ -8,7 +8,9 @@ export default defineConfig({
     baseURL: "http://localhost:8124",
     viewport: { width: 1440, height: 900 },
     // Playwright turns off Chrome's PaintHolding, and without it a page reached through a
-    // cross-document view transition never paints: this empties its --disable-features list
+    // cross-document view transition never paints: this empties its --disable-features list.
+    // A spec with its own launchOptions replaces this, so a test there that follows a link to
+    // another section would never paint: add the flag to its args.
     launchOptions: { args: ["--disable-features="] },
   },
   webServer: { command: "node scripts/serve-export.mjs", port: 8124, reuseExistingServer: true },

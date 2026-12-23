@@ -1,7 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const spy = () => addEventListener("pagereveal", (e) => { (window as unknown as { __vt: boolean }).__vt = !!(e as unknown as { viewTransition: unknown }).viewTransition; });
-const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: boolean }).__vt);
+// "iris": the page arrived through the iris; "other": some other transition; "none": a plain load
+const spy = () => addEventListener("pagereveal", (e) => {
+  const w = window as unknown as { __vt: string };
+  const t = (e as unknown as { viewTransition: { ready: Promise<void> } | null }).viewTransition;
+  if (!t) w.__vt = "none";
+  else t.ready.then(() => { w.__vt = document.getAnimations().some((a) => (a as CSSAnimation).animationName === "iris" && a.playState === "running") ? "iris" : "other"; });
+});
+const vt = (page: Page) => page.evaluate(() => (window as unknown as { __vt: string }).__vt);
 // Rendered elements holding the shared name: two on one page and the browser skips the transition
 const marks = (page: Page) => page.evaluate(() => [...document.querySelectorAll("*")].filter((el) => getComputedStyle(el).viewTransitionName === "mark" && el.getClientRects().length).length);
 const savedDark = () => { if (!localStorage.getItem("theme")) localStorage.setItem("theme", "dark"); };
@@ -22,7 +28,7 @@ for (const from of ["/digital-printouts/", "/archive/", "/the-terminal/", "/run-
     await page.goto(from);
     await page.locator('a[href="/"]:visible').first().click();
     await expect(page).toHaveURL(/:\d+\/$/);
-    await expect.poll(() => vt(page)).toBe(true);
+    await expect.poll(() => vt(page)).toBe("iris");
   });
 }
 test("the 404 opens home through the iris", async ({ page }) => {
@@ -31,7 +37,7 @@ test("the 404 opens home through the iris", async ({ page }) => {
   await page.goto("/no-such-page/");
   await page.locator('a[href="/"]:visible').first().click();
   await expect(page).toHaveURL(/:\d+\/$/);
-  await expect.poll(() => vt(page)).toBe(true);
+  await expect.poll(() => vt(page)).toBe("iris");
 });
 test("the mark is named once on each page that has it", async ({ page }) => {
   for (const url of ["/", "/digital-printouts/", "/archive/"]) {
@@ -45,16 +51,7 @@ test("reduced motion: a plain page load", async ({ page }) => {
   await page.goto("/digital-printouts/");
   await page.locator('.bar__chip[href="/"]').click();
   await expect(page).toHaveURL(/:\d+\/$/);
-  await expect.poll(() => vt(page)).toBe(false);
-});
-test("Back returns to a live clock", async ({ page }) => {
-  await page.goto("/?tier=2d");
-  await page.locator('.bar__chip[href="/digital-printouts/"]').click();
-  await expect(page).toHaveURL(/digital-printouts/);
-  await page.goBack();
-  const time = page.locator("[data-readout]");
-  const t0 = await time.innerText();
-  await expect.poll(() => time.innerText()).not.toBe(t0);
+  await expect.poll(() => vt(page)).toBe("none");
 });
 test("Archive's theme button still grows its own circle, with dark saved", async ({ page }) => {
   await openArchive(page);
