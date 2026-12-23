@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { pickTier, readTierEnv, type Tier } from "@/features/home/tier";
 import { clamp01, smoother } from "@/features/home/stage";
+import { opened } from "@/lib/opened";
 import { nearest, afPoints } from "./af";
 import { BLADES, LENS } from "./CameraPoster";
 import { activeIndex, frameDepth, progressForFrame, scaleAt, stripX } from "./film";
@@ -305,7 +306,8 @@ export const PhotoEffects = () => {
     if (tier === "2d") { setTier("2d"); startIntro(); }
     else {
       let lives = 2; // the GPU can drop a page's context (sleep, a driver reset): build the scene again rather than give up
-      const go = (): Promise<void> => import("./scene/camera")
+      const go = (): Promise<void> => Promise.resolve(opened())
+        .then(() => import("./scene/camera"))
         .then((m) => m.mountCamera(host, {
           tier, pinned: !!forced, pose: () => ({ ...pose, open: heroOpen() }), onReady: (t) => { setTier(t); startIntro(); }, onFlash: fire,
           onFail: (lost) => { scene = null; if (lost && --lives > 0) void go(); else toTwoD(); },

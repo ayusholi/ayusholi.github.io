@@ -33,6 +33,10 @@ const BEFORE_PAINT = `(function () {
   try { r.dataset.theme = localStorage.getItem("photo-theme") === "light" ? "light" : "dark"; } catch (e) {}
   setTimeout(function () { r.classList.remove("boot"); }, 12000);
   if (!matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
+  // settles once the page has opened through the iris, or at once without one (lib/opened.ts waits on it)
+  if ("onpagereveal" in window) window.opened = new Promise(function (done) {
+    addEventListener("pagereveal", function (e) { if (e.viewTransition) e.viewTransition.finished.then(done, done); else done(); }, { once: true });
+  });
 })();`;
 
 export default function DigitalPrintoutsLayout({ children }: { children: ReactNode }) {

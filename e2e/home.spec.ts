@@ -160,6 +160,71 @@ test("no layout shift while the page loads and the clock starts", async ({ page 
   expect(cls).toBeLessThan(0.05);
 });
 
+// ---------- while the 3D is still on its way ----------
+/** Holds back the three.js chunk until release(). */
+const holdThree = async (page: Page) => {
+  let release!: () => void, held = false;
+  const gate = new Promise<void>((r) => { release = r; });
+  await page.route("**/*.js", async (route) => {
+    const response = await route.fetch();
+    if ((await response.text()).includes("WebGLRenderer")) { held = true; await gate; }
+    await route.fulfill({ response });
+  });
+  return { release, held: () => held };
+};
+const loadingThree = async (page: Page, url = "/?tier=full") => {
+  const three = await holdThree(page);
+  await page.goto(url, { waitUntil: "domcontentloaded" }); // the held chunk keeps the load event waiting too
+  await expect.poll(three.held).toBe(true);
+  return three;
+};
+
+for (const id of ["run-and-debug", "contact"]) {
+  test(`a slow load straight to #${id} shows the 2D art, not an empty stage`, async ({ page }) => {
+    const three = await loadingThree(page, `/?tier=full#${id}`);
+    await expect(page.locator(".stage__alt")).toBeVisible({ timeout: 10_000 });
+    three.release();
+  });
+}
+
+test("Lite view pressed while the 3D is loading stays in 2D", async ({ page }) => {
+  const three = await loadingThree(page);
+  await page.click(".bar__lite");
+  three.release();
+  await page.waitForTimeout(5000); // long enough for the scene to have mounted, had it gone ahead
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "2d");
+  await expect(page.locator(".stage__canvas canvas")).toHaveCount(0);
+});
+
+test("Lite view and back while the 3D is loading ends in one 3D watch", async ({ page }) => {
+  const three = await loadingThree(page);
+  await page.click(".bar__lite");
+  await page.click(".bar__lite");
+  three.release();
+  await expect(page.locator("html")).toHaveAttribute("data-tier", "full", { timeout: 30_000 });
+  await expect(page.locator(".stage__canvas canvas")).toHaveCount(1);
+});
+
+// the canvas joins the page before its shaders are built: these presses land while the scene is mounting
+for (const [name, presses, tier, canvases] of [["Lite view", 1, "2d", 0], ["Lite view and back", 2, "full", 1]] as const) {
+  test(`${name} pressed while the 3D is mounting ends in ${tier}`, async ({ page }) => {
+    await page.addInitScript((n) => {
+      const seen = new MutationObserver(() => {
+        if (!document.querySelector(".stage__canvas canvas")) return;
+        seen.disconnect();
+        for (let i = 0; i < n; i++) document.querySelector<HTMLButtonElement>(".bar__lite")!.click();
+        (window as unknown as { __pressed: boolean }).__pressed = true;
+      });
+      seen.observe(document, { childList: true, subtree: true });
+    }, presses);
+    await page.goto("/?tier=full");
+    await page.waitForFunction(() => (window as unknown as { __pressed?: boolean }).__pressed, null, { timeout: 30_000 });
+    await page.waitForTimeout(5000);
+    await expect(page.locator("html")).toHaveAttribute("data-tier", tier, { timeout: 30_000 });
+    await expect(page.locator(".stage__canvas canvas")).toHaveCount(canvases);
+  });
+}
+
 // ---------- the exploded movement: stages, keyboard, fallbacks ----------
 const stageOf = (page: Page) => page.locator(".stage").getAttribute("data-stage");
 

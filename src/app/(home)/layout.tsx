@@ -37,6 +37,10 @@ const BEFORE_PAINT = `(function () {
   var lite = false; try { lite = sessionStorage.getItem("home-lite") === "1"; } catch (e) {}
   if (!lite) { r.classList.add("boot"); setTimeout(function () { r.classList.remove("boot"); }, 4000); }
   if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
+  // settles once the page has opened through the iris, or at once without one (lib/opened.ts waits on it)
+  if ("onpagereveal" in window) window.opened = new Promise(function (done) {
+    addEventListener("pagereveal", function (e) { if (e.viewTransition) e.viewTransition.finished.then(done, done); else done(); }, { once: true });
+  });
 })();`;
 
 export default function HomeLayout({ children }: { children: ReactNode }) {

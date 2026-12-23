@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { opened } from "@/lib/opened";
 import { quoteFor } from "./quotes";
 import { STAGES, progressAt, stageOf } from "./stage";
 import { pickTier, readTierEnv, type Tier } from "./tier";
@@ -112,7 +113,9 @@ export const HomeEffects = () => {
     // ---------- tiers, motion, scene ----------
     let scene: Scene | null = null, motion: Motion | null = null, loading = false;
     const setTier = (t: Tier) => { html.dataset.tier = t; html.classList.remove("boot"); altFor = -1; paintAlt(); };
-    const toTwoD = () => { scene?.dispose(); scene = null; host.replaceChildren(); setTier("2d"); };
+    const toTwoD = () => { scene?.dispose(); scene = null; setTier("2d"); }; // dispose takes its own canvas
+    const failed = () => { toTwoD(); host.replaceChildren(); }; // a scene that failed leaves its canvas behind
+    const isLite = () => store.get(LITE_KEY) === "1";
 
     const startMotion = () => {
       if (reduce || motion) return;
@@ -121,16 +124,20 @@ export const HomeEffects = () => {
     let forced: Tier | null = null;
     const startScene = (tier: Tier) => {
       if (tier === "2d" || scene || loading) return;
-      loading = true;
-      import("./scene/movement")
-        .then((m) => m.mountMovement(host, {
+      loading = true; // from before the wait, so a second call can't mount a second watch
+      Promise.resolve(opened())
+        .then(() => import("./scene/movement"))
+        // Lite view may have been pressed meanwhile, before mounting or during it
+        .then((m) => (isLite() ? null : m.mountMovement(host, {
           tier, progress: () => p, pinned: !!forced,
           onReady: (t: Tier) => setTier(t),
-          onFail: toTwoD,
+          onFail: failed,
           onJewel, quote,
-        }))
-        .then((sc) => { scene = sc; })
-        .catch(toTwoD)
+        })))
+        .then((sc) => {
+          if (sc && isLite()) { sc.dispose(); toTwoD(); } else scene = sc;
+        })
+        .catch(failed)
         .finally(() => { loading = false; });
     };
     const boot = () => {
@@ -141,7 +148,8 @@ export const HomeEffects = () => {
       forced = new URLSearchParams(location.search).get("tier") as Tier | null;
       const tier = !lite && forced && ["full", "lite", "still", "2d"].includes(forced) ? forced : pickTier(readTierEnv(lite));
       // 2D until the 3D movement has drawn a frame; the poster stays hidden (html.boot) unless 2D is final
-      if (tier === "2d") setTier("2d"); else html.dataset.tier = "2d";
+      // paintAlt: a slow load can start at Run & Debug or Contact, where the flat watch needs their art
+      if (tier === "2d") setTier("2d"); else { html.dataset.tier = "2d"; paintAlt(); }
       if (!lite) startMotion();
       startScene(tier);
     };
