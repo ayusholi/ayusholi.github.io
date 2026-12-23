@@ -82,3 +82,20 @@ test("Archive's theme button pressed twice quickly leaves nothing behind", async
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   expect(errors).toEqual([]);
 });
+
+// the iris shows the old page and the new at once, so a mark that moves is seen to move
+for (const [width, height] of [[1440, 900], [768, 1024], [390, 844]] as const) {
+  test(`the mark holds its place between pages at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(no3d);
+    const box = async (url: string, mark: string) => {
+      await page.goto(url);
+      await page.evaluate(() => document.fonts.ready);
+      return (await page.locator(mark).boundingBox())!;
+    };
+    const home = await box("/", ".bar__mark");
+    expect(await box("/digital-printouts/", ".bar__mark")).toEqual(home);
+    const archive = await box("/archive/", ".nav__logo");
+    expect(archive.y + archive.height / 2).toBeCloseTo(home.y + home.height / 2, 0);
+  });
+}
