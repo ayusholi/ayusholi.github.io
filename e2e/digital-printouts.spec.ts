@@ -7,6 +7,8 @@ test.use({ launchOptions: { args: ["--use-angle=swiftshader", "--enable-unsafe-s
 
 const URL = "/digital-printouts/";
 const frames = data.rolls.flatMap((r) => r.frames);
+// a runner with two cores would be given the flat camera, not the still tier
+const cores = () => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 });
 const settle = (page: Page) => page.waitForFunction(() => !document.documentElement.classList.contains("boot"));
 
 test("every roll and photo is in the static HTML", async ({ request }) => {
@@ -30,6 +32,7 @@ test("without JavaScript: titles, photos and the way home, no canvas", async ({ 
 
 test("reduced motion: no pinning, no iris clip, the still tier, nothing animating", async ({ browser }) => {
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  await ctx.addInitScript(cores);
   const page = await ctx.newPage();
   await page.goto(URL);
   await settle(page);
@@ -46,6 +49,7 @@ test("reduced motion: no pinning, no iris clip, the still tier, nothing animatin
 test("reduced motion: closing the viewer after crossing rolls lands focus on a visible frame", async ({ browser }) => {
   test.skip(data.rolls.length < 2, "needs two rolls");
   const ctx = await browser.newContext({ reducedMotion: "reduce" });
+  await ctx.addInitScript(cores);
   const page = await ctx.newPage();
   await page.goto(URL);
   await settle(page);

@@ -3,6 +3,8 @@ import { expect, test } from "@playwright/test";
 
 // WebGL in software, and the config's flag, without which a page reached through a transition never paints
 test.use({ launchOptions: { args: ["--disable-features=", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] } });
+// a runner with two cores would be given the flat version, which has no scene to wait for
+test.beforeEach(({ page }) => page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })));
 
 type Spied = Window & { __vt?: boolean; __done?: number };
 const spy = () => addEventListener("pagereveal", (e) => {
