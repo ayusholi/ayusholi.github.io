@@ -15,6 +15,7 @@ export function initPortfolio() {
   // ===== Theme toggle =====
   const toggle = document.getElementById("theme-toggle") as HTMLElement;
 
+  let latest: ViewTransition | undefined;
   toggle.addEventListener("click", () => {
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     const apply = () => {
@@ -26,13 +27,18 @@ export function initPortfolio() {
     const r = toggle.getBoundingClientRect();
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
-    document.startViewTransition(apply).ready.then(() => {
-      // the curve is --ease-mech: WAAPI takes no var()
+    // theme-swap keeps the page-to-page iris and the named mark out of this transition
+    root.classList.add("theme-swap");
+    const swap = (latest = document.startViewTransition(apply));
+    // a second press skips the first transition: only the latest may drop the class
+    swap.finished.then(() => { if (swap === latest) root.classList.remove("theme-swap"); });
+    swap.ready.then(() => {
+      // WAAPI takes no var(), so the curve is read from the page
       root.animate(
         { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${radius}px at ${cx}px ${cy}px)`] },
-        { duration: 600, easing: "cubic-bezier(.2, .8, .3, 1)", pseudoElement: "::view-transition-new(root)" }
+        { duration: 600, easing: getComputedStyle(root).getPropertyValue("--ease-mech"), pseudoElement: "::view-transition-new(root)" }
       );
-    });
+    }, () => {}); // skipped: the theme is applied all the same
   });
 
   // ===== Capability flags =====

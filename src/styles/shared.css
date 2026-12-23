@@ -9,3 +9,12 @@
   --t-reveal: 500ms;
   --t-seq: 700ms;
 }
+
+/* Each section is its own document: the next page opens through a round iris, like a lens.
+   75% reaches the corners, as a circle's % radius is measured against diagonal/√2. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
+@keyframes iris { from { clip-path: circle(0 at 50% 50%); } to { clip-path: circle(75% at 50% 50%); } }
+::view-transition-old(root) { animation: none; }
+::view-transition-new(root) { animation: iris var(--t-reveal) var(--ease-mech) both; mix-blend-mode: normal; }

@@ -129,6 +129,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 }
 .nav.is-scrolled { border-bottom-color: var(--border); }
 .nav__logo {
+  view-transition-name: mark;
   font-weight: 700;
   font-size: 1.4rem;
   text-decoration: none;
@@ -853,7 +854,9 @@ html:not(.js-anim) .card--life:hover { transform: translateY(-6px) rotate(-0.6de
 :root:not([data-theme="dark"]) .theme-icon--light, :root[data-theme="dark"] .theme-icon--dark { display: inline-block; }
 .theme-icon { transition: transform 0.5s var(--ease); }
 #theme-toggle:hover .theme-icon { transform: rotate(-25deg); }
-::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+.theme-swap::view-transition-old(root), .theme-swap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+/* a mark named apart from the root would cross-fade outside the theme circle */
+.theme-swap .nav__logo { view-transition-name: none; }
 
 /* Terminal caret after the headline */
 .caret {

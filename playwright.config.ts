@@ -4,6 +4,12 @@ import { defineConfig } from "@playwright/test";
 export default defineConfig({
   testDir: "e2e",
   timeout: 90_000,
-  use: { baseURL: "http://localhost:8124", viewport: { width: 1440, height: 900 } },
+  use: {
+    baseURL: "http://localhost:8124",
+    viewport: { width: 1440, height: 900 },
+    // Playwright turns off Chrome's PaintHolding, and without it a page reached through a
+    // cross-document view transition never paints: this empties its --disable-features list
+    launchOptions: { args: ["--disable-features="] },
+  },
   webServer: { command: "node scripts/serve-export.mjs", port: 8124, reuseExistingServer: true },
 });

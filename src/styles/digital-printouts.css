@@ -120,6 +120,7 @@ html.js:not(.framing) :is(.vf__corner, .vf__thirds, .vf__phi, .vf__pt) { opacity
   background: linear-gradient(var(--bg), transparent);
 }
 .bar__mark {
+  view-transition-name: mark;
   font: 900 22px/1 var(--sans); font-variation-settings: "wdth" 62; letter-spacing: .02em;
   text-decoration: none; padding: 6px 8px; border: 1.5px solid var(--ink); background: var(--bg);
 }
