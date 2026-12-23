@@ -207,6 +207,19 @@ export const PhotoEffects = () => {
     addEventListener("pointerdown", () => { keyboard = false; }, { capture: true });
     document.addEventListener("focusin", (e) => { if (keyboard) follow(e.target as Element); });
 
+    // ---------- photos, decoded ahead ----------
+    // They're big progressive JPEGs (up to 100 ms each to decode): left until first paint, the scroll waits for them.
+    // So each roll is fetched and decoded a screen before it arrives; only when pinned, where scrolling runs through every frame.
+    if (pin) {
+      const ahead = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) for (const img of e.target.querySelectorAll("img")) {
+          img.loading = "eager";
+          img.decode().catch(() => {}); // a photo that fails to load shows its alt text, as before
+        }
+      }, { rootMargin: "100% 0px" });
+      for (const c of document.querySelectorAll(".chapter")) ahead.observe(c);
+    }
+
     // ---------- entry: the lens opens a little; any input skips to the end ----------
     let introStarted = false;
     const startIntro = () => {
