@@ -23,7 +23,6 @@ type Opts = {
 
 const N = STAGES.length - 1;
 const deg = (d: number) => (d * Math.PI) / 180;
-const idle = (fn: () => void) => ("requestIdleCallback" in window ? requestIdleCallback(fn, { timeout: 1500 }) : setTimeout(fn, 200));
 
 export async function mountMovement(host: HTMLElement, o: Opts) {
   let tier = o.tier;
@@ -39,7 +38,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   const canvas = renderer.domElement;
   canvas.setAttribute("aria-hidden", "true");
   canvas.tabIndex = -1;
-  let failed = false, disposed = false;
+  let failed = false;
   const fail = () => { if (failed) return; failed = true; stop(); o.onFail(); };
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); fail(); });
 
@@ -97,7 +96,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   // ---------- jewels: hover and click pick a featured project (Work stage only) ----------
   const ray = new Raycaster(), ptr = new Vector2();
   const LIT = new Color("#ff8a5c"), BASE = new Color("#ffffff");
-  let lit = -1;
+  let lit = -2; // neither a jewel nor none, so the first call colours them: the shader then builds with the rest, not on first hover
   const setLit = (i: number) => {
     if (i === lit) return;
     lit = i;
@@ -266,10 +265,11 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   const io = new IntersectionObserver(([en]) => { visible = !!en?.isIntersecting; if (visible) start(); else stop(); });
   io.observe(host.closest(".movement") ?? host);
 
-  let art: ReturnType<typeof w.paintArt> | null = null;
   try {
-    art = w.paintArt();
-    art.battery(); // small and in view from the first frame; the caseback waits (below)
+    const art = w.paintArt();
+    // both now, before the first frame: painted and uploaded mid-animation, the 2048 px caseback froze the page
+    art.battery();
+    art.caseback(o.quote);
     await renderer.compileAsync(scene, camera);
     pose(Date.now() / 1000 + offset, 1);
     renderer.render(scene, camera);
@@ -283,16 +283,12 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     if (stageEl && tier !== "still") stageEl.dataset.assembling = ""; // cleared by the first frame drawn whole (draw)
     o.onReady(tier);
     start();
-    // the caseback and battery art: painted when the browser is idle, uploaded before they're seen
-    // (held until the watch has assembled, so the upload can't stutter the animation)
-    setTimeout(() => idle(() => { if (failed || disposed || !art) return; art.caseback(o.quote); lastStill = ""; }), ASSEMBLED * 1000);
   }
 
   return {
     setLit,
     setTier(t: Tier) { tier = t; resize(); },
     dispose() {
-      disposed = true;
       stop();
       clearInterval(clockTimer);
       removeEventListener("pointermove", onMove);
