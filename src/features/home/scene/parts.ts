@@ -4,7 +4,7 @@
 import {
   DataTexture,
   BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry,
-  EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, Shape, SRGBColorSpace, TorusGeometry,
+  EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, RepeatWrapping, Shape, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, type Material, type Object3D, type WebGLRenderer,
 } from "three";
 import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN } from "../dial";
@@ -13,35 +13,17 @@ import type { Quote } from "../quotes";
 import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, MECHANISM, MODULES, STILL_WHEELS, gearPoints, partBoxes, pitchRadius, toothDepth, type Gear } from "../gears";
 import { SLAB_Z, type Slab } from "../stage";
 import type { Tier } from "../tier";
+import { ACCENT, type Mats } from "./materials";
 
-const INK = "#F0EEE7", PRINT = "#A9AAA5", ACCENT = "#F15A24";
+const INK = "#F0EEE7", PRINT = "#A9AAA5";
 const deg = (d: number) => (d * Math.PI) / 180;
-
-// Matte, anodised finishes (bead-blasted metal, not mirror polish); orange is the only light source.
-export const materials = () => ({
-  kase: new MeshStandardMaterial({ color: "#3d4043", metalness: 0.55, roughness: 0.62 }),
-  bezel: new MeshStandardMaterial({ color: "#2c2f31", metalness: 0.5, roughness: 0.6 }),
-  plate: new MeshStandardMaterial({ color: "#ffffff", metalness: 0.4, roughness: 0.75 }), // its texture carries the grey, so the orange traces stay orange
-  bridge: new MeshStandardMaterial({ color: "#45494c", metalness: 0.45, roughness: 0.66 }),
-  polished: new MeshStandardMaterial({ color: "#8f9396", metalness: 0.5, roughness: 0.55 }),
-  frosted: new MeshStandardMaterial({ color: "#6c7073", metalness: 0.45, roughness: 0.65 }),
-  dark: new MeshStandardMaterial({ color: "#222527", metalness: 0.3, roughness: 0.62 }),
-  hand: new MeshStandardMaterial({ color: INK, metalness: 0.1, roughness: 0.6 }),
-  handSteel: new MeshStandardMaterial({ color: "#c4c7c9", metalness: 0.4, roughness: 0.45 }),
-  accent: new MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.6, metalness: 0, roughness: 0.5 }),
-  jewel: new MeshStandardMaterial({ color: "#c2410f", emissive: "#c2410f", emissiveIntensity: 0.35, metalness: 0, roughness: 0.4, envMapIntensity: 0.3 }),
-  rotor: new MeshStandardMaterial({ color: "#3a3e41", metalness: 0.5, roughness: 0.6 }),
-  // neon: unlit and outside tone mapping, so it reads as light, not paint
-  neon: new MeshBasicMaterial({ color: ACCENT, toneMapped: false }),
-});
-export type Mats = ReturnType<typeof materials>;
 
 type Q = { curve: number; bevel: number; seg: number; tex: number };
 export const quality = (tier: Tier): Q => (tier === "lite" ? { curve: 8, bevel: 1, seg: 96, tex: 1024 } : { curve: 16, bevel: 2, seg: 192, tex: 2048 });
 
 /** Extrude with a small chamfer that keeps the outline (offset −size), so edges catch the light. */
-const extrude = (shape: Shape, depth: number, q: Q) =>
-  new ExtrudeGeometry(shape, { depth, curveSegments: q.curve, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1, bevelOffset: -1, bevelSegments: q.bevel });
+const extrude = (shape: Shape, depth: number, q: Q, curve = q.curve) =>
+  new ExtrudeGeometry(shape, { depth, curveSegments: curve, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1, bevelOffset: -1, bevelSegments: q.bevel });
 
 const canvasTexture = (renderer: WebGLRenderer, size: number, draw: (g: CanvasRenderingContext2D) => void, height = size) => {
   const c = document.createElement("canvas");
@@ -57,6 +39,20 @@ const canvasTexture = (renderer: WebGLRenderer, size: number, draw: (g: CanvasRe
 /** A white 1×1 stand-in for art painted later: the shader compiles with its texture slot up front,
  * so swapping the real art in is an upload, not a recompile that would freeze the load animation. */
 const blank = () => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
+
+/** The bridges' finishing stripes, as a height map tiling every 40 clock units (extruded UVs are in clock units). */
+function stripes(renderer: WebGLRenderer) {
+  const c = document.createElement("canvas");
+  c.width = 64; c.height = 1;
+  const g = c.getContext("2d") as CanvasRenderingContext2D;
+  for (let x = 0; x < 64; x++) { g.fillStyle = `hsl(0 0% ${50 + 50 * Math.sin((x / 64) * Math.PI * 2)}%)`; g.fillRect(x, 0, 1, 1); }
+  const t = new CanvasTexture(c);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.repeat.set(1 / 40, 1 / 40);
+  t.rotation = deg(35);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
 
 function wheel(g: Gear, m: Material, q: Q) {
   const r = pitchRadius(g.teeth, g.m);
@@ -164,7 +160,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   kase.rotation.x = Math.PI / 2;
   const bezelShape = new Shape(gearPoints(144, 438, 8).map(([x, y]) => new Vector2(x, y)));
   const hole = new Path(); hole.absarc(0, 0, 406, 0, Math.PI * 2, true); bezelShape.holes.push(hole);
-  const bezel = new Mesh(extrude(bezelShape, 14, q), m.bezel);
+  const bezel = new Mesh(extrude(bezelShape, 14, q, q.seg / 2), m.bezel);
   const crown = new Group();
   const crownWheelShape = new Shape(gearPoints(24, 30, 8).map(([x, y]) => new Vector2(x, y)));
   const crownMesh = new Mesh(extrude(crownWheelShape, 40, q), m.polished);
@@ -212,8 +208,9 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const trainBridge = bridgeShape([[-20, -26], [210, 120], [250, 190], [210, 220], [80, 240], [40, 190], [150, 150], [-26, 26]]);
   const cockShape = new Shape(); cockShape.absarc(BALANCE.x, -BALANCE.y, 52, 0, Math.PI * 2, false);
   const cockArm = bridgeShape([[BALANCE.x - 30, BALANCE.y - 20], [BALANCE.x - 230, BALANCE.y - 40], [BALANCE.x - 240, BALANCE.y + 10], [BALANCE.x - 30, BALANCE.y + 30]]);
+  m.bridge.bumpMap = stripes(renderer);
   for (const s of [barrelBridge, trainBridge, cockShape, cockArm]) {
-    const b = new Mesh(extrude(s, 6, q), m.bridge);
+    const b = new Mesh(extrude(s, 6, q, s === barrelBridge || s === cockShape ? q.seg / 2 : q.curve), m.bridge);
     b.position.z = zOf("BR");
     slabs.BR.add(b);
   }
@@ -259,7 +256,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const rotorShape = new Shape();
   rotorShape.absarc(0, 0, 380, 0, Math.PI, false);
   rotorShape.absarc(0, 0, 90, Math.PI, 0, true);
-  const rotor = new Mesh(extrude(rotorShape, 8, q), m.rotor);
+  const rotor = new Mesh(extrude(rotorShape, 8, q, q.seg / 2), m.rotor);
   const rotorPivot = new Group(); rotorPivot.add(rotor); rotorPivot.position.z = -80;
   movement.add(rotorPivot);
 
@@ -306,7 +303,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
 
   // ---------- dial and hands: the layer that lifts first ----------
   const dialGroup = new Group();
-  const dial = new Mesh(new CircleGeometry(404, q.seg), new MeshStandardMaterial({ map: dialTexture(renderer, q.tex), metalness: 0, roughness: 1, envMapIntensity: 0.1 }));
+  const dial = new Mesh(new CircleGeometry(404, q.seg), new MeshStandardMaterial({ map: dialTexture(renderer, q.tex), metalness: 0, roughness: 1, envMapIntensity: 0.55 }));
   dial.position.z = 2;
   const indices = new InstancedMesh(new BoxGeometry(12, 30, 6), m.polished, 8);
   let n = 0;
@@ -410,5 +407,5 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     };
   };
 
-  return { root, caseGroup, bezel, movement, modules, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
+  return { root, caseGroup, dial, bezel, movement, modules, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
 }

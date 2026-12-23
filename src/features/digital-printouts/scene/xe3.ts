@@ -2,8 +2,8 @@
 // from primitives (no model files). One unit is 17.3 mm, so the 121 mm body is 7 wide. Seen from
 // the front, the dials and grip are on the left. The lens axis is x = 0, y = 0.
 import {
-  AdditiveBlending, BackSide, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, DoubleSide, ExtrudeGeometry, Group,
-  LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, Scene, Shape,
+  AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, ExtrudeGeometry, Group,
+  LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, Shape,
   ShapeGeometry, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, type Material, type MeshStandardMaterialParameters,
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
@@ -14,22 +14,6 @@ const PAINT = "#F0EEE7", ORANGE = "#F07A3A"; // engraving paint: white, and Fuji
 
 export const SPEEDS = ["A", "4000", "2000", "1000", "500", "250", "180x", "125", "60", "30", "15", "8", "4", "2", "1", "T", "B"];
 export const EVS = ["0", "+1", "+2", "+3", "C", "-3", "-2", "-1"];
-
-/** The room it's photographed in: black, with softboxes. Metal and glass are only as good as what they reflect. */
-export function studio() {
-  const s = new Scene();
-  s.add(new Mesh(new BoxGeometry(40, 40, 40), new MeshBasicMaterial({ color: "#15171a", side: BackSide })));
-  const light = (w: number, h: number, x: number, y: number, z: number, power: number, tint = "#ffffff") => {
-    const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(tint).multiplyScalar(power), side: DoubleSide }));
-    m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m);
-  };
-  light(16, 9, -5, 15, 7, 7, "#fff6ea"); // the key, overhead
-  light(3, 18, -16, 3, 8, 9, "#fff8f0"); // a tall strip on the left
-  light(2, 16, 17, 2, 4, 7, "#eaf0f6"); // a cooler one on the right
-  light(16, 9, 5, 4, 19, 1.7); // low fill from behind the viewer
-  light(18, 4, 0, -14, 8, 0.8, "#cfd6dc"); // the table's bounce
-  return s;
-}
 
 const paint = (w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) => {
   const c = document.createElement("canvas");

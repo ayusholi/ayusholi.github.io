@@ -4,13 +4,14 @@ import {
   AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
   PMREMGenerator, Scene, Vector3, WebGLRenderer, type Mesh, type Object3D,
 } from "three";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { BALANCE } from "../gears";
 import { londonTime, secondsSinceMidnight } from "../london-time";
 import { SLAB_Z, STAGES, clamp01, explode, slabZ, smoother, stageOf, type Slab } from "../stage";
 import { QualityMonitor, type Tier } from "../tier";
 import type { Quote } from "../quotes";
-import { build, materials } from "./parts";
+import { materials } from "./materials";
+import { build } from "./parts";
+import { studio } from "./studio";
 
 type Opts = {
   tier: Tier; progress: () => number; onReady: (t: Tier) => void; onFail: () => void; pinned?: boolean;
@@ -28,6 +29,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   let tier = o.tier;
   const stageEl = host.closest(".stage") as HTMLElement | null;
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+  // the error check waits for each shader in turn; without it they build side by side
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
   renderer.toneMapping = NeutralToneMapping;
   renderer.toneMappingExposure = 1;
   renderer.setClearColor(0x000000, 0);
@@ -42,8 +45,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
 
   const scene = new Scene();
   const pmrem = new PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-  scene.environmentIntensity = 0.2; // soft reflections: matte, not mirror
+  const room = studio(), env = pmrem.fromScene(room, 0.02);
+  scene.environment = env.texture;
+  scene.environmentIntensity = 0.8;
+  room.traverse((ob: Object3D) => { const mesh = ob as Mesh; mesh.geometry?.dispose(); (mesh.material as MeshStandardMaterial | undefined)?.dispose(); });
   const key = new DirectionalLight("#fff4e6", 1.9);
   key.position.set(-6, 8, 10);
   key.castShadow = true;
@@ -55,8 +60,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
 
   await document.fonts.ready; // canvas art is drawn with the page's fonts
-  const m = materials();
+  const m = materials(tier);
   const w = build(renderer, m, tier);
+  // a material's own envMapIntensity only counts with its own envMap: the dial stays deep, the crystal faint
+  for (const mat of [m.crystal, w.dial.material]) mat.envMap = env.texture;
   scene.add(w.root);
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 200);
@@ -182,6 +189,9 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     w.dialGroup.position.set(0, 330 * lift, 260 * lift + 200 * a);
     w.dialGroup.rotation.x = -deg(38) * lift;
     w.bezel.rotation.z = -shown * Math.PI * 0.5;
+    // the softboxes tip into the flat faces that look straight at us (hands, indices), and back
+    // as the camera tilts, or the key light would burn the gears out to white
+    scene.environmentRotation.x = 0.25 - 0.02 * Math.max(0, e.tilt - 25);
 
     // Run & Debug: the cell rises out of the movement and turns to you
     w.cell.position.set(w.cellRest.x, w.cellRest.y, w.cellRest.z + 320 * e.batteryRise);
@@ -272,8 +282,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
         mesh.geometry?.dispose();
         const mat = mesh.material as MeshStandardMaterial | undefined;
         mat?.map?.dispose();
+        mat?.bumpMap?.dispose();
         mat?.dispose?.();
       });
+      env.dispose();
       pmrem.dispose();
       renderer.dispose();
       canvas.remove();

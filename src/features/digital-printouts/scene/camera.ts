@@ -4,7 +4,8 @@
 import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
 import { QualityMonitor, type Tier } from "@/features/home/tier";
 import type { HeroPose } from "../stage";
-import { EVS, SPEEDS, buildCamera, studio } from "./xe3";
+import { studio } from "@/features/home/scene/studio";
+import { EVS, SPEEDS, buildCamera } from "./xe3";
 
 type Opts = { tier: Tier; pinned: boolean; pose: () => HeroPose; onReady: (t: Tier) => void; onFail: (lost?: boolean) => void; onFlash: () => void };
 
