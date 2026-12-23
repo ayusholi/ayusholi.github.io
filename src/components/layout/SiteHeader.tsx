@@ -8,7 +8,7 @@ export const SiteHeader = () => (
       <nav className="label" aria-label="Publication">
         <Link href={`${HOW_URL}#plates`}>Topics</Link>
         <Link href={`${HOW_URL}#collections`}>Collections</Link>
-        <a href={PORTFOLIO_URL}>← Ayush Oli</a>
+        <a href={PORTFOLIO_URL}>← Home</a>
       </nav>
     </div>
   </header>

@@ -95,7 +95,7 @@ test("the three parts of the site link together", async ({ page }) => {
   await page.goto("/archive/");
   await page.locator('#systems a[href="/run-and-debug/how-things-works/"]').click();
   await expect(page).toHaveTitle("How Things Work — Ayush Oli");
-  await page.getByRole("link", { name: "← Ayush Oli" }).click();
+  await page.getByRole("link", { name: "← Home" }).click();
   await expect(page.locator("#hero-name")).toBeVisible();
   // one stylesheet world per section: neither Tailwind's reset nor the archive's fonts reach the homepage
   await expect(page.locator("h1").first()).toHaveCSS("font-family", /Archivo/);
@@ -133,5 +133,12 @@ for (const [url, token] of [["/", "--accent"], ["/digital-printouts/", "--signal
     await page.goto(url);
     const c = await page.evaluate((t) => { const d = document.createElement("i"); d.style.color = `var(${t})`; document.body.append(d); return getComputedStyle(d).color; }, token);
     expect(c).toBe("rgb(241, 90, 36)");
+  });
+}
+
+for (const [url, sel] of [["/run-and-debug/my-journey/", ".masthead__back"], ["/run-and-debug/how-things-works/", '.mast a[href="/"]'], ["/the-terminal/", ".ident__classic"], ["/digital-printouts/", '.bar__chip[href="/"]']] as const) {
+  test(`the way home reads "← Home": ${url}`, async ({ page }) => {
+    await page.goto(url);
+    await expect(page.locator(sel)).toHaveText("← Home");
   });
 }

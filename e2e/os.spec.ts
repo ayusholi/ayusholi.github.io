@@ -14,6 +14,7 @@ test("os: desktop, apps and keyboard", async ({ page }) => {
   await page.goto("/the-terminal/");
   await expect(page.locator("#ident-name")).toContainText("Ayush Oli");
   await expect(page.locator(".tile")).toHaveCount(5);
+  await expect(page.locator(".ident__meta")).toContainText("since my first job, Jun 2017");
   expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight)).toBe(true);
 
   await page.keyboard.press("1");

@@ -41,7 +41,7 @@ export const RunDebugPage = () => (
       <nav className="masthead__nav" aria-label="Run &amp; Debug">
         <a className="link" href="#about">About</a>
         <a className="link" href="#archive">Archive</a>
-        <a className="link masthead__back" href="/"><span aria-hidden="true">←</span> Portfolio</a>
+        <a className="link masthead__back" href="/"><span aria-hidden="true">←</span> Home</a>
       </nav>
     </div>
   </header>

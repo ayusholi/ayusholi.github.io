@@ -24,7 +24,7 @@ export function Desktop({ hidden }: { hidden: boolean }) {
         <dl className="ident__meta">
           <div><dt>Location</dt><dd>{IDENTITY.location} · {IDENTITY.origin}</dd></div>
           <div><dt>Now</dt><dd>{IDENTITY.current}</dd></div>
-          <div><dt>Uptime</dt><dd suppressHydrationWarning>{uptime} <span>since {formatMonth(IDENTITY.careerStart)}</span></dd></div>
+          <div><dt>Uptime</dt><dd suppressHydrationWarning>{uptime} <span>since my first job, {formatMonth(IDENTITY.careerStart)}</span></dd></div>
         </dl>
         <ul className="ident__links">
           <li><a href={CV_URL} download={CV_FILENAME}>CV ↓</a></li>
@@ -32,7 +32,7 @@ export function Desktop({ hidden }: { hidden: boolean }) {
           <li><a href={IDENTITY.linkedin} target="_blank" rel="noopener">LinkedIn ↗</a></li>
           <li><a href={`mailto:${IDENTITY.email}`}>Email</a></li>
         </ul>
-        <a className="ident__classic" href={PORTFOLIO_URL}>← Classic portfolio</a>
+        <a className="ident__classic" href={PORTFOLIO_URL}>← Home</a>
       </section>
 
       <div className="desk__right">

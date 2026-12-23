@@ -262,7 +262,7 @@ export function runCommand(input: string, now: Month): TermResult {
       break;
     case "uptime": {
       const months = monthIndex(now) - monthIndex(IDENTITY.careerStart);
-      lines.push(out(`up ${formatDuration(months)} since ${formatMonth(IDENTITY.careerStart)} · ${mainRoles().length} chapters · ${PROJECTS.length} projects`));
+      lines.push(out(`up ${formatDuration(months)} since my first job, ${formatMonth(IDENTITY.careerStart)} · ${mainRoles().length} chapters · ${PROJECTS.length} projects`));
       break;
     }
     case "contact":

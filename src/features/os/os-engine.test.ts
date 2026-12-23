@@ -111,7 +111,7 @@ describe("terminal", () => {
   });
 
   test("uptime counts from June 2017", () => {
-    expect(runCommand("uptime", NOW).lines[0]?.text).toMatch(/^up 9 yrs 5 mo/);
+    expect(runCommand("uptime", NOW).lines[0]?.text).toMatch(/^up 9 yrs 5 mo since my first job, Jun 2017 · /);
   });
 
   test("the sudo easter egg", () => {
