@@ -62,8 +62,10 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   await document.fonts.ready; // canvas art is drawn with the page's fonts
   const m = materials(tier);
   const w = build(renderer, m, tier);
-  // a material's own envMapIntensity only counts with its own envMap: the dial stays deep, the crystal faint
-  for (const mat of [m.crystal, w.dial.material]) mat.envMap = env.texture;
+  // a material's own envMapIntensity only counts with its own envMap: the dial stays deep, the crystal faint,
+  // the caseback bright enough to read.
+  // Such a material ignores scene.environmentRotation, so it shares that Euler to turn with the rest.
+  for (const mat of [m.crystal, m.back, w.dial.material]) { mat.envMap = env.texture; mat.envMapRotation = scene.environmentRotation; }
   scene.add(w.root);
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 200);

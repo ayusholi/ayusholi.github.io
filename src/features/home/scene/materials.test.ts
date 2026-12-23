@@ -2,7 +2,7 @@ import { MeshPhysicalMaterial } from "three";
 import { expect, test } from "vitest";
 import { materials } from "./materials";
 
-const METALS = ["kase", "bezel", "bridge", "polished", "frosted", "rotor", "setting"] as const;
+const METALS = ["kase", "bezel", "bridge", "polished", "frosted", "rotor", "setting", "chamfer", "back"] as const;
 test("full: the metals are metal, and the case is brushed", () => {
   const m = materials("full");
   for (const k of METALS) expect(m[k].metalness, k).toBeGreaterThanOrEqual(0.9);
