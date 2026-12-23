@@ -76,7 +76,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   const FADE_END = 116; // the round nav starts about 112 px in, at every width that has it
   const fade = { rest: 150, soft: 150 };
   const veil = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({
-    uniforms: { from: { value: 1e6 }, to: { value: 1e6 } },
+    uniforms: { from: { value: 0 }, to: { value: 0 } }, // set by pose()
     vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
     fragmentShader: "uniform float from; uniform float to; void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - smoothstep(from, to, gl_FragCoord.x)); }",
     transparent: true, depthTest: false, depthWrite: false,
@@ -85,7 +85,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   veil.frustumCulled = false;
   veil.renderOrder = 1000;
   scene.add(veil);
-  const sideNav = matchMedia("(min-width: 768px)"); // below it the nav is a bottom bar, and labels are too small to read
+  const sideNav = matchMedia("(min-width: 768px)"); // below it the nav is a bottom bar, with no side of the screen to fade out
+  const named = matchMedia("(min-width: 1280px)"); // below it the diagram's labels are too small to read
 
   const camera = new PerspectiveCamera(28, 1, 0.1, 200);
   const poster = stageEl?.querySelector(".stage__poster") as HTMLElement | null;
@@ -155,7 +156,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   /** Each label's [left, top, right, bottom] on screen. */
   const labelScreen = () => {
     const r = canvas.getBoundingClientRect(), v = new Vector3();
-    return (sideNav.matches ? w.labels : []).map((mesh) => {
+    return (named.matches ? w.labels : []).map((mesh) => {
       const { width, height } = (mesh.geometry as PlaneGeometry).parameters;
       const xs: number[] = [], ys: number[] = [];
       for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
@@ -218,7 +219,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     const away = (k: Slab) => { const i = ASSEMBLY.indexOf(k as (typeof ASSEMBLY)[number]); return i < 0 ? 0 : 1.6 * apart(0.1 + i * STEP); };
     for (const k of Object.keys(SLAB_Z) as Slab[]) w.slabs[k].position.z = SLAB_Z[k].fan * (fan + away(k));
     w.caseGroup.position.z = -240 * Math.max(e.boxes, apart(0, 1.2));
-    w.modules(e.boxes, still ? 0 : S, sideNav.matches);
+    w.modules(e.boxes, still ? 0 : S, named.matches);
     const swing = still ? 0 : Math.sin(2 * Math.PI * BALANCE.hz * S) * 1.4;
     w.balance.rotation.z = swing;
     w.fork.rotation.z = w.forkBase + Math.sign(swing) * 0.1;
@@ -254,21 +255,22 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     back.position.lerpVectors(BACK_REST, BACK_SETTLED, e.flip);
     back.intensity = 1.1 + 0.5 * e.flip;
 
-    // beside the text panel the diagram sits a little right of the watch, clear of it; a narrower
-    // laptop has less room beside the panel, so it moves and shrinks a little more
-    const beside = frame.W >= 1024, tight = beside ? clamp01((1280 - frame.W) / 256) : 0;
-    w.root.position.x = beside ? (1.25 + 1.1 * tight) * e.boxes : 0;
+    // beside the text panel the diagram sits right of the watch, clear of it: further where labels hang off its left
+    const beside = frame.W >= 1024;
+    w.root.position.x = beside ? (named.matches ? 1.25 : 0.6) * e.boxes : 0;
 
-    // where the watch fills the frame (Run & Debug) the fade starts further in and softer
+    // where the watch fills the frame (Run & Debug) the fade starts further in and softer; a phone has none,
+    // so it doesn't draw the pass (it still compiles with the rest: compile takes hidden meshes too)
+    veil.visible = sideNav.matches;
     const u = (veil.material as ShaderMaterial).uniforms, px = renderer.getPixelRatio();
-    u.from!.value = sideNav.matches ? (frame.W - fade.rest - (fade.soft - fade.rest) * e.focus) * px : 1e6;
-    u.to!.value = sideNav.matches ? (frame.W - FADE_END) * px : 2e6;
+    u.from!.value = (frame.W - fade.rest - (fade.soft - fade.rest) * e.focus) * px;
+    u.to!.value = (frame.W - FADE_END) * px;
 
     // camera: tilt across the movement; close in on the jewels; frame the cell
     w.root.updateMatrixWorld();
     w.cell.getWorldPosition(cellWorld);
     look.set(0, 0, 0).lerp(cellWorld, e.focus);
-    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + (sideNav.matches ? 0.55 + 0.1 * tight : 0.32) * e.boxes); // pull back so the diagram fits
+    const t = deg(e.tilt), d = frame.dist * (1 - 0.1 * e.jewelRise) * (1 - 0.45 * e.focus) * (1 + (named.matches ? 0.55 : beside ? 0.42 : 0.32) * e.boxes); // pull back so the diagram fits
     camera.position.set(look.x, look.y - Math.sin(t) * d, look.z + Math.cos(t) * d);
     camera.lookAt(look);
   };

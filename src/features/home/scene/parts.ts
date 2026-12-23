@@ -2,7 +2,6 @@
 // tests), the dial from dial.ts, the caseback and battery art from engrave.ts.
 // Clock units (dial radius 404), y down in the data, so scene y = −data y.
 import {
-  DataTexture,
   BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry,
   EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, RepeatWrapping, Shape, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, type Material, type Object3D, type WebGLRenderer,
@@ -37,10 +36,6 @@ const canvasTexture = (renderer: WebGLRenderer, size: number, draw: (g: CanvasRe
   renderer.initTexture(t);
   return t;
 };
-
-/** A white 1×1 stand-in for art painted later: the shader compiles with its texture slot up front,
- * so swapping the real art in is an upload, not a recompile that would freeze the load animation. */
-const blank = () => { const t = new DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; };
 
 /** The bridges' finishing stripes, as a height map tiling every 40 clock units (extruded UVs are in clock units). */
 function stripes(renderer: WebGLRenderer) {
@@ -197,8 +192,6 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const stem = new Mesh(new CylinderGeometry(7, 7, 80, 16), m.dark); stem.rotation.z = Math.PI / 2; stem.position.set(440, 0, -46);
   crown.add(crownMesh, stem);
   const caseback = new Group();
-  m.back.map = blank();
-  m.back.bumpMap = blank();
   m.back.bumpScale = 3;
   const backDisc = new Mesh(new CircleGeometry(470, q.seg), m.back);
   backDisc.rotation.y = Math.PI; // faces out of the back; readable once the watch turns over
@@ -402,7 +395,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     return mesh;
   };
   const diagram: Group[] = [];
-  const names: Object3D[] = []; // every label and leader: too small to read on a phone
+  const names: Object3D[] = []; // every label and leader: too small to read on a narrow screen
   layerLabels().forEach((l) => {
     const grp = new Group();
     grp.position.set(0, -l.y, SLAB_Z[l.slab].z[1] + 4); // just above the layer, or its own wheel hides the leader's end

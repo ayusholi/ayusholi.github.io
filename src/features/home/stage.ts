@@ -27,7 +27,7 @@ const seg = (p: number, i: number) => smoother(raw(p, i));
 export type Pose = {
   dialLift: number; tilt: number; spread: number; jewelRise: number; rotorSwing: number;
   batteryRise: number; focus: number; flip: number;
-  /** Mechanism only: the watch breaks further apart into labelled boxes, with the hobby modules round it. */
+  /** Mechanism only: the watch breaks further apart into a labelled diagram, with the hobby modules round it. */
   boxes: number;
 };
 
