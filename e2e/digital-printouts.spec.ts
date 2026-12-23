@@ -165,13 +165,28 @@ test("only the cover loads eagerly; every image is sized", async ({ page }) => {
   expect(await page.locator("img:not([width])").count()).toBe(1); // the viewer's, filled on open
 });
 
-test("on desktop, a roll's photos are decoded before it scrolls in, not as they're painted", async ({ page }) => {
+test("on desktop, a roll's photos are fetched and decoded before it scrolls in", async ({ page }) => {
+  await page.addInitScript(() => {
+    const decode = HTMLImageElement.prototype.decode;
+    HTMLImageElement.prototype.decode = function () { this.dataset.decoded = ""; return decode.call(this); };
+  });
   await page.goto(URL);
   await settle(page);
   const last = page.locator(".chapter").first().locator(".frame__link img").last(); // far off to the side: nothing else would fetch it yet
   expect(await last.evaluate((i: HTMLImageElement) => i.complete)).toBe(false);
   await page.evaluate(() => scrollTo({ top: document.querySelector<HTMLElement>(".chapter")!.offsetTop - innerHeight * 1.5, behavior: "instant" }));
   await expect.poll(() => last.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  await expect(last).toHaveAttribute("data-decoded", "");
+});
+
+test("on desktop, a jump down the page doesn't fetch the rolls it passes", async ({ page }) => {
+  test.skip(data.rolls.length < 5, "needs rolls to pass");
+  await page.goto(URL);
+  await settle(page);
+  const lastOf = (n: number) => page.locator(".chapter").nth(n).locator(".frame__link img").last();
+  await page.locator(".index__link").last().click(); // smooth: it runs through every roll on the way
+  await expect.poll(() => lastOf(data.rolls.length - 1).evaluate((i: HTMLImageElement) => i.complete), { timeout: 15_000 }).toBe(true);
+  for (const n of [1, 2]) expect(await lastOf(n).getAttribute("loading"), `roll ${n}`).toBe("lazy");
 });
 
 test("the 3D camera stays in this section and out of the first load", async ({ request }) => {

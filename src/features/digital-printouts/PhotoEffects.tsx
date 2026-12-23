@@ -210,11 +210,19 @@ export const PhotoEffects = () => {
     // ---------- photos, decoded ahead ----------
     // They're big progressive JPEGs (up to 100 ms each to decode): left until first paint, the scroll waits for them.
     // So each roll is fetched and decoded a screen before it arrives; only when pinned, where scrolling runs through every frame.
+    // Only if it stays that near for a moment: a jump from the index passes whole rolls, hundreds of MB decoded.
+    // Stays observed: scrolling back decodes again whatever the browser has dropped meanwhile.
     if (pin) {
+      const waiting = new Map<Element, number>();
       const ahead = new IntersectionObserver((entries) => {
-        for (const e of entries) if (e.isIntersecting) for (const img of e.target.querySelectorAll("img")) {
-          img.loading = "eager";
-          img.decode().catch(() => {}); // a photo that fails to load shows its alt text, as before
+        for (const { target, isIntersecting } of entries) {
+          clearTimeout(waiting.get(target));
+          if (isIntersecting) waiting.set(target, window.setTimeout(() => {
+            for (const img of target.querySelectorAll("img")) {
+              img.loading = "eager";
+              img.decode().catch(() => {}); // a photo that fails to load shows its alt text, as before
+            }
+          }, 200));
         }
       }, { rootMargin: "100% 0px" });
       for (const c of document.querySelectorAll(".chapter")) ahead.observe(c);
