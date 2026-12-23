@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { BALANCE, BATTERY, CASE_R, HOBBIES, HOBBY_SIZE, HOBBY_X, layerLabels, COCK, LABEL_H, COAXIAL, GEARS, MECHANISM, MODULES, MECHANISM_MESHES, MESHES, MOVEMENT, MOVEMENT_MESHES, WINDING_PINION_R, gearPath, gearPoints, meshRotation, pitchRadius, toothPhase, TOOTH_DEPTH, type Gear } from "./gears";
-import { SLAB_Z, explode, fanOf, slabZ } from "./stage";
+import { SLAB_Z, explode, fanOf, lean, slabZ } from "./stage";
 
 const dist = (a: { x: number; y: number }, b: { x: number; y: number }) => Math.hypot(a.x - b.x, a.y - b.y);
 const frac = (n: number) => ((n % 1) + 1) % 1;
@@ -166,6 +166,20 @@ describe("the full mechanism", () => {
     const e = explode(0.4), t = (e.tilt * Math.PI) / 180, fan = fanOf(e); // the Mechanism pose
     const ys = ls.map((l) => -l.y * Math.cos(t) + SLAB_Z[l.slab].fan * fan * Math.sin(t)).sort((a, b) => a - b);
     for (let i = 1; i < ys.length; i++) expect(ys[i]! - ys[i - 1]!).toBeGreaterThan(LABEL_H);
+  });
+
+  test("no leader crosses another in the Mechanism pose, however the watch leans", () => {
+    const e = explode(0.4), t = (e.tilt * Math.PI) / 180, fan = fanOf(e), yaw = (lean(1, 0, e).yaw * Math.PI) / 180;
+    // each leader runs level along its row to target.x, then up or down; rows are screen heights
+    const ls = layerLabels().map((l) => {
+      const up = SLAB_Z[l.slab].fan * fan, at = (y: number) => -y * Math.cos(t) + up * Math.sin(t);
+      return { label: l.label, up, x: l.target.x, row: at(l.y), end: at(l.target.y) };
+    });
+    for (const v of ls) for (const h of ls) {
+      if (h === v || (h.row - v.row) * (h.row - v.end) >= 0) continue;
+      // leaning slides layers at different heights sideways past each other
+      expect(h.x, `${v.label} crosses ${h.label}`).toBeLessThan(v.x - Math.abs(v.up - h.up) * Math.sin(yaw));
+    }
   });
 
   test("each leader ends on metal of a part in its label's layer", () => {

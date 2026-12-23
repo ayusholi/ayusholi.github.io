@@ -143,7 +143,7 @@ export function layerLabels(): { id: string; label: string; slab: Slab; y: numbe
     at("train", "GOING TRAIN", "T", -140, 0), // centre wheel
     at("escapement", "ESCAPEMENT", "T", BALANCE.x - BALANCE.r, BALANCE.y, BALANCE.y),
     at("seconds", "SECONDS TRAIN", "S", -100, 0), // centre seconds wheel: under the going train from here
-    at("barrel", "MAINSPRING BARREL", "B", -104, -90), // barrel: under the going train too
+    at("barrel", "MAINSPRING BARREL", "B", -90, -78), // barrel: under the going train too
   ];
 }
 
