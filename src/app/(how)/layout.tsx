@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/ui/MotionRoot";
 import { sansMonoClasses, serifClass } from "@/lib/fonts";
 import { PUBLICATION } from "@/lib/site";
+import "@/styles/shared.css";
 import "./globals.css";
 
 export const metadata: Metadata = {

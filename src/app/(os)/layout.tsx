@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { MotionRoot } from "@/components/ui/MotionRoot";
 import { sansMonoClasses } from "@/lib/fonts";
+import "@/styles/shared.css";
 import "@/styles/os.css";
 import "@/styles/world.css";
 

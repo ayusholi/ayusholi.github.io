@@ -1,0 +1,11 @@
+/* One maker: the brand orange and the motion feel every section points at.
+   Each root layout imports this before its own stylesheet. */
+:root {
+  --brand: #F15A24;
+
+  --ease-mech: cubic-bezier(.2, .8, .3, 1);
+  --t-micro: 160ms;
+  --t-btn: 200ms;
+  --t-reveal: 500ms;
+  --t-seq: 700ms;
+}

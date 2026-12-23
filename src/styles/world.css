@@ -178,7 +178,7 @@
   .wpad__btn--right svg { rotate: 90deg; }
   .wpad__btn--down { grid-area: 3 / 2; border-radius: 0 0 8px 8px; }
   .wpad__btn--down svg { rotate: 180deg; }
-  .wpad__act { pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--lime); background: rgb(254 54 2 / 0.18); color: var(--lime); font-family: var(--mono); font-size: 15px; font-weight: 700; display: grid; place-items: center; }
+  .wpad__act { pointer-events: auto; width: 54px; height: 54px; border-radius: 50%; border: 1px solid var(--lime); background: color-mix(in srgb, var(--lime) 18%, transparent); color: var(--lime); font-family: var(--mono); font-size: 15px; font-weight: 700; display: grid; place-items: center; }
   .wpad__act:active { background: var(--lime); color: var(--lime-ink); }
   .world__keys, .world__start, .world__riding { display: none; }
   .wpanel { top: 10px; bottom: 132px; }

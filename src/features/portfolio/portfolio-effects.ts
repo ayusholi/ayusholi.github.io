@@ -27,9 +27,10 @@ export function initPortfolio() {
     const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const radius = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy));
     document.startViewTransition(apply).ready.then(() => {
+      // the curve is --ease-mech: WAAPI takes no var()
       root.animate(
         { clipPath: [`circle(0px at ${cx}px ${cy}px)`, `circle(${radius}px at ${cx}px ${cy}px)`] },
-        { duration: 600, easing: "cubic-bezier(0.22, 1, 0.36, 1)", pseudoElement: "::view-transition-new(root)" }
+        { duration: 600, easing: "cubic-bezier(.2, .8, .3, 1)", pseudoElement: "::view-transition-new(root)" }
       );
     });
   });

@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { JOURNEY_URL } from "@/lib/site";
+import "@/styles/shared.css";
 import "@/styles/portfolio.css";
 
 export const viewport: Viewport = { themeColor: "#f3efe6" };

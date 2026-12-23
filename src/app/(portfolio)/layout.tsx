@@ -1,13 +1,14 @@
 /* eslint-disable @next/next/no-page-custom-font */
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import "@/styles/shared.css";
 import "@/styles/portfolio.css";
 
 // The previous homepage, kept as it was. The redesigned one lives in (home).
 const TITLE = "Ayush Oli: Portfolio archive";
 const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
 
-export const viewport: Viewport = { themeColor: "#FE3602" };
+export const viewport: Viewport = { themeColor: "#F15A24" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ayusholi.com.np"),

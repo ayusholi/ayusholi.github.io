@@ -8,18 +8,12 @@
   --ink: #F0EEE7;
   --grey: #777873;      /* large text and marks only: 4.2:1 on --bg */
   --grey-text: #8A8B86; /* small secondary text: 5.5:1 on --bg */
-  --accent: #F15A24;
+  --accent: var(--brand);
   --steel: #383B3C;
   --line: #2a2c2d;
 
   --sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
   --mono: var(--font-martian), ui-monospace, "SFMono-Regular", monospace;
-
-  --ease-mech: cubic-bezier(.2, .8, .3, 1);
-  --t-micro: 160ms;
-  --t-btn: 200ms;
-  --t-reveal: 500ms;
-  --t-seq: 700ms;
 
   --gutter: clamp(16px, 4vw, 56px);
   --bar-h: 64px;

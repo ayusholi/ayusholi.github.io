@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { sansMonoClasses, scriptClass } from "@/lib/fonts";
+import "@/styles/shared.css";
 import "@/styles/digital-printouts.css";
 
 // Digital Printouts has its own root layout, so its darkroom styles never reach the other sections.

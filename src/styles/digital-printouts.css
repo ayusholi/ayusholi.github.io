@@ -9,16 +9,13 @@
   --ink: #F0EEE7;
   --grey: #777873;      /* large marks only */
   --grey-text: #8F908B; /* small text: 6.1:1 on --bg */
-  --signal: #F15A24;    /* only what's moving or locked */
+  --signal: var(--brand); /* only what's moving or locked */
   --line: #262728;
   --film: #1B1712;      /* film base */
   --amber: #E0A060;     /* edge print: 7.6:1 on --film */
 
   --sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
   --mono: var(--font-martian), ui-monospace, "SFMono-Regular", monospace;
-  --ease-mech: cubic-bezier(.2, .8, .3, 1);
-  --t-micro: 160ms;
-  --t-btn: 200ms;
 
   --gutter: clamp(16px, 4vw, 56px);
   --bar-h: 64px;

@@ -11,7 +11,7 @@
   --text: #0d0d0d;
   --muted: #3d3d3d;
   --border: #0d0d0d;
-  --accent: #FE3602;      /* orange-red */
+  --accent: var(--brand); /* orange-red */
   --accent-strong: #C42A00;
   --accent-text: #0d0d0d; /* text on accent */
   --accent-2: #FFD84D;    /* second, sparing accent */
@@ -27,8 +27,8 @@
   --max: 1240px;
   --gutter: clamp(16px, 4vw, 40px);
 
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);   /* the one easing curve used everywhere */
-  --dur: 0.7s;
+  --ease: var(--ease-mech);                  /* the one easing curve used everywhere */
+  --dur: var(--t-seq);
 }
 
 :root[data-theme="dark"] {
@@ -37,10 +37,10 @@
   --text: #f3efe4;
   --muted: #b9b4a7;
   --border: #f3efe4;
-  --accent: #FE3602;
-  --accent-strong: #FE3602;
+  --accent: var(--brand);
+  --accent-strong: var(--brand);
   --accent-text: #0d0d0d;
-  --shadow-color: #FE3602;
+  --shadow-color: var(--brand);
 }
 
 /* ---------- Reset ---------- */
@@ -120,7 +120,9 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px var(--gutter);
+  height: 64px;
+  /* the top padding balances the bottom border, so the mark centres where the homepage's does */
+  padding: var(--bw) clamp(16px, 4vw, 56px) 0;
   background: color-mix(in srgb, var(--bg) 92%, transparent);
   border-bottom: var(--bw) solid transparent;
   transition: border-color 0.3s var(--ease), background 0.3s var(--ease);
@@ -138,6 +140,7 @@ main { max-width: var(--max); margin: 0 auto; padding: 0 var(--gutter); }
 }
 .nav__logo:hover { transform: rotate(-4deg); }
 .nav #theme-toggle { margin-left: auto; }
+@media (max-width: 767px) { .nav { height: 56px; } }
 
 /* ---------- Controller (the section menu) ----------
    A fixed sidebar shaped like a handheld controller: an LCD screen,
@@ -615,8 +618,8 @@ a.btn[href="#projects"]:hover .btn__arrow { transform: translateY(4px); }
   overflow: hidden;
   transition: background 0.5s var(--ease), color 0.5s var(--ease), box-shadow 0.35s var(--ease), transform 0.35s var(--ease);
 }
-.pv--ink   { --pbg: #0d0d0d; --pfg: #f3efe4; --pbg-h: #FE3602; --pfg-h: #0d0d0d; }
-.pv--sun   { --pbg: #FFD84D; --pfg: #0d0d0d; --pbg-h: #FE3602; --pfg-h: #0d0d0d; }
+.pv--ink   { --pbg: #0d0d0d; --pfg: #f3efe4; --pbg-h: var(--brand); --pfg-h: #0d0d0d; }
+.pv--sun   { --pbg: #FFD84D; --pfg: #0d0d0d; --pbg-h: var(--brand); --pfg-h: #0d0d0d; }
 .pv--paper { --pbg: #fbf7ec; --pfg: #0d0d0d; --pbg-h: #FFD84D; --pfg-h: #0d0d0d; }
 .project:hover .preview { background: var(--pbg-h); color: var(--pfg-h); box-shadow: 9px 9px 0 var(--shadow-color); }
 
@@ -679,7 +682,7 @@ a.btn[href="#projects"]:hover .btn__arrow { transform: translateY(4px); }
 .project--os .preview__body { aspect-ratio: 21 / 7; flex-direction: column; align-items: flex-start; justify-content: space-between; }
 .project--os .preview__mark { font-size: clamp(3rem, 10.5vw, 8rem); }
 .project--os .preview__mark span { color: var(--pfg-dim); }
-.pv--os { --pbg: #130f0e; --pfg: #f3efe4; --pfg-dim: #fe3602; --pbg-h: #fe3602; --pfg-h: #0d0d0d; }
+.pv--os { --pbg: #130f0e; --pfg: #f3efe4; --pfg-dim: var(--brand); --pbg-h: var(--brand); --pfg-h: #0d0d0d; }
 .project--os:hover .pv--os { --pfg-dim: #0a0b0a; }
 .os-peek { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: clamp(0.62rem, 1vw, 0.78rem); font-weight: 700; }
 .os-peek li { padding: 4px 9px; border: 2px solid currentColor; opacity: 0.85; }
@@ -1261,7 +1264,7 @@ html:not(.js-anim) .card--life:hover { transform: translateY(-6px) rotate(-0.6de
   --sb-ink-soft: #46413a;
   --sb-muted: #7c7467;
   --sb-rule: #d5ccbb;
-  --sb-accent: #b2432a;        /* grease pencil */
+  --sb-accent: #b2430f;        /* grease pencil */
   --sb-film: #1c1a17;
   --sb-film-edge: #b9a77f;
   --sb-stamp: #f2913d;         /* film-camera date imprint */

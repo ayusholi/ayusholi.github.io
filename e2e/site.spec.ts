@@ -127,3 +127,11 @@ test("old URLs and unknown pages", async ({ page }) => {
   expect(missing?.status()).toBe(404);
   await expect(page.locator("body")).toContainText("We haven't drawn this one.");
 });
+
+for (const [url, token] of [["/", "--accent"], ["/digital-printouts/", "--signal"], ["/archive/", "--accent"], ["/the-terminal/", "--lime"], ["/run-and-debug/how-things-works/", "--signal"]] as const) {
+  test(`one orange: ${url}`, async ({ page }) => {
+    await page.goto(url);
+    const c = await page.evaluate((t) => { const d = document.createElement("i"); d.style.color = `var(${t})`; document.body.append(d); return getComputedStyle(d).color; }, token);
+    expect(c).toBe("rgb(241, 90, 36)");
+  });
+}

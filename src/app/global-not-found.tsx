@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFoundFontClasses } from "@/lib/fonts-404";
 import { NotFoundPage } from "@/templates/how/NotFoundPage";
+import "@/styles/shared.css";
 import "./(how)/globals.css";
 
 export const metadata: Metadata = { title: "Not found — Ayush Oli" };

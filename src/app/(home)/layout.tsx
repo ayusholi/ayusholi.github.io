@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { sansMonoClasses } from "@/lib/fonts";
+import "@/styles/shared.css";
 import "@/styles/home.css";
 
 // The homepage has its own root layout, so its dark system never reaches the

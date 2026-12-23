@@ -24,7 +24,7 @@
   --ochre: #e0b84c;
   --clay: #c9a78f;
 
-  --signal: #fe3602;        /* the portfolio's accent, used only for motion */
+  --signal: var(--brand);   /* the portfolio's accent, used only for motion */
   --signal-text: #b92700;   /* the same hue, dark enough to read as text on film */
 
   --ground: var(--film);
@@ -49,7 +49,7 @@
   --section: clamp(72px, 10vw, 136px);
 
   /* Motion */
-  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease: var(--ease-mech);
   --hatch: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 6px);
 }
 
