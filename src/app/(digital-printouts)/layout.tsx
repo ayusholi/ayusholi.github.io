@@ -9,7 +9,7 @@ const TITLE = "Digital Printouts | Ayush Oli";
 const DESCRIPTION = "Digital printouts by Ayush Oli, a roll at a time: mountains, temples, towers, skies and the city after dark.";
 const SHARE = "https://www.ayusholi.com.np/images/assets/ayush-oli-favicon-512.png";
 
-export const viewport: Viewport = { themeColor: "#0A0A0A", colorScheme: "dark light" };
+export const viewport: Viewport = { themeColor: "#0F1211", colorScheme: "dark light" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ayusholi.com.np"),

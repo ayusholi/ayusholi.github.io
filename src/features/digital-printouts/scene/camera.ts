@@ -1,4 +1,4 @@
-// Renders the X-E3 (xe3.ts) in a softbox studio and moves it: the scroll's pose, a lean toward
+// Renders the X-E3 (xe3.ts) under one even light and moves it: the scroll's pose, a lean toward
 // the pointer, dials that spring between clicks and a flash that flips up. Everything eases
 // toward its target, and nothing is drawn once it has settled or while the hero is off screen.
 import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
@@ -16,8 +16,7 @@ const MARKER = "photo-camera"; // e2e: proves this chunk never reaches other sec
 const release = (scene: Scene) => scene.traverse((ob: Object3D) => {
   const mesh = ob as Mesh;
   mesh.geometry?.dispose();
-  const mat = mesh.material as MeshStandardMaterial | undefined;
-  mat?.map?.dispose(); mat?.dispose?.();
+  for (const mat of [mesh.material ?? []].flat() as MeshStandardMaterial[]) { mat.map?.dispose(); mat.dispose(); }
 });
 
 const HERTZ = { turn: 5, scroll: 14, click: 16, hinge: 13 }; // how briskly each kind of part follows (1/s)
@@ -44,7 +43,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const room = studio(), env = pmrem.fromScene(room, 0.02);
   scene.environment = env.texture;
   release(room);
-  const sun = new DirectionalLight("#fff4e6", 2.2); sun.position.set(-5, 9, 8);
+  const sun = new DirectionalLight("#f6f8f3", 1.7); sun.position.set(-5, 9, 8);
   if (tier === "full") {
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = PCFShadowMap;
@@ -171,7 +170,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     io.disconnect(); ro.disconnect();
     removeEventListener("pointermove", onMove);
     release(scene);
-    w.grain.dispose(); w.disposeIris(); env.dispose(); pmrem.dispose(); renderer.dispose(); canvas.remove();
+    w.waves.dispose(); w.disposeIris(); env.dispose(); pmrem.dispose(); renderer.dispose(); canvas.remove();
   }
   return {
     dispose,

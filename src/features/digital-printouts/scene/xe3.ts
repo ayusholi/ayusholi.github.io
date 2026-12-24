@@ -11,6 +11,7 @@ import { STOPS, irisBlades } from "../optics";
 
 const TAU = Math.PI * 2;
 const PAINT = "#F0EEE7", ORANGE = "#F07A3A"; // engraving paint: white, and Fujifilm's orange "A"
+const LETTERING = "#d9d8cf", MACHINED = "#5c605e"; // paper-pale on the body; the turned parts' grey
 
 export const SPEEDS = ["A", "4000", "2000", "1000", "500", "250", "180x", "125", "60", "30", "15", "8", "4", "2", "1", "T", "B"];
 export const EVS = ["0", "+1", "+2", "+3", "C", "-3", "-2", "-1"];
@@ -55,28 +56,29 @@ export function buildCamera(lite: boolean) {
   const sans = getComputedStyle(document.body).fontFamily;
   const font = (weight: number, px: number) => `${weight} ${px}px ${sans}`;
 
-  // pebbled leatherette: a height map of overlapping grains, tiling both ways
-  const grain = paint(512, 512, (g) => {
-    g.fillStyle = "#000"; g.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 2600; i++) {
-      const x = Math.random() * 512, y = Math.random() * 512, r = 5 + Math.random() * 6, a = Math.random() * 3, v = 110 + Math.random() * 130;
-      for (const [dx, dy] of [[0, 0], [-512, 0], [0, -512], [-512, -512]] as const) {
-        const f = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        f.addColorStop(0, `rgba(${v},${v},${v},1)`); f.addColorStop(0.7, `rgba(${v * 0.8},${v * 0.8},${v * 0.8},.9)`); f.addColorStop(1, "rgba(0,0,0,.75)");
-        g.fillStyle = f; g.beginPath(); g.ellipse(x + dx, y + dy, r, r * 0.72, a, 0, TAU); g.fill();
-      }
+  // seigaiha: rows of overlapping wave scales pressed into the covering, as a height map that tiles both ways
+  const waves = paint(512, 512, (g) => {
+    g.fillStyle = "#808080"; g.fillRect(0, 0, 512, 512);
+    const R = 64;
+    // top to bottom, so each row covers the one before; it starts and ends off the tile, so the edges match
+    for (let row = -2; row <= 17; row++) for (let col = -1; col <= 5; col++) {
+      const x = col * R * 2 + (row % 2 ? R : 0), y = row * (R / 2) + R;
+      g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, R, 0, TAU); g.fill();
+      for (const r of [0.94, 0.68, 0.42, 0.16]) { g.strokeStyle = "#1a1a1a"; g.lineWidth = 9; g.beginPath(); g.arc(x, y, R * r, 0, TAU); g.stroke(); }
     }
   });
-  grain.wrapS = grain.wrapT = RepeatWrapping;
-  grain.repeat.set(1.5, 1.5);
+  waves.wrapS = waves.wrapT = RepeatWrapping;
+  waves.repeat.set(0.62, 0.62);
 
-  const silver = std({ color: "#bec1c3", metalness: 0.9, roughness: 0.36 }); // satin-painted magnesium
-  const machined = std({ color: "#d3d5d6", metalness: 1, roughness: 0.24 });
-  const leather = std({ color: "#26272a", roughness: 0.58, bumpMap: grain, bumpScale: 0.9 });
-  const black = std({ color: "#2b2d30", metalness: 0.6, roughness: 0.36 }); // the lens barrel
-  const rubber = std({ color: "#141516", roughness: 0.7 });
-  const matt = std({ color: "#060607", roughness: 0.85 }); // baffles inside the lens
-  const blade = std({ color: "#4a4d51", metalness: 0.6, roughness: 0.5 });
+  // everything is matt ink: no metal and no gloss, so the one ceiling light reads the shapes
+  const plate = std({ color: "#4a4d4c", roughness: 0.94 }); // the painted top plate
+  const machined = std({ color: MACHINED, roughness: 0.9 });
+  const covering = std({ color: "#363938", roughness: 0.96, bumpMap: waves, bumpScale: 3 });
+  const plain = std({ color: "#363938", roughness: 0.96 }); // the grip's edge, where the waves would look like lumps
+  const black = std({ color: "#333635", roughness: 0.92 }); // the lens barrel
+  const rubber = std({ color: "#141516", roughness: 0.9 });
+  const matt = std({ color: "#060607", roughness: 0.96 }); // baffles inside the lens
+  const blade = std({ color: "#3a3d3c", roughness: 0.95 });
 
   const root = new Group(), cam = new Group();
   root.add(cam);
@@ -84,7 +86,7 @@ export function buildCamera(lite: boolean) {
   const box = (w: number, h: number, d: number, m: Material) => new Mesh(new BoxGeometry(w, h, d), m);
   const disc = (r: number, h: number, m: Material, r2 = r) => new Mesh(new CylinderGeometry(r, r2, h, 40), m);
   /** A slab with softened edges, extruded along +z (or stood up along +y). */
-  const slab = (s: Shape, depth: number, bevel: number, m: Material, up = false) => {
+  const slab = (s: Shape, depth: number, bevel: number, m: Material | Material[], up = false) => {
     const raw: BufferGeometry = new ExtrudeGeometry(s, { depth: depth - 2 * bevel, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelOffset: -bevel, bevelSegments: lite ? 2 : 5, curveSegments: lite ? 10 : 24 });
     raw.translate(0, 0, bevel);
     if (up) raw.rotateX(-Math.PI / 2);
@@ -95,45 +97,41 @@ export function buildCamera(lite: boolean) {
   /** Flat lettering laid on a surface. */
   const decal = (w: number, h: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void) => {
     const W = Math.round(w * 400), H = Math.round(h * 400);
-    const m = new Mesh(new PlaneGeometry(w, h), std({ map: paint(W, H, (g) => { g.textAlign = "center"; g.textBaseline = "middle"; draw(g, W, H); }), transparent: true, roughness: 0.6, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const m = new Mesh(new PlaneGeometry(w, h), std({ map: paint(W, H, (g) => { g.textAlign = "center"; g.textBaseline = "middle"; draw(g, W, H); }), transparent: true, roughness: 0.92, polygonOffset: true, polygonOffsetFactor: -2 }));
     m.userData.flat = true;
     return m;
   };
   /** Deck lettering reads from behind the camera, where the photographer is. */
   const onDeck = (m: Mesh, x: number, y: number, z: number) => { m.rotation.set(-Math.PI / 2, 0, Math.PI); return add(m, x, y, z); };
 
-  // ---------- body: leatherette under a satin silver top plate, whose middle stands a step proud of the dials ----------
+  // ---------- body: a patterned covering under the top plate, whose middle stands a step proud of the dials ----------
   const BX = -0.35, D = 1.85, CZ = -D / 2, SPLIT = 0.98, DECK = 1.82, HIGH = 1.93; // the mount sits right of the body's middle
-  add(slab(rounded(6.98, D - 0.02, 0.62), 2.96, 0.05, leather, true), BX, -1.98, CZ);
+  add(slab(rounded(6.98, D - 0.02, 0.62), 2.96, 0.05, covering, true), BX, -1.98, CZ);
   add(slab(rounded(6.9, D - 0.1, 0.6), 0.1, 0.03, rubber, true), BX, -2.05, CZ); // base plate
-  add(slab(rounded(7.02, D + 0.02, 0.63), DECK - SPLIT, 0.07, silver, true), BX, SPLIT, CZ);
-  add(slab(rounded(4.42, D + 0.02, 0.63), HIGH - SPLIT, 0.07, silver, true), 0.95, SPLIT, CZ);
+  add(slab(rounded(7.02, D + 0.02, 0.63), DECK - SPLIT, 0.07, plate, true), BX, SPLIT, CZ);
+  add(slab(rounded(4.42, D + 0.02, 0.63), HIGH - SPLIT, 0.07, plate, true), 0.95, SPLIT, CZ);
   add(slab(rounded(1.5, 0.5, 0.12), 0.8, 0.08, rubber, true), 2.2, 1.18, -D - 0.12); // the finder's eyepiece, behind
-  // the grip: a shallow leather-covered swell with a slanted inner edge
+  // the grip: a shallow covered swell with a slanted inner edge
   const g0 = new Shape();
   g0.moveTo(-3.62, 0.72); g0.lineTo(-2.42, 0.72); g0.quadraticCurveTo(-2.22, 0.72, -2.18, 0.5); g0.lineTo(-1.98, -1.5); g0.quadraticCurveTo(-1.96, -1.86, -2.3, -1.86);
   g0.lineTo(-3.3, -1.86); g0.quadraticCurveTo(-3.68, -1.86, -3.68, -1.5); g0.lineTo(-3.72, 0.6); g0.quadraticCurveTo(-3.72, 0.72, -3.62, 0.72);
-  add(slab(g0, 0.5, 0.17, leather), 0, 0, -0.2);
+  add(slab(g0, 0.5, 0.17, [covering, plain]), 0, 0, -0.2); // an extrusion's faces, then its sides and bevel
 
   // ---------- top deck ----------
-  const spun = (g: CanvasRenderingContext2D, n: number) => { // turned metal: fine concentric tool marks
-    g.fillStyle = "#c3c6c8"; g.fillRect(0, 0, n, n);
-    for (let r = 2; r < n / 2; r += 2) { g.strokeStyle = `rgba(${r % 4 ? 255 : 90},${r % 4 ? 255 : 95},${r % 4 ? 255 : 100},.16)`; g.beginPath(); g.arc(n / 2, n / 2, r, 0, TAU); g.stroke(); }
-  };
-  /** A machined dial: ribbed edge, engraved face with black figures (and an orange A). */
+  /** A machined dial: ribbed edge, engraved face with pale figures (and an orange A). */
   const dial = (x: number, z: number, r: number, h: number, y: number, labels: string[], px: number) => {
     const d = new Group(), n = 1024;
     const face = paint(n, n, (g) => {
-      spun(g, n);
+      g.fillStyle = MACHINED; g.fillRect(0, 0, n, n);
       g.textAlign = "right"; g.textBaseline = "middle"; g.font = font(700, px);
       labels.forEach((l, i) => {
         g.save(); g.translate(n / 2, n / 2); g.rotate((i / labels.length) * TAU - TAU / 4);
-        g.fillStyle = l === "A" ? "#D8481C" : "#17181a"; g.fillText(l, n * 0.455, 0); g.restore();
+        g.fillStyle = l === "A" ? "#F15A24" : LETTERING; g.fillText(l, n * 0.455, 0); g.restore();
       });
     });
     const wall = new Mesh(ribbed(r, h - 0.05, lite ? 48 : 84, 0.022), machined); wall.position.y = (h - 0.05) / 2;
     const lip = new Mesh(new CylinderGeometry(r - 0.045, r - 0.012, 0.05, seg), machined); lip.position.y = h - 0.025;
-    const top = new Mesh(new CircleGeometry(r - 0.045, seg), std({ map: face, metalness: 0.75, roughness: 0.34 }));
+    const top = new Mesh(new CircleGeometry(r - 0.045, seg), std({ map: face, roughness: 0.92 }));
     top.rotation.x = -Math.PI / 2; top.position.y = h + 0.001;
     d.add(wall, lip, top); d.position.set(x, y, z); cam.add(d);
     return d;
@@ -150,8 +148,8 @@ export function buildCamera(lite: boolean) {
   add(disc(0.075, 0.005, rubber), 0, 0.142, 0, release);
   const ring = new Mesh(new TorusGeometry(0.09, 0.018, 8, 32), machined); ring.rotation.x = Math.PI / 2; add(ring, 0, 0.142, 0, release);
   add(disc(0.14, 0.05, machined), -3.28, DECK + 0.02, -0.42); // Fn
-  onDeck(decal(0.5, 0.14, (g, W, H) => { g.fillStyle = "#17181a"; g.font = font(700, H * 0.75); g.fillText("ON OFF", W / 2, H / 2); }), -2.46, DECK + 0.004, -0.98);
-  onDeck(decal(1.5, 0.26, (g, W, H) => { g.fillStyle = "#17181a"; g.font = font(900, H * 0.8); g.fillText("AYUSH OLI", W / 2, H / 2, W); }), 2.15, HIGH + 0.004, -0.95);
+  onDeck(decal(0.5, 0.14, (g, W, H) => { g.fillStyle = LETTERING; g.font = font(700, H * 0.75); g.fillText("ON OFF", W / 2, H / 2); }), -2.46, DECK + 0.004, -0.98);
+  onDeck(decal(1.5, 0.26, (g, W, H) => { g.fillStyle = LETTERING; g.font = font(900, H * 0.8); g.fillText("AYUSH OLI", W / 2, H / 2, W); }), 2.15, HIGH + 0.004, -0.95);
   // hot shoe: a black well with contacts between two folded rails
   const SX = 0.3, SZ = -1.02;
   add(box(0.98, 0.03, 0.96, rubber), SX, HIGH + 0.012, SZ);
@@ -162,9 +160,9 @@ export function buildCamera(lite: boolean) {
   add(box(0.66, 0.22, 0.84, rubber), 0, 0.11, 0, flash);
   const head = new Group(); head.position.set(0, 0.24, -0.18); flash.add(head); // hinged at the back
   add(slab(rounded(1.36, 0.98, 0.12), 0.32, 0.05, black, true), 0, 0, 0.32, head);
-  const diffuser = std({ color: "#e4e3dc", roughness: 0.35, emissive: "#ffffff", emissiveIntensity: 0 });
+  const diffuser = std({ color: "#e4e3dc", roughness: 0.9, emissive: "#ffffff", emissiveIntensity: 0 });
   const panel = new Mesh(new PlaneGeometry(1.08, 0.5), diffuser); panel.rotation.x = Math.PI / 2; add(panel, 0, -0.004, 0.47, head);
-  const fresnel = std({ color: "#a9a9a4", roughness: 0.4 });
+  const fresnel = std({ color: "#a9a9a4", roughness: 0.9 });
   for (let i = 0; i < 7; i++) add(box(1.08, 0.008, 0.012, fresnel), 0, -0.008, 0.26 + i * 0.07, head);
   const flashLight = new PointLight("#ffffff", 0, 14); add(flashLight as unknown as Mesh, 0, -0.9, 0.6, head);
   cam.add(flash);
@@ -172,8 +170,8 @@ export function buildCamera(lite: boolean) {
   // ---------- front ----------
   // AF-assist lamp, set in the top plate just left of the lens
   const lampRim = new Mesh(new TorusGeometry(0.115, 0.022, 10, 36), machined); add(lampRim, -0.95, 1.42, 0.012);
-  const lamp = disc(0.11, 0.03, std({ color: "#2a2115", roughness: 0.08 })); lamp.rotation.x = Math.PI / 2; add(lamp, -0.95, 1.42, 0.002);
-  add(decal(1.4, 0.26, (g, W, H) => { g.fillStyle = "#1b1c1e"; g.font = font(900, H * 0.92); g.fillText("FUJIFILM", W / 2, H * 0.54, W); }), 1.86, 1.42, 0.013);
+  const lamp = disc(0.11, 0.03, std({ color: "#2a2115", roughness: 0.8 })); lamp.rotation.x = Math.PI / 2; add(lamp, -0.95, 1.42, 0.002);
+  add(decal(1.4, 0.26, (g, W, H) => { g.fillStyle = LETTERING; g.font = font(900, H * 0.92); g.fillText("FUJIFILM", W / 2, H * 0.54, W); }), 1.86, 1.42, 0.013);
   // front command dial, tucked under the top plate
   const cmd = new Mesh(ribbed(0.34, 0.15, 44, 0.03), machined); add(cmd, -2.62, 0.89, -0.2);
   // the S/C/M focus selector, lower right of the mount; the lens release, lower left
@@ -194,7 +192,7 @@ export function buildCamera(lite: boolean) {
   turned([[1.52, 0.05], [1.52, 0.34], [1.57, 0.38], [1.57, 0.42]], black);
   turned([[1.57, 0.86], [1.6, 0.88], [1.6, 1.02], [1.53, 1.04]], black);
   turned([[1.53, 1.96], [1.6, 1.98], [1.6, 2.02]], black);
-  turned([[1.605, 2.02], [1.605, 2.06]], machined); // one bright line round the nose
+  turned([[1.605, 2.02], [1.605, 2.06]], machined); // one paler line round the nose
   turned([[1.6, 2.06], [1.6, 2.3], [1.57, 2.35], [1.5, 2.36], [1.47, 2.33], [1.47, 2.24]], black);
   /** A ring engraved with a scale, the figures twice round so some always face you; canvas in the ring's own proportions. */
   const scaleRing = (r: number, width: number, z: number, labels: readonly string[]) => {
@@ -208,7 +206,7 @@ export function buildCamera(lite: boolean) {
         g.fillStyle = l === "A" ? ORANGE : PAINT; g.fillText(l, x, h * 0.6); g.fillRect(x - 2, h * 0.08, 4, h * 0.18);
       }
     });
-    const m = new Mesh(new CylinderGeometry(r, r, width, seg, 1, true), std({ map, metalness: 0.4, roughness: 0.4 }));
+    const m = new Mesh(new CylinderGeometry(r, r, width, seg, 1, true), std({ map, roughness: 0.92 }));
     m.rotation.x = Math.PI / 2; m.position.z = z; lens.add(m);
     return m;
   };
@@ -241,7 +239,7 @@ export function buildCamera(lite: boolean) {
   // the lathe starts at the bottom and runs anticlockwise; turn u so 0.25 is the top, reading clockwise, and v so 0 is the inner edge
   const nuv = nameGeo.attributes.uv!;
   for (let i = 0; i < nuv.count; i++) nuv.setXY(i, 0.75 - nuv.getX(i), 1 - nuv.getY(i));
-  const name = new Mesh(nameGeo, std({ map: nameMap, roughness: 0.5, metalness: 0.2 }));
+  const name = new Mesh(nameGeo, std({ map: nameMap, roughness: 0.92 }));
   nameMap.wrapS = RepeatWrapping;
   lens.add(name);
 
@@ -253,14 +251,14 @@ export function buildCamera(lite: boolean) {
     const R = (r * r + sag * sag) / (2 * sag);
     const m = new Mesh(new SphereGeometry(R, seg, 24, 0, TAU, 0, Math.asin(r / R)), std({
       // a faint tinted mirror: metal's colour is its reflection, so this is glass's 10% in the coating's hue
-      color: new Color(tint).multiplyScalar(0.1 * strength), metalness: 1, roughness: 0.02, blending: AdditiveBlending, transparent: true, depthWrite: false,
+      color: new Color(tint).multiplyScalar(0.1 * strength), metalness: 1, roughness: 0.3, blending: AdditiveBlending, transparent: true, depthWrite: false,
     }));
     m.rotation.x = Math.PI / 2; m.position.z = z + sag - R; m.userData.flat = true; lens.add(m);
     return m;
   };
-  element(0.8, 0.1, 1.25, "#ffc49a", 0.8);
-  element(0.88, 0.42, 1.55, "#a99be8", 0.7);
-  element(1.0, 0.24, 1.92, "#a8dccb", 0.8);
+  element(0.8, 0.1, 1.25, "#dfe6e0", 0.35);
+  element(0.88, 0.42, 1.55, "#cfd8d2", 0.35);
+  element(1.0, 0.24, 1.92, "#bfd0c6", 0.4);
   const irisGroup = new Group(); irisGroup.position.z = 1.52; lens.add(irisGroup);
   const blades = Array.from({ length: 7 }, (_, i) => { const m = new Mesh<ShapeGeometry, Material>(new ShapeGeometry(new Shape()), blade); m.position.z = i * 0.002; irisGroup.add(m); return m; });
 
@@ -277,5 +275,5 @@ export function buildCamera(lite: boolean) {
   const disposeIris = () => { for (const gs of cache.values()) for (const g of gs) g.dispose(); };
 
   cam.traverse((o) => { if (o instanceof Mesh && !o.userData.flat) o.castShadow = o.receiveShadow = true; });
-  return { root, setIris, disposeIris, focusRing, apRing, apGrip, shutter, ev, cmd, release, flash, head, diffuser, flashLight, grain };
+  return { root, setIris, disposeIris, focusRing, apRing, apGrip, shutter, ev, cmd, release, flash, head, diffuser, flashLight, waves };
 }

@@ -29,13 +29,14 @@ export const CameraPoster = ({ open = 0.25 }: { open?: number }) => (
       <path d={`M${LENS.cx} ${LENS.cy} L${onArc(230, L).x} ${onArc(230, L).y} M${LENS.cx} ${LENS.cy} L${onArc(230, R).x} ${onArc(230, R).y}`} />
       <path d={`M${onArc(200, L).x} ${onArc(200, L).y} A200 200 0 0 1 ${onArc(200, R).x} ${onArc(200, R).y}`} />
     </g>
+    <rect className="poster__tag" x={LENS.cx - 66} y="15" width="132" height="18" />
     <text className="poster__dim" x={LENS.cx} y="28" textAnchor="middle">{AOV}° · 35 mm</text>
 
     <defs>
       <pattern id="leather" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r=".9" className="poster__grain" /></pattern>
     </defs>
 
-    {/* silver top plate (a step higher in the middle) over leatherette; dials and grip on the left, seen from the front */}
+    {/* top plate (a step higher in the middle) over the covered body; dials and grip on the left, seen from the front */}
     <g className="poster__body">
       <circle cx="28" cy="182" r="8" /><circle cx="584" cy="182" r="8" />
       <rect x="40" y="196" width="532" height="190" rx="16" />
@@ -93,6 +94,7 @@ export const CameraPoster = ({ open = 0.25 }: { open?: number }) => (
     <g className="poster__guide">
       <path d={`M${LENS.cx - 134} 420 H${LENS.cx + 134} M${LENS.cx - 134} 412 V428 M${LENS.cx + 134} 412 V428`} />
     </g>
+    <rect className="poster__tag" x={LENS.cx - 90} y="433" width="180" height="18" />
     <text className="poster__dim" x={LENS.cx} y="446" textAnchor="middle">Ø 52 mm · 7 blades</text>
   </svg>
 );

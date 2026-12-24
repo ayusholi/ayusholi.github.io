@@ -278,3 +278,25 @@ test("a still of the camera stands in until the live one is ready, and losing th
   await expect(page.locator(".stage canvas:not([data-old])")).toHaveCount(1, { timeout: 20_000 });
   await expect(page.locator("html")).toHaveAttribute("data-tier", "full");
 });
+
+for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844]] as const)
+  test(`the hero's paper disc keeps clear of the words at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    await settle(page);
+    const { size, met } = await page.evaluate(() => {
+      const stage = document.querySelector<HTMLElement>(".stage")!, s = stage.getBoundingClientRect(), d = getComputedStyle(stage, "::before");
+      const w = parseFloat(d.width) || 0, h = parseFloat(d.height) || 0, k = parseFloat(d.scale) || 1;
+      const [tx = 0, ty = 0] = d.translate.split(" ").map((v, i) => (v.endsWith("%") ? (parseFloat(v) / 100) * (i ? h : w) : parseFloat(v) || 0));
+      const x = s.left + parseFloat(d.left) + tx + w / 2, y = s.top + parseFloat(d.top) + ty + h / 2, rx = (w * k) / 2, ry = (h * k) / 2;
+      const met = [".bar", ".quote", ".hero__copy"].filter((q) => {
+        const b = document.querySelector(q)!.getBoundingClientRect();
+        return b.width > 0 && x - rx < b.right && x + rx > b.left && y - ry < b.bottom && y + ry > b.top;
+      });
+      return { size: w, met };
+    });
+    expect(size).toBeGreaterThan(100);
+    expect(met).toEqual([]);
+    await expect(page.locator(".hero .part--float")).toHaveCount(0);
+    await expect(page.locator(".shashin")).toHaveAttribute("aria-hidden", "true");
+  });

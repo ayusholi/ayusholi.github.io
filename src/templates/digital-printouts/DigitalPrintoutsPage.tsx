@@ -9,6 +9,7 @@ import { CameraPart } from "@/features/digital-printouts/CameraParts";
 import { CameraPoster } from "@/features/digital-printouts/CameraPoster";
 import { dxBits, edgeMarks, position } from "@/features/digital-printouts/film";
 import { PhotoEffects } from "@/features/digital-printouts/PhotoEffects";
+import { Shashin } from "@/features/digital-printouts/Shashin";
 import type { DigitalPrintouts, Roll } from "@/lib/content/content-types";
 import { PORTFOLIO_URL, SITE } from "@/lib/site";
 
@@ -94,8 +95,7 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
           <div className="hero__pin">
             <img className="hero__bg" src={cover.src} width={cover.width} height={cover.height} alt="" fetchPriority="high" decoding="async" />
             <img className="hero__iris" src={cover.src} width={cover.width} height={cover.height} alt="" aria-hidden="true" decoding="async" />
-            <CameraPart i={0} className="part--float part--a" />
-            <CameraPart i={4} className="part--float part--b" />
+            <Shashin />
             <div className="hero__left">
               <div className="stage" aria-hidden="true">
                 <CameraPoster />

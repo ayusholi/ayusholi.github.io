@@ -5,12 +5,12 @@
    ========================================================= */
 
 :root {
-  --bg: #0A0A0A;
-  --ink: #F0EEE7;
+  --bg: #0F1211;
+  --ink: #E9E8E1;
   --grey: #777873;      /* large marks only */
   --grey-text: #8F908B; /* small text: 6.1:1 on --bg */
   --signal: var(--brand); /* only what's moving or locked */
-  --line: #262728;
+  --line: #232726;
   --film: #1B1712;      /* film base */
   --amber: #E0A060;     /* edge print: 7.6:1 on --film */
 
@@ -23,8 +23,8 @@
   --strip-h: clamp(220px, calc(100svh - 360px), 760px);
 
   /* surfaces that change with the flash's light mode */
-  --scrim: 10, 10, 10;
-  --photo-dim: grayscale(.35) brightness(.5);
+  --scrim: 15, 18, 17;
+  --photo-dim: grayscale(1) brightness(.22) contrast(.9);
   --raised: #161616;
   --shadow: #2c2e2f;
   --lcd-bg: #050505;
@@ -171,7 +171,7 @@ html:not(.js) .bar__toggle { display: none; }
 .hero__copy .btn { justify-self: start; }
 
 /* quotes under the camera */
-.quote { position: relative; /* over the canvas, so its buttons stay clickable */ margin: 0; width: min(100%, 560px); display: grid; gap: 10px; padding: 14px 16px; background: rgba(var(--scrim), .62); /* legible over any cover, in either mode */ opacity: calc(1 - var(--reveal, 0) * 1.6); }
+.quote { position: relative; /* over the canvas, so its buttons stay clickable */ margin: 0; width: min(100%, 560px); display: grid; gap: 10px; padding: 14px 16px; opacity: calc(1 - var(--reveal, 0) * 1.6); }
 .quote__list { list-style: none; padding: 0; margin: 0; display: grid; }
 .quote__list > * { grid-area: 1 / 1; }
 .quote__item { display: grid; gap: 8px; }
@@ -199,18 +199,25 @@ html:not(.js) .quote__ctl { display: none; }
 .part__label b { color: var(--ink); font-weight: 600; }
 @supports (animation-timeline: scroll()) {
   .part__svg { animation: part-turn linear both; animation-timeline: scroll(root); }
-  .part--b .part__svg, .part--head:nth-child(even) .part__svg { animation-direction: reverse; }
+  .part--head:nth-child(even) .part__svg { animation-direction: reverse; }
 }
 @keyframes part-turn { to { rotate: 1.5turn; } }
-.part--float { position: absolute; z-index: 2; opacity: .55; }
-.part--a { right: 4vw; top: calc(var(--bar-h) + 16px); }
-.part--b { left: 46%; top: calc(var(--bar-h) + 24px); }
-.part--float .part__svg { width: 64px; height: 64px; }
+/* 写真 down the left edge, under the header */
+.shashin { position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--bar-h) + 46px); display: grid; justify-items: center; gap: 22px; opacity: calc(1 - var(--reveal, 0) * 1.6); pointer-events: none; }
+.shashin .eyebrow { writing-mode: vertical-rl; }
+/* the drawing is wider than the 3D camera and reaches the gutter */
+html:is(:not(.js), [data-tier="2d"]:not(.boot)) .shashin { display: none; }
+/* in light mode the photo behind these is mid grey */
+:root[data-theme="light"] .shashin .eyebrow { color: var(--ink); }
+:root[data-theme="light"] .quote { background: rgba(var(--scrim), .62); }
 
 /* the camera: SVG poster (and 2D fallback) under the 3D canvas, both the same box */
-.stage { aspect-ratio: 640 / 460; width: 100%; max-height: 70svh; justify-self: center;
-  transform: perspective(1200px) rotateY(calc(var(--yaw, 0) * 1deg)) scale(calc(1 + var(--dolly, 0) * 1.6));
-  opacity: calc(1 - var(--reveal, 0) * 1.4); transform-origin: 50% 57%; }
+.stage { aspect-ratio: 640 / 460; width: 100%; max-height: 70svh; justify-self: center; opacity: calc(1 - var(--reveal, 0) * 1.4); }
+/* the paper disc the camera sits on; --k sizes it */
+.stage::before {
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(74%, 520px, 62svh); aspect-ratio: 1;
+  border-radius: 50%; background: #D9D8CF; translate: -34% -56%; scale: var(--k, 1);
+}
 .stage__canvas { position: absolute; inset: -45% -30%; } /* room for the camera to come closer than its box */
 .stage__canvas canvas { width: 100% !important; height: 100% !important; display: block; }
 /* the still is framed by the stage's height, as the 3D camera is */
@@ -219,14 +226,13 @@ html.boot .stage__still { opacity: 1; }
 html.boot .poster { visibility: hidden; }
 html.js:not([data-tier="2d"]) .poster { opacity: 0; }
 html[data-tier="2d"] .stage__canvas { display: none; }
-/* the 3D camera moves itself: the stage box only turns for the poster */
-html.js:not([data-tier="2d"]) .stage, html.boot .stage { transform: none; }
-
-.poster { width: 100%; height: 100%; overflow: visible; }
-.poster__body { fill: rgba(var(--scrim), .7); stroke: var(--ink); stroke-width: 1.5; }
+/* the drawing turns and nears by itself (the 3D camera moves in its own scene), so the disc stays round */
+.poster { width: 100%; height: 100%; overflow: visible; transform: perspective(1200px) rotateY(calc(var(--yaw, 0) * 1deg)) scale(calc(1 + var(--dolly, 0) * 1.6)); transform-origin: 50% 57%; }
+.poster__body { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
 .poster__knurl { fill: none; stroke: var(--grey); stroke-width: 1.5; }
 .poster__guide { fill: none; stroke: var(--grey); stroke-width: 1; stroke-dasharray: 4 6; }
 .poster__dim, .poster__engrave { font: 500 11px var(--mono); letter-spacing: .08em; fill: var(--grey-text); }
+.poster__tag { fill: var(--bg); } /* the dimensions keep their own ground over the disc */
 .poster__engrave { font-size: 10px; font-weight: 600; fill: var(--ink); }
 .poster__engrave .poster__name { font: 900 17px var(--sans); letter-spacing: 0; }
 .poster__glass { fill: #0c1215; }
@@ -374,7 +380,7 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
   .hero__pin { grid-template-columns: 1fr; align-content: start; }
   .stage { max-height: 30svh; width: min(100%, 400px); }
   .quote { display: none; } /* the phone hero is the camera and the title; quotes are a desktop luxury */
-  .part--float, .part--head .part__label { display: none; }
+  .part--head .part__label, .shashin { display: none; }
   .hero__title { font-size: clamp(2.8rem, 13vw, 4.4rem); }
   .index { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; }
   .index__link { font-size: 16px; }
