@@ -37,33 +37,15 @@ export const MechanicalClock = () => (
 
     <svg className="clock__dial" viewBox="0 0 1000 1000" aria-hidden="true">
       <defs>
-        <linearGradient id="ck-ring" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#34373a" />
-          <stop offset=".35" stopColor="#090a0b" />
-          <stop offset=".62" stopColor="#1f2224" />
-          <stop offset="1" stopColor="#07080a" />
-        </linearGradient>
-        {/* polished steel: the two places the studio's softboxes catch the 3D case */}
-        <linearGradient id="ck-edge" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#a4a8a9" />
-          <stop offset=".4" stopColor="#2c2f32" />
-          <stop offset=".62" stopColor="#4a4e51" />
-          <stop offset=".84" stopColor="#d4d4cf" />
-          <stop offset="1" stopColor="#55595c" />
-        </linearGradient>
-        <radialGradient id="ck-face" cx=".5" cy=".42" r=".6">
-          <stop offset="0" stopColor="#14140f" />
-          <stop offset="1" stopColor="#0e0d0a" />
-        </radialGradient>
         <path id="ck-arc-top" d={`M${C - 427} ${C}A427 427 0 0 1 ${C + 427} ${C}`} />
         <path id="ck-arc-bottom" d={`M${C - 427} ${C}A427 427 0 0 0 ${C + 427} ${C}`} />
       </defs>
 
-      <circle cx={C} cy={C} r={RING} fill="url(#ck-ring)" className="dial__case" />
-      <circle cx={C} cy={C} r={CASE} stroke="url(#ck-edge)" className="dial__rim" />
+      <circle cx={C} cy={C} r={RING} className="dial__case" />
+      <circle cx={C} cy={C} r={CASE} className="dial__rim" />
       <path d={DIAL.knurl} className="dial__knurl" />
-      <circle cx={C} cy={C} r={BEZEL} stroke="url(#ck-edge)" className="dial__bezel" />
-      <circle cx={C} cy={C} r={FACE} fill="url(#ck-face)" className="dial__face" />
+      <circle cx={C} cy={C} r={BEZEL} className="dial__bezel" />
+      <circle cx={C} cy={C} r={FACE} className="dial__face" />
 
       <text className="dial__engrave"><textPath href="#ck-arc-top" startOffset="50%" textAnchor="middle">51°30′N · 0°07′W · EUROPE/LONDON</textPath></text>
       <text className="dial__engrave"><textPath href="#ck-arc-bottom" startOffset="50%" textAnchor="middle" dominantBaseline="hanging">NEPAL → LONDON · AO–01</textPath></text>

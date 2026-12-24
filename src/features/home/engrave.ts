@@ -58,26 +58,16 @@ export function layoutEngraving(quote: string, cite: string, measureQuote: (s: s
 }
 
 /**
- * The caseback, drawn in a 1000-unit square (radius 470): a sunburst outer ring,
- * Geneva stripes inside, and the day's film quote engraved.
+ * The caseback, drawn in a 1000-unit square (radius 470): a flat matte grey with a
+ * sunburst outer ring, and the day's film quote engraved.
  */
 export function drawCaseback(g: CanvasRenderingContext2D, size: number, quote: Quote, fonts: { sans: string; mono: string }) {
   g.save();
   g.scale(size / 1000, size / 1000);
-  // brushed gunmetal
+  // flat matte grey
   const base = g.createRadialGradient(430, 400, 40, 500, 500, 500);
-  base.addColorStop(0, "#666b6e"); base.addColorStop(0.7, "#4a4e51"); base.addColorStop(1, "#33373a");
+  base.addColorStop(0, "#8d8e8d"); base.addColorStop(0.7, "#858685"); base.addColorStop(1, "#7a7b7a");
   g.fillStyle = base; g.fillRect(0, 0, 1000, 1000);
-  // Geneva stripes across the centre, clipped to the inner disc
-  g.save();
-  g.beginPath(); g.arc(500, 500, 372, 0, Math.PI * 2); g.clip();
-  g.translate(500, 500); g.rotate(-0.42);
-  for (let x = -600; x < 600; x += 54) {
-    const band = g.createLinearGradient(x, 0, x + 54, 0);
-    band.addColorStop(0, "rgba(255,255,255,0.10)"); band.addColorStop(0.5, "rgba(0,0,0,0.08)"); band.addColorStop(1, "rgba(255,255,255,0.10)");
-    g.fillStyle = band; g.fillRect(x, -600, 54, 1200);
-  }
-  g.restore();
   // sunburst ring
   g.save();
   g.translate(500, 500);

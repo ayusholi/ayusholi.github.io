@@ -3,14 +3,14 @@
    ========================================================= */
 
 :root {
-  --bg: #111111;
-  --deep: #08090A;
-  --ink: #F0EEE7;
+  --bg: #0F1211;
+  --deep: #0A0C0B;
+  --ink: #E9E8E1;
   --grey: #777873;      /* large text and marks only: 4.2:1 on --bg */
   --grey-text: #8A8B86; /* small secondary text: 5.5:1 on --bg */
   --accent: var(--brand);
-  --steel: #383B3C;
-  --line: #2a2c2d;
+  --steel: #343837;
+  --line: #232726;
 
   --sans: var(--font-archivo), "Archivo", system-ui, sans-serif;
   --mono: var(--font-martian), ui-monospace, "SFMono-Regular", monospace;
@@ -325,10 +325,10 @@ html.lenis, html.lenis body { height: auto; }
 .clock__dial { filter: drop-shadow(0 2.4cqw 3.2cqw rgba(0, 0, 0, .55)); }
 
 .clock__gear { rotate: var(--r0); will-change: transform; }
-.gear__body { fill: #7c8287; stroke: #a4a8a9; stroke-width: 1.2; }
-.clock__gear:nth-of-type(even) .gear__body { fill: #53585c; stroke: #7c8287; } /* the wheels alternate tone, as in 3D */
+.gear__body { fill: #7d807b; stroke: #969993; stroke-width: 1.2; }
+.clock__gear:nth-of-type(even) .gear__body { fill: #565a57; stroke: #7d807b; } /* the wheels alternate tone, as in 3D */
 .gear__well { fill: var(--deep); }
-.gear__hub { fill: #5e6367; stroke: #90959a; stroke-width: 1; }
+.gear__hub { fill: #565a57; stroke: #969993; stroke-width: 1; }
 .gear__axle { fill: var(--deep); }
 .clock__gear--g3 .gear__axle { fill: var(--accent); }
 .clock[data-live] .clock__gear {
@@ -338,10 +338,10 @@ html.lenis, html.lenis body { height: auto; }
 @keyframes gear-turn { to { transform: rotate(calc(360deg * var(--dir))); } }
 
 .dial__knurl { stroke: #151617; stroke-width: 1.6; }
-.dial__case { stroke: #111315; stroke-width: 56; }
-.dial__rim { fill: none; stroke-width: 6; }
-.dial__bezel { fill: none; stroke-width: 13; }
-.dial__face { stroke: var(--accent); stroke-width: 3.2; } /* the 3D dial's neon edge */
+.dial__case { fill: #3a3d3c; stroke: #262928; stroke-width: 56; }
+.dial__rim { fill: none; stroke: #5b5f5c; stroke-width: 6; }
+.dial__bezel { fill: none; stroke: #5b5f5c; stroke-width: 13; }
+.dial__face { fill: #050908; stroke: #7d807b; stroke-width: 3.2; } /* the 3D dial as lit, not as painted; then its ash edge */
 .dial__fine { stroke: #A9AAA5; stroke-width: 1.2; }
 .dial__minute { stroke: #A9AAA5; stroke-width: 2.6; }
 .dial__hour { stroke: var(--ink); stroke-width: 9; }
@@ -365,7 +365,7 @@ html.lenis, html.lenis body { height: auto; }
 .clock[data-live] .clock__hand { opacity: 1; animation: hand-in 200ms linear; }
 @keyframes hand-in { from { opacity: 0; } }
 .clock[data-snap] .clock__hand { transition: none; }
-/* the 3D hands' finishes and widths: a pale 28 hour hand, a 20 minute hand in steel */
+/* the 3D hands' colours and widths: a pale 28 hour hand, a greyer 20 minute hand */
 .hand__body { fill: var(--ink); }
 .clock__hand--minute .hand__body { fill: #c4c7c8; stroke: #c4c7c8; stroke-width: 2; }
 .hand__second { stroke: var(--accent); stroke-width: 4; stroke-linecap: square; }

@@ -1,7 +1,7 @@
 // The 3D watch movement: renderer, timing and the exploded-view choreography.
 // Parts are built in parts.ts from the same maths as the SVG clock and tests.
 import {
-  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, MeshPhysicalMaterial, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
+  AmbientLight, Color, DirectionalLight, Matrix4, Raycaster, Vector2, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera,
   CustomBlending, PlaneGeometry, ShaderMaterial, SrcAlphaFactor, ZeroFactor,
   PMREMGenerator, Scene, Vector3, WebGLRenderer, type Object3D,
 } from "three";
@@ -49,7 +49,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   scene.environment = env.texture;
   scene.environmentIntensity = 0.8;
   room.traverse((ob: Object3D) => { const mesh = ob as Mesh; mesh.geometry?.dispose(); (mesh.material as MeshStandardMaterial | undefined)?.dispose(); });
-  const key = new DirectionalLight("#fff4e6", 1.9);
+  const key = new DirectionalLight("#f8f9fa", 1.9);
   key.position.set(-6, 8, 10);
   key.castShadow = true;
   key.shadow.mapSize.set(2048, 2048);
@@ -57,8 +57,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   key.shadow.normalBias = 0.02;
   const rim = new DirectionalLight("#b8c4cc", 0.7); rim.position.set(8, -4, -6);
   // behind the watch until it turns over, then brought round near the caseback's mirror angle (from the
-  // camera's side, a little up and left): the only place rough metal shows a highlight that can be seen
-  const back = new DirectionalLight("#fff4e6", 1.1);
+  // camera's side, a little up and left), so the face we're looking at is lit
+  const back = new DirectionalLight("#f8f9fa", 0.8);
   const BACK_REST = new Vector3(4, 6, -10), BACK_SETTLED = new Vector3(-1.7, 2, 9.8);
   scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
 
@@ -238,8 +238,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     w.dialGroup.position.set(0, 330 * lift, 260 * lift + 200 * a);
     w.dialGroup.rotation.x = -deg(38) * lift;
     w.bezel.rotation.z = -shown * Math.PI * 0.5;
-    // the softboxes tip into the flat faces that look straight at us (hands, indices), and back
-    // as the camera tilts, or the key light would burn the gears out to white
+    // the room tips toward the flat faces that look straight at us (hands, indices), and back
+    // as the camera tilts, so the gears don't wash out
     scene.environmentRotation.x = 0.25 - 0.02 * Math.max(0, e.tilt - 25);
 
     // Run & Debug: the cell rises out of the movement and turns to you
@@ -254,7 +254,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
     const tip = lean(at.x, at.y, e);
     w.root.rotation.set(deg(tip.pitch), Math.PI * e.flip + deg(tip.yaw), 0);
     back.position.lerpVectors(BACK_REST, BACK_SETTLED, e.flip);
-    back.intensity = 1.1 + 0.5 * e.flip;
+    back.intensity = 0.8 + 0.5 * e.flip;
 
     // beside the text panel the diagram sits right of the watch, clear of it: further where labels hang off its left
     const beside = wide.matches;
@@ -307,7 +307,6 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
       scene.traverse((ob: Object3D) => {
         const mat = (ob as Mesh).material as MeshStandardMaterial | undefined;
         if (!mat) return;
-        if (mat instanceof MeshPhysicalMaterial) mat.anisotropy = mat.clearcoat = 0; // the costly extras: this device is already slow
         mat.needsUpdate = true;
       });
       o.onReady(tier);

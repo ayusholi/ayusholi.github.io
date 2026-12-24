@@ -10,7 +10,7 @@ const TITLE = "Ayush Oli | Senior Software Engineer & AI Engineer in London";
 const DESCRIPTION = "Ayush Oli is a Senior Software Engineer and AI Engineer in London, from Nepal. Full-stack, distributed systems and applied AI: LLMs, RAG and agents, shipped as real products.";
 const SHARE = "https://www.ayusholi.com.np/images/assets/og-home.png";
 
-export const viewport: Viewport = { themeColor: "#111111", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0F1211", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://www.ayusholi.com.np"),

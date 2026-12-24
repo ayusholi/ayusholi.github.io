@@ -3,7 +3,7 @@
 // Clock units (dial radius 404), y down in the data, so scene y = −data y.
 import {
   BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry,
-  EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, RepeatWrapping, Shape, SRGBColorSpace, TorusGeometry,
+  EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, Shape, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, type Material, type Object3D, type WebGLRenderer,
 } from "three";
 import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN } from "../dial";
@@ -12,7 +12,7 @@ import type { Quote } from "../quotes";
 import { BALANCE, BATTERY, CASE_R, COCK, HOBBIES, HOBBY_SIZE, HOBBY_X, LABEL_H, LABEL_W, MECHANISM, MODULES, STILL_WHEELS, gearPoints, layerLabels, pitchRadius, toothDepth, type Gear } from "../gears";
 import { SLAB_Z, type Slab } from "../stage";
 import type { Tier } from "../tier";
-import { ACCENT, INK, type Mats } from "./materials";
+import { ACCENT, ASH, INK, type Mats } from "./materials";
 
 const PRINT = "#A9AAA5";
 const FRAME = 5; // width of the raised frame round the LCD window
@@ -22,7 +22,7 @@ const deg = (d: number) => (d * Math.PI) / 180;
 type Q = { curve: number; bevel: number; seg: number; tex: number };
 export const quality = (tier: Tier): Q => (tier === "lite" ? { curve: 8, bevel: 1, seg: 96, tex: 1024 } : { curve: 16, bevel: 2, seg: 192, tex: 2048 });
 
-/** Extrude with a small chamfer that keeps the outline (offset −size), so edges catch the light. */
+/** Extrude with a small chamfer that keeps the outline (offset −size), so edges stay defined. */
 const extrude = (shape: Shape, depth: number, q: Q, curve = q.curve) =>
   new ExtrudeGeometry(shape, { depth, curveSegments: curve, bevelEnabled: true, bevelThickness: 1.5, bevelSize: 1, bevelOffset: -1, bevelSegments: q.bevel });
 
@@ -36,20 +36,6 @@ const canvasTexture = (renderer: WebGLRenderer, size: number, draw: (g: CanvasRe
   renderer.initTexture(t);
   return t;
 };
-
-/** The bridges' finishing stripes, as a height map tiling every 40 clock units (extruded UVs are in clock units). */
-function stripes(renderer: WebGLRenderer) {
-  const c = document.createElement("canvas");
-  c.width = 64; c.height = 1;
-  const g = c.getContext("2d") as CanvasRenderingContext2D;
-  for (let x = 0; x < 64; x++) { g.fillStyle = `hsl(0 0% ${50 + 50 * Math.sin((x / 64) * Math.PI * 2)}%)`; g.fillRect(x, 0, 1, 1); }
-  const t = new CanvasTexture(c);
-  t.wrapS = t.wrapT = RepeatWrapping;
-  t.repeat.set(1 / 40, 1 / 40);
-  t.rotation = deg(35);
-  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
-  return t;
-}
 
 function wheel(g: Gear, m: Material, q: Q) {
   const r = pitchRadius(g.teeth, g.m);
@@ -68,7 +54,7 @@ function wheel(g: Gear, m: Material, q: Q) {
   return new Mesh(extrude(shape, (g.m ?? 6) >= 6 ? 6 : 4, q), m);
 }
 
-/** An hour marker, roof-shaped: each sloped facet faces another softbox, so one of them is always lit. */
+/** An hour marker, roof-shaped: its sloped facets take the light at different angles. */
 function marker() {
   const s = new Shape([[-6, -15], [6, -15], [6, 15], [-6, 15]].map(([x, y]) => new Vector2(x, y)));
   return new ExtrudeGeometry(s, { depth: 2, bevelEnabled: true, bevelThickness: 4, bevelSize: 5, bevelOffset: -5, bevelSegments: 1 }).translate(0, 0, 4);
@@ -108,7 +94,7 @@ function dialTexture(renderer: WebGLRenderer, size: number) {
     g.translate(-96, -96);
     // a flat matte face: no sunray, just a whisper of depth toward the rim
     const grad = g.createRadialGradient(500, 470, 60, 500, 500, 404);
-    grad.addColorStop(0, "#232527"); grad.addColorStop(1, "#1a1c1d");
+    grad.addColorStop(0, "#141716"); grad.addColorStop(1, "#101312");
     g.fillStyle = grad; g.fillRect(0, 0, 1000, 1000);
     const { sans, mono } = pageFonts();
     const stroke = (d: string, color: string, w: number) => { g.strokeStyle = color; g.lineWidth = w; g.stroke(new Path2D(d)); };
@@ -183,7 +169,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const bezelShape = new Shape(gearPoints(144, 438, 8).map(([x, y]) => new Vector2(x, y)));
   const hole = new Path(); hole.absarc(0, 0, 406, 0, Math.PI * 2, true); bezelShape.holes.push(hole);
   const bezel = new Mesh(extrude(bezelShape, 14, q, q.seg / 2), m.bezel);
-  // a rounded, polished slope just inside the teeth: the flat face alone mirrors the dark room
+  // a rounded, paler slope just inside the teeth, so the bezel keeps an edge
   const chamfer = new Mesh(new LatheGeometry([[433, 15], [428, 25], [421, 25], [414, 21], [408, 15]].map(([r, z]) => new Vector2(r!, z!)), q.seg).rotateX(Math.PI / 2), m.chamfer);
   const crown = new Group();
   const crownWheelShape = new Shape(gearPoints(24, 30, 8).map(([x, y]) => new Vector2(x, y)));
@@ -196,7 +182,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const backDisc = new Mesh(new CircleGeometry(470, q.seg), m.back);
   backDisc.rotation.y = Math.PI; // faces out of the back; readable once the watch turns over
   backDisc.position.z = -106;
-  const backRim = new Mesh(new TorusGeometry(468, 4, 8, q.seg), m.chamfer); // a polished edge, so the back has an outline
+  const backRim = new Mesh(new TorusGeometry(468, 4, 8, q.seg), m.chamfer); // a paler edge, so the back has an outline
   backRim.position.z = -106;
   caseback.add(backDisc, backRim);
   const caseGroup = new Group(); caseGroup.add(kase, bezel, chamfer, crown, caseback);
@@ -206,9 +192,9 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const plate = new Mesh(new CylinderGeometry(404, 404, 10, q.seg), m.plate);
   m.plate.map = plateTexture(renderer, q.tex / 2);
   plate.rotation.x = Math.PI / 2; plate.position.z = -55;
-  // neon edges: the plate's rim and the dial's, thin lines of light
-  const neonRing = (r: number, z: number) => { const o = new Mesh(new TorusGeometry(r, 1.6, 6, q.seg), m.neon); o.position.z = z; return o; };
-  movement.add(plate, neonRing(406, -49));
+  // thin ash lines round the plate and the dial
+  const edgeRing = (r: number, z: number) => { const o = new Mesh(new TorusGeometry(r, 1.6, 6, q.seg), m.ring); o.position.z = z; return o; };
+  movement.add(plate, edgeRing(406, -49));
 
   // one group per layer, so the Mechanism stage can fan them out without breaking a mesh
   const slabs = {} as Record<Slab, Group>;
@@ -235,7 +221,6 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const trainBridge = bridgeShape([[-20, -26], [210, 120], [250, 190], [210, 220], [80, 240], [40, 190], [150, 150], [-26, 26]]);
   const cockShape = new Shape(); cockShape.absarc(BALANCE.x, -BALANCE.y, COCK.r, 0, Math.PI * 2, false);
   const cockArm = bridgeShape(COCK.arm);
-  m.bridge.bumpMap = stripes(renderer);
   for (const s of [barrelBridge, trainBridge, cockShape, cockArm]) {
     const b = new Mesh(extrude(s, 6, q, s === barrelBridge || s === cockShape ? q.seg / 2 : q.curve), m.bridge);
     b.position.z = zOf("BR");
@@ -245,7 +230,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   regulator.position.set(BALANCE.x, -BALANCE.y, zOf("BR") + 8); regulator.rotation.z = deg(160);
   slabs.BR.add(regulator);
 
-  // screws on the bridges: a polished head with a dark slot
+  // screws on the bridges: a pale head with a dark slot
   const screwAt: [number, number][] = [[-120, 220], [120, 220], [0, 90], [200, 150], [230, 210], [70, 235], [BALANCE.x - 200, BALANCE.y - 10], [BALANCE.x + 40, BALANCE.y + 40], [-40, 0], [-150, 170]];
   const heads = new InstancedMesh(new CylinderGeometry(10, 10, 5, 20), m.polished, screwAt.length);
   const slots = new InstancedMesh(new BoxGeometry(16, 3, 2), m.dark, screwAt.length);
@@ -277,7 +262,7 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   // jewels on the arbors (featured projects): centre, third, fourth, escape, balance, pallet
   const jewelAt = [...["centre", "third", "fourth", "escape"].map((id) => { const g = MECHANISM.find((w) => w.id === id)!; return new Vector3(g.x, -g.y, 0); }), new Vector3(BALANCE.x, -BALANCE.y, 0), new Vector3(pivot.x, pivot.y, 0)];
   const jewels = new InstancedMesh(new CylinderGeometry(13, 13, 6, 24), m.jewel, jewelAt.length);
-  // polished settings that ride on the jewels' own matrices, so they follow every rise and scale
+  // pale settings that ride on the jewels' own matrices, so they follow every rise and scale
   const settings = new InstancedMesh(new TorusGeometry(15, 2.5, 8, 32).rotateX(Math.PI / 2), m.setting, jewelAt.length);
   settings.instanceMatrix = jewels.instanceMatrix;
   movement.add(jewels, settings);
@@ -308,9 +293,9 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   const can = [[0, -16], [84, -16], [90, -10], [90, 12], [86, 16], [0, 16]].map(([r, z]) => new Vector2(r!, z!));
   const cellBody = new Mesh(new LatheGeometry(can, q.seg / 2), m.dark); cellBody.rotation.x = Math.PI / 2;
   // the energy core: the rim and the face glow orange, scaled by glow(k); nothing else on the watch does
-  const glowMat = new MeshStandardMaterial({ color: "#2B2E30", emissive: ACCENT, emissiveIntensity: 0.2, metalness: 0.4, roughness: 0.4 });
+  const glowMat = new MeshStandardMaterial({ color: "#2B2E30", emissive: ACCENT, emissiveIntensity: 0.2, metalness: 0, roughness: 0.9 });
   const gasket = new Mesh(new TorusGeometry(87, 2.4, 8, q.seg / 2), glowMat); gasket.position.z = -12;
-  const topMat = new MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 0.2, metalness: 0.35, roughness: 0.35 });
+  const topMat = new MeshStandardMaterial({ color: "#ffffff", emissive: "#ffffff", emissiveIntensity: 0.2, metalness: 0, roughness: 0.9 });
   const cellTop = new Mesh(new CircleGeometry(80, q.seg / 2), topMat);
   cellTop.position.z = 16.5;
   const halo = new Mesh(new PlaneGeometry(300, 300), new MeshBasicMaterial({
@@ -360,13 +345,13 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   });
   const lcdFrame = new Mesh(windowFrame(q), m.polished); lcdFrame.position.z = 2;
   const crystal = new Mesh(dome(q.seg), m.crystal);
-  dialGroup.add(dial, indices, ...chapter, lcdFrame, hour, minute, second, cap, neonRing(404, 3), crystal);
+  dialGroup.add(dial, indices, ...chapter, lcdFrame, hour, minute, second, cap, edgeRing(404, 3), crystal);
 
   // ---------- Mechanism stage: the watch as a system diagram ----------
-  // Each layer gets a thin orange leader and a label on the left, clear of the case; the hobbies are
+  // Each layer gets a thin ash leader and a label on the left, clear of the case; the hobbies are
   // modules round the other side, each turning its own wheel, wired to the movement.
-  const boxLine = new LineBasicMaterial({ color: ACCENT, transparent: true, opacity: 0, toneMapped: false });
-  const boxFill = new MeshBasicMaterial({ color: ACCENT, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const boxLine = new LineBasicMaterial({ color: ASH, transparent: true, opacity: 0, toneMapped: false });
+  const boxFill = new MeshBasicMaterial({ color: ASH, transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
   const labelMats: MeshBasicMaterial[] = [];
   const labels: Mesh[] = []; // for the test hook that measures them on screen
   const fonts = pageFonts();
