@@ -354,7 +354,7 @@ html.lenis, html.lenis body { height: auto; }
 .dial__minnum { fill: #A9AAA5; font: 500 22px var(--mono); }
 .dial__rail { fill: none; stroke: #A9AAA5; stroke-width: 1.2; }
 .dial__label { fill: #A9AAA5; font: 500 15px var(--mono); letter-spacing: .3em; }
-.dial__engrave { fill: #5e6367; font: 700 14px var(--mono); letter-spacing: .32em; }
+.dial__engrave { fill: #9a9d98; font: 700 14px var(--mono); letter-spacing: .32em; }
 .clock__notes { inset: 0; width: 100%; height: 100%; overflow: visible; }
 .note__line { fill: none; stroke: var(--grey); stroke-width: 1.5; }
 .note__dot { fill: var(--accent); }

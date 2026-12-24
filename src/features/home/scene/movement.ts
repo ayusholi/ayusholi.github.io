@@ -63,7 +63,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   scene.add(key, rim, back, new AmbientLight("#ffffff", 0.08));
 
   await document.fonts.ready; // canvas art is drawn with the page's fonts
-  const m = materials(tier);
+  const m = materials();
   const w = build(renderer, m, tier);
   // a material's own envMapIntensity only counts with its own envMap: the dial stays deep, the crystal faint,
   // the caseback bright enough to read.

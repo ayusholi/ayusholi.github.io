@@ -1,14 +1,11 @@
 // The watch's finishes: matte greys, orange only as an accent.
 import { CustomBlending, MeshBasicMaterial, MeshStandardMaterial, OneFactor, ZeroFactor, type MeshStandardMaterialParameters } from "three";
-import type { Tier } from "../tier";
 
 export const ACCENT = "#F15A24";
 export const INK = "#F0EEE7";
 export const ASH = "#7D807B";
 
-// every tier shares these now; callers still pass theirs
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const materials = (_tier: Tier) => {
+export const materials = () => {
   const mat = (p: MeshStandardMaterialParameters) => new MeshStandardMaterial({ metalness: 0, ...p });
   return {
     kase: mat({ color: "#3a3d3c", roughness: 0.92 }),
