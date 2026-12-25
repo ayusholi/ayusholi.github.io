@@ -223,16 +223,17 @@ html:is(:not(.js), [data-tier="2d"]:not(.boot)) .shashin { display: none; }
 :root[data-theme="light"] .quote { --ink: #EEF0EA; --grey-text: #C3CDC6; --line: #8AA294; color: var(--ink); }
 :root[data-theme="light"] .quote::before {
   content: ""; position: absolute; z-index: -1; inset: -12px 0 -100svh -100vw; pointer-events: none;
-  background: linear-gradient(#36503F, #2C4335) top / 100% 320px #2C4335;
+  background: linear-gradient(#36503F, #2C4335) top / 100% 320px no-repeat #2C4335;
   opacity: calc(1 - var(--reveal, 0) * 1.6);
 }
 /* Room for the floor to run the whole width: both columns hang from the bottom, so the rolls' names end
-   12px above the floor's edge and the button stands on it (both modes, so the switch moves nothing).
-   Taller screens have the room with both columns centred */
-@media (min-width: 1200px) and (min-height: 860px) { :root[data-theme="light"] .quote::before { right: -100vw; } }
+   at least 12px above the floor's edge and the button stands at least 14px inside it, however the quote wraps
+   (both modes, so the switch moves nothing). Taller screens keep both columns centred and the floor to its column */
 @media (min-width: 1200px) and (min-height: 860px) and (max-height: 1199px) {
+  :root[data-theme="light"] .quote::before { right: -100vw; }
   .hero__left, .hero__copy { align-self: end; }
-  .hero__copy { margin-bottom: 114px; }
+  .hero__copy { margin-bottom: 96px; }
+  .hero__copy .btn { margin-top: 19px; }
 }
 :root[data-theme="light"] .stage::before { background: #F8FAF9; }
 

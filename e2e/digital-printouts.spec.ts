@@ -359,15 +359,15 @@ test("reduced motion: flash changes the theme with no dolly zoom", async ({ page
   expect(await page.locator(".hero").evaluate((e) => getComputedStyle(e).getPropertyValue("--k") || "1")).toBe("1");
 });
 
-for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768], [390, 844]] as const)
+for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768], [390, 844], [1280, 1200], [1200, 1920]] as const)
   test(`light mode: no words cross the floor's edge at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.addInitScript(() => localStorage.setItem("photo-theme", "light"));
     await page.goto(URL);
     await settle(page);
+    if (width <= 820) return expect(page.locator(".quote")).toBeHidden(); // a phone has no quote, so no floor
     const met = await page.evaluate(() => {
       const q = document.querySelector<HTMLElement>(".quote")!;
-      if (!q.offsetParent) return [];
       const d = getComputedStyle(q, "::before"), b = q.getBoundingClientRect();
       if (d.content === "none") return ["no floor"];
       const top = b.top + parseFloat(d.top), left = b.left + parseFloat(d.left), right = b.right - parseFloat(d.right);
@@ -375,6 +375,9 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768
         .filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > top && r.right > left && r.left < right; })
         .map((e) => e.textContent!);
       if (b.top < top || b.left < left || b.right > right) met.push("quote off the floor");
+      // the button: clear of the floor, or standing on it with green showing above
+      const r = document.querySelector(".hero__copy .btn")!.getBoundingClientRect();
+      if (r.right > left && r.left < right && r.bottom > top && !(r.top >= top + 14 && r.left >= left && r.right <= right)) met.push(`button ${Math.round(r.top - top)}px below the edge`);
       return met;
     });
     expect(met).toEqual([]);

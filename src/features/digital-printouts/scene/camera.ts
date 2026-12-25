@@ -182,6 +182,10 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   return {
     dispose,
     /** Fire the flash: the head flips up, then the diffuser and a burst of light, fading over a third of a second. */
-    flash() { flashAt = performance.now(); flashFov = camera.fov; key = ""; },
+    flash() {
+      const now = performance.now();
+      flashFov = heroFov(eased.dolly ?? 0, now - flashAt, flashFov); // not camera.fov: stale if the loop stopped mid-switch
+      flashAt = now; key = "";
+    },
   };
 }
