@@ -5,7 +5,8 @@ import { digitGrid, nearestDigits, swell, wound, type Digit } from "./numbers";
 type Opts = { canvas: HTMLCanvasElement; progress: () => number; calm: boolean; onWind: (k: number) => void };
 
 const SIZE = 15, GROWN = 35, CELL = 40; // css px: a digit at rest and swollen, and its cell in the strip
-const OWN_CLICK = "a, button, summary, input, select, textarea, [tabindex]";
+const HALF = 22; // half a digit's room, top to bottom: inside this of an edge it isn't shown
+const OWN_CLICK = "a, button, summary, input, select, textarea, [tabindex], .panel"; // .panel: it covers the digits
 
 export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
   const g = canvas.getContext("2d") as CanvasRenderingContext2D;
@@ -44,7 +45,7 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
       const name = part(".hero__name"), body = part(".hero__body");
       x0 = innerWidth >= 768 ? 32 : 0; y0 = name.offsetTop + name.offsetHeight; y1 = body.offsetTop;
     }
-    ds = digitGrid(W, H).filter((d) => d.x - 20 >= x0 && d.x + 20 <= x1 && d.y - 22 >= y0 && d.y + 22 <= y1);
+    ds = digitGrid(W, H).filter((d) => d.x - 20 >= x0 && d.x + 20 <= x1 && d.y - HALF >= y0 && d.y + HALF <= y1);
     fade = ds.map((d) => (wide.matches ? Math.min(1, (d.x - x0) / (full - x0)) : 1));
     grown = new Float32Array(ds.length); born = new Float64Array(ds.length); at = new Float32Array(ds.length * 2);
     wake();
@@ -60,7 +61,7 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
       const s = grown[i]!, j = s * 3;
       const px = (at[2 * i] = calm ? d.x : d.x + Math.sin(t * 0.6 + d.phase) * 2.5 + Math.sin(t * 19 + d.phase * 9) * j);
       const py = (at[2 * i + 1] = calm ? y : y + Math.cos(t * 0.5 + d.phase * 2) * 2.5 + Math.cos(t * 23 + d.phase * 5) * j);
-      if (y - 22 < bar) continue; // scrolled up to the header
+      if (y - HALF < bar) continue; // scrolled up to the header
       const fresh = born[i] ? Math.min(1, Math.max(0, (now - born[i]!) / 500)) : 1; // a taken place fills again
       g.globalAlpha = (0.22 + s * 0.78) * fade[i]! * fresh;
       const k = (CELL * (SIZE + s * (GROWN - SIZE))) / GROWN;
@@ -90,10 +91,12 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
     const x = e.clientX, y = e.clientY + shift();
     if (calm || e.button !== 0 || progress() >= 0.1 || x < x0 || x > x1 || y < y0 || y > y1 || e.clientY < bar) return;
     if ((e.target as Element).closest(OWN_CLICK) || getSelection()?.toString()) return;
+    const band = document.querySelector(".ticker")!.getBoundingClientRect(); // covers them too, but lets the pointer through
+    if (e.clientY >= band.top && e.clientY <= band.bottom) return;
     const to = document.querySelector(".clock__readout")!.getBoundingClientRect();
     const now = performance.now();
     // not the places just emptied, whose new digits haven't appeared yet, nor those scrolled up to the header, unseen
-    const here = ds.flatMap((d, i) => (born[i]! > now || d.y - shift() - 22 < bar ? [] : [i]));
+    const here = ds.flatMap((d, i) => (born[i]! > now || d.y - shift() - HALF < bar ? [] : [i]));
     const flights = nearestDigits(here.map((i) => ds[i]!), x, y).map((j) => {
       const i = here[j]!;
       const size = SIZE + grown[i]! * (GROWN - SIZE);
@@ -119,7 +122,7 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
   Object.assign(canvas, {
     digitBoxes: () => (canvas.style.opacity === "0" ? [] : ds.flatMap((_, i) => {
       const size = SIZE + grown[i]! * (GROWN - SIZE), x = at[2 * i]!, y = at[2 * i + 1]!;
-      return fade[i]! > 0 && y - 22 >= bar ? [[x - size * 0.36, y - size * 0.42, x + size * 0.36, y + size * 0.42]] : [];
+      return fade[i]! > 0 && y - HALF >= bar ? [[x - size * 0.36, y - size * 0.42, x + size * 0.36, y + size * 0.42]] : [];
     })),
   });
 

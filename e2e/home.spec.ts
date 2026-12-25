@@ -928,6 +928,20 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [768, 1024
   });
 }
 
+test("a click on a panel or the ticker, which hide the digits, winds nothing", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  await page.evaluate(() => scrollTo({ top: innerHeight * 0.4, behavior: "instant" }));
+  await page.waitForTimeout(400);
+  const panel = (await page.locator("#about .panel").boundingBox())!, band = (await page.locator(".ticker").boundingBox())!;
+  await page.mouse.click(panel.x + panel.width - 8, panel.y + 60); // over the field's columns
+  await page.mouse.click(720, band.y + band.height / 2);
+  await page.waitForTimeout(900); // a flight takes 520 ms
+  expect(await woundAt(page)).toBeNull();
+  await page.mouse.click(720, band.y - 20); // clear of both, it still winds
+  await expect.poll(() => woundAt(page)).toBe("0.125");
+});
+
 test("the field stops drawing past the first screen", async ({ page }) => {
   await page.goto(HOME);
   await ready(page);
