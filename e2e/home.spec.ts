@@ -798,3 +798,13 @@ test("a normal load assembles the 3D watch and never flashes the flat one", asyn
   expect(assembled).toBe(true);
   expect(flashed, "the flat watch flashed").toBe(false);
 });
+
+test.describe("phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
+  test("jumping to Contact shows its title", async ({ page }) => {
+    await page.goto(HOME);
+    await page.waitForTimeout(1500); // the motion layer is loaded after the first paint
+    await go(page, "contact");
+    await expect(page.locator("#contact .sec__title-in")).toHaveCSS("transform", /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
+  });
+});

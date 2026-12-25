@@ -28,7 +28,8 @@ export function startMotion() {
 
     // Section titles rise out of their mask; their rules draw like a scale being ruled.
     gsap.utils.toArray<HTMLElement>(".sec__title-in").forEach((el) => {
-      gsap.from(el, { yPercent: 105, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 88%", toggleActions: "play none none reverse" } });
+      // the parent is the trigger: the title starts shifted 105% down and would measure that much too low
+      gsap.from(el, { yPercent: 105, duration: 0.6, ease: "power3.out", scrollTrigger: { trigger: el.parentElement, start: "top 88%", toggleActions: "play none none reverse" } });
     });
     gsap.utils.toArray<HTMLElement>(".sec__rule").forEach((el) => {
       gsap.fromTo(el, { scaleX: 0 }, { scaleX: 1, ease: "none", scrollTrigger: scrub(el, "top 90%", "top 50%") });
