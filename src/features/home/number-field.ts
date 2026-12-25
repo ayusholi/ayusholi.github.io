@@ -92,8 +92,8 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
     if ((e.target as Element).closest(OWN_CLICK) || getSelection()?.toString()) return;
     const to = document.querySelector(".clock__readout")!.getBoundingClientRect();
     const now = performance.now();
-    // not the places just emptied, whose new digits haven't appeared yet
-    const here = ds.flatMap((_, i) => (born[i]! > now ? [] : [i]));
+    // not the places just emptied, whose new digits haven't appeared yet, nor those scrolled up to the header, unseen
+    const here = ds.flatMap((d, i) => (born[i]! > now || d.y - shift() - 22 < bar ? [] : [i]));
     const flights = nearestDigits(here.map((i) => ds[i]!), x, y).map((j) => {
       const i = here[j]!;
       const size = SIZE + grown[i]! * (GROWN - SIZE);

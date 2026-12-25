@@ -895,6 +895,23 @@ test("a click that takes no digit winds nothing", async ({ page }) => {
   expect(await woundAt(page)).toBeNull();
 });
 
+test("scrolled a little on a narrow window, a click takes no digit from under the header", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto(HOME);
+  await ready(page);
+  const bar = await page.locator(".bar").evaluate((el: HTMLElement) => el.offsetHeight);
+  const top = Math.min(...(await boxes(page)).map((b) => b[1]!));
+  await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), Math.ceil(top - bar + 60)); // the field's top rows are now behind the header
+  await page.waitForTimeout(400);
+  await clickField(page, 384, bar + 4);
+  const starts = await page.evaluate(() => [...document.querySelectorAll(".digit-fly")].map((el) => {
+    const from = String((el.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform);
+    return Number(/^translate\([\d.-]+px, ([\d.-]+)px\)/.exec(from)![1]);
+  }));
+  expect(starts).toHaveLength(6);
+  expect(starts.filter((y) => y < bar)).toEqual([]);
+});
+
 for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [768, 1024], [390, 844]] as const) {
   test(`no digit lies on the words at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
