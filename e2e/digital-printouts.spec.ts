@@ -300,3 +300,12 @@ for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844]
     await expect(page.locator(".hero .part--float")).toHaveCount(0);
     await expect(page.locator(".shashin")).toHaveAttribute("aria-hidden", "true");
   });
+
+for (const width of [860, 821])
+  test(`the roll list stays inside the page at ${width}x900`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(URL);
+    await settle(page);
+    const right = await page.locator(".index__link").evaluateAll((l) => Math.max(...l.map((e) => e.getBoundingClientRect().right)));
+    expect(right).toBeLessThanOrEqual(width);
+  });
