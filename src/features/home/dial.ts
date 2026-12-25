@@ -33,16 +33,20 @@ const arc = (r: number, a: number, b: number) => {
 
 /**
  * The HUD layer, drawn the same in the SVG clock and the 3D dial texture: a segmented
- * ring on the chapter circle (60 arcs of 4°), one orange arc, and the LCD window the
+ * ring on the chapter circle (60 arcs of 4°) and the LCD window the
  * live London time sits in (the readout is real DOM text laid over it), with corner brackets.
  */
 export const HUD = {
   ring: range(60).map((i) => arc(CHAPTER, i * 6 + 1, i * 6 + 5)).join(""),
-  accent: arc(CHAPTER, 332, 358),
   window: { x: 300, y: 604, w: 400, h: 72 },
   brackets: [[300, 604, 1, 1], [700, 604, -1, 1], [300, 676, 1, -1], [700, 676, -1, -1]]
     .map(([x, y, sx, sy]) => `M${x! - 8 * sx!} ${y! - 8 * sy! + 14 * sy!}V${y! - 8 * sy!}H${x! - 8 * sx! + 14 * sx!}`).join(""),
 };
+
+/** The power reserve, degrees of orange arc: 30 at rest, 120 wound full (`k` 0..1). */
+export const reserveSweep = (k: number) => 30 + 90 * k;
+/** Its SVG path: it ends at twelve and grows anticlockwise. */
+export const reservePath = (k: number) => arc(CHAPTER, 360 - reserveSweep(k), 360);
 
 /** Roman hours at the cardinal points. */
 export const ROMAN = [{ t: "XII", d: 0 }, { t: "III", d: 90 }, { t: "VI", d: 180 }, { t: "IX", d: 270 }].map(({ t, d }) => ({ t, ...polar(282, d) }));

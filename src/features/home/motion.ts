@@ -42,9 +42,6 @@ export function startMotion() {
     // The ticker runs only while you scroll past it, and only as far as you scroll.
     gsap.fromTo(".ticker__track", { xPercent: 0 }, { xPercent: -50, ease: "none", scrollTrigger: scrub(".ticker") });
 
-    // The outlined London time drifts sideways across the whole page.
-    gsap.fromTo(".chrome__time", { xPercent: 4 }, { xPercent: -18, ease: "none", scrollTrigger: { trigger: "main", start: "top top", end: "bottom bottom", scrub: 1 } });
-
     // Engineer: count the years in, draw the career axis, step the phases in.
     gsap.utils.toArray<HTMLElement>("[data-count]").forEach((el) => {
       const to = Number(el.dataset.count), o = { v: 0 };

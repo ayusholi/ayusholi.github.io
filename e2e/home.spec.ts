@@ -104,7 +104,7 @@ test("without JavaScript the content is all there and no wrong time shows", asyn
   await expect(page.locator(".bar__cta")).toBeVisible();
   await expect(page.locator(".clock__dial")).toBeVisible();
   await expect(page.locator(".clock__hands")).toBeHidden();
-  expect(await page.locator("canvas").count()).toBe(0);
+  expect(await page.locator(".stage canvas").count()).toBe(0); // the digits' own 2D canvas is not the scene
   await expect(page.locator(".bar__lite")).toBeHidden();
   await ctx.close();
 });
@@ -807,4 +807,68 @@ test.describe("phone", () => {
     await go(page, "contact");
     await expect(page.locator("#contact .sec__title-in")).toHaveCSS("transform", /^(none|matrix\(1, 0, 0, 1, 0, 0\))$/);
   });
+});
+
+// ---------- the number field ----------
+const field = (page: Page) => page.locator(".chrome__numbers");
+const boxes = (page: Page) => field(page).evaluate((c) => (c as HTMLCanvasElement & { digitBoxes?: () => number[][] }).digitBoxes?.() ?? []);
+const ready = (page: Page) => expect.poll(async () => (await boxes(page)).length).toBeGreaterThan(20);
+const woundAt = (page: Page) => page.locator(".stage").getAttribute("data-wound");
+
+test("a click on empty space beside the watch winds it", async ({ page }) => {
+  const errors = watch(page);
+  await page.goto(HOME);
+  await ready(page);
+  await page.mouse.click(720, 820);
+  await expect.poll(() => woundAt(page)).toBe("0.125");
+  await expect(page.locator(".digit-fly")).toHaveCount(0);
+  await page.mouse.click(720, 820);
+  await expect.poll(() => woundAt(page)).toBe("0.250");
+  expect(errors).toEqual([]);
+});
+
+test("a click on a link does its own job and winds nothing", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  await page.getByRole("link", { name: "See the work" }).click();
+  await expect.poll(() => stageOf(page)).toBe("3");
+  await page.waitForTimeout(900);
+  expect(await woundAt(page)).toBeNull();
+});
+
+for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [768, 1024], [390, 844]] as const) {
+  test(`no digit lies on the words at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(HOME);
+    await ready(page);
+    await page.waitForTimeout(1200); // the name has risen
+    const text = await page.evaluate(() => [...document.querySelectorAll(".hero__in, .hero__roles, .hero__intro, .hero__actions .btn, .bar__mark, .bar__chip, .bar__cta, .bezel__link")].flatMap((el) => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      return [...(el.matches("a, button") ? el.getClientRects() : range.getClientRects())].map((r) => [r.left, r.top, r.right, r.bottom]);
+    }).filter(([l, t, r, b]) => r! > l! && b! > t!));
+    const on = (await boxes(page)).filter(([l, t, r, b]) => text.some(([l2, t2, r2, b2]) => l! < r2! && r! > l2! && t! < b2! && b! > t2!));
+    expect(on).toEqual([]);
+  });
+}
+
+test("the field stops drawing past the first screen", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  await expect(field(page)).toHaveAttribute("data-drawing", "");
+  await go(page, "about");
+  await expect(field(page)).not.toHaveAttribute("data-drawing");
+  await expect(field(page)).toHaveCSS("opacity", "0");
+  await go(page, "top");
+  await expect(field(page)).toHaveAttribute("data-drawing", "");
+});
+
+test("reduced motion: the digits stand still and a click winds nothing", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto(HOME);
+  await ready(page);
+  await expect(field(page)).not.toHaveAttribute("data-drawing");
+  await page.mouse.click(720, 820);
+  await page.waitForTimeout(900);
+  expect(await woundAt(page)).toBeNull();
 });

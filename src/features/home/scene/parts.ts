@@ -2,11 +2,11 @@
 // tests), the dial from dial.ts, the caseback and battery art from engrave.ts.
 // Clock units (dial radius 404), y down in the data, so scene y = −data y.
 import {
-  BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry,
+  BoxGeometry, CanvasTexture, CircleGeometry, CylinderGeometry, ExtrudeGeometry, Group, InstancedMesh, LatheGeometry, MeshBasicMaterial, PlaneGeometry, RingGeometry,
   EdgesGeometry, Line, LineBasicMaterial, LineSegments, BufferGeometry, Matrix4, Mesh, MeshStandardMaterial, Path, Shape, SRGBColorSpace, TorusGeometry,
   Vector2, Vector3, type Material, type Object3D, type WebGLRenderer,
 } from "three";
-import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN } from "../dial";
+import { CHAPTER, DIAL, HUD, MINUTE_NUMERALS, RAILS, ROMAN, reserveSweep } from "../dial";
 import { drawBattery, drawCaseback, pageFonts } from "../engrave";
 import type { Quote } from "../quotes";
 import { BALANCE, BATTERY, CASE_R, COCK, HOBBIES, HOBBY_SIZE, HOBBY_X, LABEL_H, LABEL_W, MECHANISM, MODULES, STILL_WHEELS, gearPoints, layerLabels, pitchRadius, toothDepth, type Gear } from "../gears";
@@ -104,7 +104,6 @@ function dialTexture(renderer: WebGLRenderer, size: number) {
     stroke(DIAL.hours, INK, 9);
     g.beginPath(); g.arc(500, 500, CHAPTER, 0, Math.PI * 2); g.strokeStyle = "#55595b"; g.lineWidth = 1.6; g.stroke();
     stroke(HUD.ring, "#383B3C", 8);
-    stroke(HUD.accent, ACCENT, 8);
     g.fillStyle = "#08090A"; g.strokeStyle = "#383B3C"; g.lineWidth = 2;
     g.beginPath(); g.roundRect(HUD.window.x, HUD.window.y, HUD.window.w, HUD.window.h, 4); g.fill(); g.stroke();
     // an LCD's pixel grid and a status lamp, so the window reads as a screen even when the live readout is off
@@ -336,16 +335,22 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
   second.add(sBar, sWeight); second.position.z = 18;
   const cap = new Mesh(new CylinderGeometry(20, 20, 8, 32), m.polished); cap.rotation.x = Math.PI / 2; cap.position.z = 22;
   // the chapter ring, in two arcs (degrees anticlockwise from three): it stops at the LCD frame, which it
-  // would otherwise cross in front of the screen, and at the HUD's orange arc, which it would split in two
+  // would otherwise cross in front of the screen, and at the resting power reserve, which it would split in two
   const atFrame = Math.asin((HUD.window.y - FRAME - 500) / CHAPTER) / deg(1);
   const chapter = [[-atFrame, 90], [120, 180 + atFrame]].map(([from, to]) => {
     const arc = new Mesh(new TorusGeometry(CHAPTER, 1.5, 8, q.seg / 2, deg(to! - from!)), m.polished);
     arc.position.z = 3; arc.rotation.z = deg(from!);
     return arc;
   });
+  // the power reserve, from twelve: built full, one segment a degree, and drawn as far as it's wound; lit as the dial is
+  const reserve = new Mesh(new RingGeometry(CHAPTER - 4, CHAPTER + 4, reserveSweep(1), 1, deg(90), deg(reserveSweep(1))), new MeshStandardMaterial({ color: ACCENT, metalness: 0, roughness: 1, envMapIntensity: 0.55 }));
+  reserve.position.z = 4.6; // over the chapter ring, which it covers as it grows
+  reserve.receiveShadow = true;
+  const wind = (k: number) => reserve.geometry.setDrawRange(0, Math.round(reserveSweep(k)) * 6);
+  wind(0);
   const lcdFrame = new Mesh(windowFrame(q), m.polished); lcdFrame.position.z = 2;
   const crystal = new Mesh(dome(q.seg), m.crystal);
-  dialGroup.add(dial, indices, ...chapter, lcdFrame, hour, minute, second, cap, edgeRing(404, 3), crystal);
+  dialGroup.add(dial, reserve, indices, ...chapter, lcdFrame, hour, minute, second, cap, edgeRing(404, 3), crystal);
 
   // ---------- Mechanism stage: the watch as a system diagram ----------
   // Each layer gets a thin ash leader and a label on the left, clear of the case; the hobbies are
@@ -442,5 +447,5 @@ export function build(renderer: WebGLRenderer, m: Mats, tier: Tier) {
     };
   };
 
-  return { root, caseGroup, dial, bezel, movement, modules, labels, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
+  return { root, caseGroup, dial, reserve, wind, bezel, movement, modules, labels, slabs, wheels, balance, fork, forkBase, jewels, jewelAt, rotorPivot, cell, cellRest, glow, dialGroup, hour, minute, second, paintArt };
 }

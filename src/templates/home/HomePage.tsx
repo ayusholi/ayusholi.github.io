@@ -59,10 +59,9 @@ export const HomePage = () => (
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD).replace(/</g, "\\u003c") }} />
     <a href="#main" className="skip">Skip to content</a>
 
-    {/* Fixed chrome: a measuring grid, the London time in outline, a side label. */}
+    {/* Fixed chrome: the field of numbers behind the watch, a side label. */}
     <div className="chrome" aria-hidden="true">
-      <div className="chrome__grid" />
-      <p className="chrome__time" data-london-hm="">00:00</p>
+      <canvas className="chrome__numbers" />
       <p className="chrome__side">
         <span>Europe/London · 51°30′N 0°07′W</span>
         <span className="chrome__stage" data-stage-label="">01 / {COUNT} · {STAGES[0]}</span>

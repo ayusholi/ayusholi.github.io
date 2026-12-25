@@ -68,7 +68,7 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
   // a material's own envMapIntensity only counts with its own envMap: the dial stays deep, the crystal faint,
   // the caseback bright enough to read.
   // Such a material ignores scene.environmentRotation, so it shares that Euler to turn with the rest.
-  for (const mat of [m.crystal, m.back, w.dial.material]) { mat.envMap = env.texture; mat.envMapRotation = scene.environmentRotation; }
+  for (const mat of [m.crystal, m.back, w.dial.material, w.reserve.material]) { mat.envMap = env.texture; mat.envMapRotation = scene.environmentRotation; }
   scene.add(w.root);
 
   // the watch fades out before the side nav: a last pass that scales what's drawn (it scrolls with the pose,
@@ -344,6 +344,8 @@ export async function mountMovement(host: HTMLElement, o: Opts) {
 
   return {
     setLit,
+    /** The power reserve, 0..1. */
+    wind(k: number) { w.wind(k); lastStill = ""; },
     setTier(t: Tier) { tier = t; resize(); },
     dispose() {
       stop();

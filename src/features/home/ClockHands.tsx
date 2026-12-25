@@ -41,7 +41,6 @@ export const ClockHands = () => {
       if (t.m !== lastMinute) {
         lastMinute = t.m;
         spoken.textContent = `Time in London: ${hm} ${t.zone}`;
-        for (const el of document.querySelectorAll("[data-london-hm]")) el.textContent = hm; // the page's outlined time
       }
       if (!("live" in root.dataset)) {
         // gears start at the phase they'd have if they'd turned since London midnight

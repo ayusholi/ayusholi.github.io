@@ -11,7 +11,7 @@ test("save-data gets the 2D tier", async ({ page }) => {
   await page.goto("/");
   await page.waitForTimeout(2000);
   await expect(page.locator("html")).toHaveAttribute("data-tier", "2d");
-  expect(await page.locator("canvas").count()).toBe(0);
+  expect(await page.locator(".stage canvas").count()).toBe(0); // the digits' own 2D canvas is not the scene
 });
 
 test("budget: three.js is not in the first load and its chunk is under 250 KB gzip", async ({ request }) => {

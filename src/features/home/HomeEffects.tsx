@@ -2,11 +2,12 @@
 
 import { useEffect } from "react";
 import { opened } from "@/lib/opened";
+import { reservePath } from "./dial";
 import { quoteFor } from "./quotes";
 import { STAGES, progressAt, stageOf } from "./stage";
 import { pickTier, readTierEnv, type Tier } from "./tier";
 
-type Scene = { setTier(t: Tier): void; dispose(): void; setLit(i: number): void };
+type Scene = { setTier(t: Tier): void; dispose(): void; setLit(i: number): void; wind(k: number): void };
 type Motion = { destroy(): void };
 
 const LITE_KEY = "home-lite";
@@ -112,6 +113,18 @@ export const HomeEffects = () => {
 
     // ---------- tiers, motion, scene ----------
     let scene: Scene | null = null, motion: Motion | null = null, loading = false;
+
+    // ---------- the numbers: collecting them winds the watch's power reserve, until a reload ----------
+    let reserve = 0;
+    const onWind = (k: number) => {
+      reserve = k;
+      stage.dataset.wound = k.toFixed(3);
+      stage.querySelector(".dial__hudaccent")?.setAttribute("d", reservePath(k));
+      scene?.wind(k);
+    };
+    const canvas = document.querySelector(".chrome__numbers") as HTMLCanvasElement;
+    // after the scroll listener above, so it reads this scroll's progress
+    import("./number-field").then((m) => m.startNumbers({ canvas, progress: () => p, calm: reduce, onWind })).catch(() => {});
     const setTier = (t: Tier) => { html.dataset.tier = t; html.classList.remove("boot"); altFor = -1; paintAlt(); };
     const toTwoD = () => { scene?.dispose(); scene = null; setTier("2d"); }; // dispose takes its own canvas
     const failed = () => { toTwoD(); host.replaceChildren(); }; // a scene that failed leaves its canvas behind
@@ -135,7 +148,7 @@ export const HomeEffects = () => {
           onJewel, quote,
         })))
         .then((sc) => {
-          if (sc && isLite()) { sc.dispose(); toTwoD(); } else scene = sc;
+          if (sc && isLite()) { sc.dispose(); toTwoD(); } else { scene = sc; sc?.wind(reserve); }
         })
         .catch(failed)
         .finally(() => { loading = false; });

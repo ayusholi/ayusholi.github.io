@@ -11,7 +11,7 @@ test("falls back to the 2D tier with everything working", async ({ page }) => {
   await page.waitForTimeout(1500);
   await expect(page.locator(".clock__dial")).toBeVisible();
   await expect(page.locator("[data-readout]")).toHaveText(/^\d\d:\d\d:\d\d$/);
-  expect(await page.locator("canvas").count()).toBe(0);
+  expect(await page.locator(".stage canvas").count()).toBe(0); // the digits' own 2D canvas is not the scene
   for (const id of ["top", "about", "systems", "projects", "run-and-debug", "contact"]) await expect(page.locator(`#${id}`)).toBeAttached();
   expect(errors).toEqual([]);
 });

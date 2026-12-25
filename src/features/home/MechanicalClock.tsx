@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { ClockHands } from "./ClockHands";
-import { BEZEL, C, CHAPTER, DIAL, FACE, HUD, MINUTE_NUMERALS, RAILS, RING, ROMAN, polar, range } from "./dial";
+import { BEZEL, C, CHAPTER, DIAL, FACE, HUD, MINUTE_NUMERALS, RAILS, RING, ROMAN, polar, range, reservePath } from "./dial";
 import { GEARS, TOOTH_DEPTH, gearPath, pitchRadius, type Gear } from "./gears";
 
 const CASE = 468; // the outer edge of the 3D case (parts.ts), so the swap keeps its size
@@ -56,7 +56,7 @@ export const MechanicalClock = () => (
       <path d={DIAL.hours} className="dial__hour" />
       <circle cx={C} cy={C} r={CHAPTER} className="dial__chapter" />
       <path d={HUD.ring} className="dial__hudring" />
-      <path d={HUD.accent} className="dial__hudaccent" />
+      <path d={reservePath(0)} className="dial__hudaccent" />
       <rect x={HUD.window.x} y={HUD.window.y} width={HUD.window.w} height={HUD.window.h} rx={4} className="dial__window" />
       <path d={HUD.brackets} className="dial__bracket" />
 
