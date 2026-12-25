@@ -10,7 +10,7 @@ import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { STOPS, irisBlades } from "../optics";
 
 const TAU = Math.PI * 2;
-const PAINT = "#F0EEE7", ORANGE = "#F07A3A"; // engraving paint: white, and Fujifilm's orange "A"
+const PAINT = "#F0EEE7", ORANGE = "#F15A24"; // engraving paint: white, and the brand orange
 const LETTERING = "#d9d8cf", MACHINED = "#5c605e"; // paper-pale on the body; the turned parts' grey
 
 export const SPEEDS = ["A", "4000", "2000", "1000", "500", "250", "180x", "125", "60", "30", "15", "8", "4", "2", "1", "T", "B"];
@@ -126,7 +126,7 @@ export function buildCamera(lite: boolean) {
       g.textAlign = "right"; g.textBaseline = "middle"; g.font = font(700, px);
       labels.forEach((l, i) => {
         g.save(); g.translate(n / 2, n / 2); g.rotate((i / labels.length) * TAU - TAU / 4);
-        g.fillStyle = l === "A" ? "#F15A24" : LETTERING; g.fillText(l, n * 0.455, 0); g.restore();
+        g.fillStyle = l === "A" ? ORANGE : LETTERING; g.fillText(l, n * 0.455, 0); g.restore();
       });
     });
     const wall = new Mesh(ribbed(r, h - 0.05, lite ? 48 : 84, 0.022), machined); wall.position.y = (h - 0.05) / 2;
