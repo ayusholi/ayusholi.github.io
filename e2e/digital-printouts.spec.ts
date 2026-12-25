@@ -309,3 +309,15 @@ for (const width of [860, 821])
     const right = await page.locator(".index__link").evaluateAll((l) => Math.max(...l.map((e) => e.getBoundingClientRect().right)));
     expect(right).toBeLessThanOrEqual(width);
   });
+
+for (const [width, height] of [[1280, 720], [1366, 768]] as const)
+  test(`the quote buttons stay above the status bar at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto(URL);
+    await settle(page);
+    const bar = (await page.locator(".lcd").boundingBox())!;
+    for (const btn of await page.locator(".quote__btn").all()) {
+      const b = (await btn.boundingBox())!;
+      expect(b.y + b.height).toBeLessThanOrEqual(bar.y);
+    }
+  });
