@@ -365,10 +365,11 @@ html:not(.js) .lcd { display: none; }
 .lcd__scale b { position: absolute; bottom: 1px; left: 0; width: 9px; height: 9px; translate: -50% 0; background: var(--signal); clip-path: polygon(0 0, 100% 0, 50% 100%); }
 .lcd__f { justify-self: end; display: flex; align-items: center; gap: 8px; transition: color var(--t-micro); }
 .lcd__f.is-moving { color: var(--signal); }
-.lcd__iris { width: 20px; height: 20px; }
-.lcd__iris circle { fill: none; stroke: currentColor; stroke-width: .08; }
-.lcd__iris path { fill: currentColor; }
-.lcd__note { position: absolute; right: calc(var(--gutter) + 110px); color: var(--grey-text); }
+.lcd__f [data-fstop] { min-width: calc(5ch + 5 * .14em); } /* room for "f/1.4" and its tracking, so the meter holds still */
+.meter { width: 60px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1; }
+.meter circle { fill: currentColor; stroke: none; }
+.meter__needle { stroke: var(--signal); stroke-width: 1.5; rotate: -50deg; transition: rotate 200ms linear; }
+.lcd__note { position: absolute; right: calc(var(--gutter) + 140px); color: var(--grey-text); }
 
 /* ---------- Viewer ---------- */
 .viewer {

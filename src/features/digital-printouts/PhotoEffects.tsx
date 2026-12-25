@@ -7,6 +7,7 @@ import { opened } from "@/lib/opened";
 import { nearest, afPoints } from "./af";
 import { BLADES, LENS } from "./CameraPoster";
 import { activeIndex, frameDepth, progressForFrame, scaleAt, stripX } from "./film";
+import { needleDeg } from "./FStopMeter";
 import { breathe, fAt, irisBlades, irisPolygon, pathOf, stopLabel } from "./optics";
 import { armSound, play, setSound, soundOn } from "./sound";
 import { heroPose, SWITCH_MS, type HeroPose } from "./stage";
@@ -35,7 +36,7 @@ export const PhotoEffects = () => {
     const blades = [...stage.querySelectorAll<SVGPathElement>(".poster__blade")];
     const lock = $<SVGPathElement>("[data-af-lock]")!, vf = $<SVGSVGElement>(".vf__frame")!;
     const posEl = $<HTMLElement>("[data-pos]")!, fEl = $<HTMLElement>("[data-fstop]")!, fBox = $<HTMLElement>(".lcd__f")!;
-    const mini = $<SVGPathElement>("[data-mini-iris]")!, announce = $<HTMLElement>("[data-announce]")!, scale = $<HTMLElement>("[data-scale]");
+    const needle = $<SVGPathElement>(".meter__needle")!, announce = $<HTMLElement>("[data-announce]")!, scale = $<HTMLElement>("[data-scale]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pin = !reduce && matchMedia("(pointer: fine)").matches;
     if (pin) html.classList.add("pin");
@@ -73,7 +74,7 @@ export const PhotoEffects = () => {
     let lastF = "", fTimer = 0, lastPos = "", announceTimer = 0;
     const setOpen = (t: number) => {
       const f = stopLabel(fAt(t));
-      mini.setAttribute("d", pathOf(irisPolygon(BLADES, 0.12 + 0.84 * t)));
+      needle.style.rotate = `${needleDeg(t).toFixed(1)}deg`;
       if (f === lastF) return;
       if (lastF) play("detent");
       lastF = f;

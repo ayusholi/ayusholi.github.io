@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SLAB_Z, explode, progressAt, slabZ, stageOf, STAGES, lean, type Pose } from "./stage";
+import { SLAB_Z, explode, progressAt, servo, slabZ, stageOf, STAGES, lean, type Pose } from "./stage";
 
 const anchors = [0, 900, 2000, 3500, 4200, 5000];
 const N = STAGES.length - 1;
@@ -25,6 +25,16 @@ describe("stageOf", () => {
   test("six stages, named in page order", () => {
     expect(STAGES).toEqual(["Clockwork", "Engineer", "Mechanism", "Work", "Run & Debug", "Contact"]);
     expect([0, 0.09, 0.11, 0.2, 0.4, 0.6, 0.79, 0.95, 1].map(stageOf)).toEqual([0, 0, 1, 1, 2, 3, 4, 5, 5]);
+  });
+});
+
+describe("servo", () => {
+  test("starts, runs at one speed and stops, never backwards", () => {
+    expect(servo(0)).toBe(0);
+    expect(servo(1)).toBeCloseTo(1, 10);
+    for (let i = 1; i <= 100; i++) expect(servo(i / 100)).toBeGreaterThanOrEqual(servo((i - 1) / 100));
+    const step = servo(0.21) - servo(0.2);
+    for (let i = 20; i < 90; i++) expect(servo((i + 1) / 100) - servo(i / 100)).toBeCloseTo(step, 6);
   });
 });
 

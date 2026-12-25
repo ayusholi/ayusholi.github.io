@@ -37,6 +37,7 @@ test("reduced motion: no pinning, no iris clip, the still tier, nothing animatin
   await page.goto(URL);
   await settle(page);
   await expect(page.locator("html")).toHaveAttribute("data-tier", "still");
+  await expect(page.locator(".meter__needle")).toHaveCSS("transition-duration", "0s"); // it jumps
   expect(await page.evaluate(() => document.documentElement.classList.contains("pin") || document.documentElement.classList.contains("js-anim"))).toBe(false);
   await page.evaluate(() => window.scrollTo(0, innerHeight * 3));
   await page.waitForTimeout(600);
@@ -321,6 +322,21 @@ for (const [width, height] of [[1280, 720], [1366, 768]] as const)
       expect(b.y + b.height).toBeLessThanOrEqual(bar.y);
     }
   });
+
+test("the status bar's needle swings with the lens, the number beside it agreeing, and nothing shifts", async ({ page }) => {
+  await page.goto(URL);
+  await settle(page);
+  const needle = page.locator(".meter__needle"), f = page.locator("[data-fstop]"), meter = page.locator(".meter");
+  const angle = () => needle.evaluate((el: SVGElement) => el.style.rotate);
+  await expect(f).toHaveText("f/4"); // the lens as the entry leaves it
+  await expect.poll(angle).toBe("5deg");
+  const at = (await meter.boundingBox())!.x;
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>(".chapter")!.offsetTop + 10));
+  await expect(f).toHaveText("f/1.4"); // one photo, wide open
+  await expect.poll(angle).toBe("50deg");
+  expect((await meter.boundingBox())!.x).toBeCloseTo(at, 0);
+  await expect(page.locator(".lcd__note")).toHaveText("Aperture is illustrative");
+});
 
 const theme = (page: Page) => page.locator("html").getAttribute("data-theme");
 const discNow = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector(".stage")!, "::before").scale);

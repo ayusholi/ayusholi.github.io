@@ -8,6 +8,7 @@ import { afPoints } from "@/features/digital-printouts/af";
 import { CameraPart } from "@/features/digital-printouts/CameraParts";
 import { CameraPoster } from "@/features/digital-printouts/CameraPoster";
 import { dxBits, edgeMarks, position } from "@/features/digital-printouts/film";
+import { FStopMeter } from "@/features/digital-printouts/FStopMeter";
 import { PhotoEffects } from "@/features/digital-printouts/PhotoEffects";
 import { Shashin } from "@/features/digital-printouts/Shashin";
 import type { DigitalPrintouts, Roll } from "@/lib/content/content-types";
@@ -51,7 +52,7 @@ const StatusBar = ({ lcd, rolls }: { lcd: string; rolls: number }) => (
       </span>
     )}
     <p className="lcd__f" aria-hidden="true">
-      <svg viewBox="-1 -1 2 2" className="lcd__iris"><circle r="0.96" /><path data-mini-iris="" /></svg>
+      <FStopMeter />
       <span data-fstop="">f/16</span>
     </p>
     <p className="lcd__note">Aperture is illustrative</p>

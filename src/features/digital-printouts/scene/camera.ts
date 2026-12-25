@@ -1,5 +1,5 @@
 // Renders the X-E3 (xe3.ts) under one even light and moves it: the scroll's pose, a lean toward
-// the pointer, dials that spring between clicks, a flash that flips up and the switch's dolly zoom. Everything eases
+// the pointer, dials and a flash head that move like servos, and the switch's dolly zoom. The rest eases
 // toward its target, and nothing is drawn once it has settled or while the hero is off screen.
 import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
 import { QualityMonitor, type Tier } from "@/features/home/tier";
@@ -19,7 +19,8 @@ const release = (scene: Scene) => scene.traverse((ob: Object3D) => {
   for (const mat of [mesh.material ?? []].flat() as MeshStandardMaterial[]) { mat.map?.dispose(); mat.dispose(); }
 });
 
-const HERTZ = { turn: 5, scroll: 14, click: 16, hinge: 13 }; // how briskly each kind of part follows (1/s)
+const HERTZ = { turn: 5, scroll: 14 }; // how briskly each kind of part follows (1/s)
+const SPEED = { dial: 1000 / 60, hinge: 1000 / 140 }; // servos: a dial step in 60 ms, the flash head up in 140
 
 export async function mountCamera(host: HTMLElement, o: Opts) {
   const tier = o.tier;
@@ -100,10 +101,15 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
 
   /** Values that ease toward their targets, whatever the frame rate; the first call (and the still tier) lands at once. */
   const eased: Record<string, number> = still ? {} : { head: 0 }; // the flash starts folded, as in the still picture
-  let dt = 0;
+  let dt = 0, gap = 0; // seconds since the last frame; gap is uncapped, so a servo keeps its speed on a slow GPU
   const ease = (k: string, to: number, rate: number) => {
     const from = still ? to : eased[k] ?? to, v = from + (to - from) * (1 - Math.exp(-rate * dt));
     return (eased[k] = Math.abs(to - v) < 1e-4 ? to : v);
+  };
+  /** As `ease`, but at one steady speed (units/s), stopping dead on the target. */
+  const drive = (k: string, to: number, speed: number) => {
+    const from = still ? to : eased[k] ?? to, step = speed * gap;
+    return (eased[k] = Math.abs(to - from) <= step ? to : from + Math.sign(to - from) * step);
   };
   const FIRE = 330; // ms from the press to the pop: the head flips up while the capacitor whines
 
@@ -116,13 +122,13 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     w.apRing.rotation.y = w.apGrip.rotation.y = -open * Math.PI * 0.35;
     w.setIris(open);
     // the dials click round in whole steps: a stop wider, a stop faster (same exposure), a third of EV per step of focus
-    w.shutter.rotation.y = ease("shutter", -Math.round(p.open * 7), HERTZ.click) * ((2 * Math.PI) / SPEEDS.length);
-    w.ev.rotation.y = ease("ev", Math.round(p.focus * 6), HERTZ.click) * ((2 * Math.PI) / EVS.length);
+    w.shutter.rotation.y = drive("shutter", -Math.round(p.open * 7), SPEED.dial) * ((2 * Math.PI) / SPEEDS.length);
+    w.ev.rotation.y = drive("ev", Math.round(p.focus * 6), SPEED.dial) * ((2 * Math.PI) / EVS.length);
     w.cmd.rotation.y = focus * Math.PI;
     // the release goes down and comes back as the flash fires; the head stays up in light mode
     w.release.position.y = releaseY - (t < 140 ? 0.07 : 0) * (still ? 0 : 1);
     const up = t < 900 || document.documentElement.dataset.theme === "light";
-    w.head.rotation.x = -ease("head", up ? 1 : 0, HERTZ.hinge) * (Math.PI / 2);
+    w.head.rotation.x = -drive("head", up ? 1 : 0, SPEED.hinge) * (Math.PI / 2);
     const glow = still || t < FIRE ? 0 : Math.max(0, 1 - (t - FIRE) / 380);
     w.diffuser.emissiveIntensity = glow * 5;
     w.flashLight.intensity = glow * 60;
@@ -143,7 +149,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   let raf = 0, ready = false, running = false, visible = true, last = 0, prev = 0;
   const draw = (now: number) => {
     raf = requestAnimationFrame(draw);
-    dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    gap = Math.max(0, (now - prev) / 1000); dt = Math.min(0.05, gap); prev = now;
     const k = pose();
     if (k === key) { last = 0; return; } // nothing moved: no frame, no GPU
     key = k;
@@ -154,7 +160,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     if (next) { sharp = next === "lite" ? 1.5 : 1; resize(); }
   };
   // not before the shaders are built: drawing sooner would freeze the page until they were
-  const start = () => { if (!ready || running || failed || !visible || document.hidden) return; running = true; key = ""; raf = requestAnimationFrame(draw); };
+  const start = () => { if (!ready || running || failed || !visible || document.hidden) return; running = true; key = ""; prev = performance.now(); raf = requestAnimationFrame(draw); };
   const stop = () => { running = false; cancelAnimationFrame(raf); };
   const onVis = () => (document.hidden ? stop() : start());
   document.addEventListener("visibilitychange", onVis);
