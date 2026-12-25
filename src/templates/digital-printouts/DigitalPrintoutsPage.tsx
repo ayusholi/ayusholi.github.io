@@ -95,6 +95,7 @@ export const DigitalPrintoutsPage = ({ hero, quotes, empty, closing, rolls }: Di
           <div className="hero__pin">
             <img className="hero__bg" src={cover.src} width={cover.width} height={cover.height} alt="" fetchPriority="high" decoding="async" />
             <img className="hero__iris" src={cover.src} width={cover.width} height={cover.height} alt="" aria-hidden="true" decoding="async" />
+            <div className="hero__ceiling" aria-hidden="true" />
             <Shashin />
             <div className="hero__left">
               <div className="stage" aria-hidden="true">

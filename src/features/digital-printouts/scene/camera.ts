@@ -1,9 +1,9 @@
 // Renders the X-E3 (xe3.ts) under one even light and moves it: the scroll's pose, a lean toward
-// the pointer, dials that spring between clicks and a flash that flips up. Everything eases
+// the pointer, dials that spring between clicks, a flash that flips up and the switch's dolly zoom. Everything eases
 // toward its target, and nothing is drawn once it has settled or while the hero is off screen.
 import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
 import { QualityMonitor, type Tier } from "@/features/home/tier";
-import type { HeroPose } from "../stage";
+import { discScale, heroFov, holdSize, REST_FOV, type HeroPose } from "../stage";
 import { studio } from "@/features/home/scene/studio";
 import { EVS, SPEEDS, buildCamera } from "./xe3";
 
@@ -57,7 +57,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const w = buildCamera(tier === "lite");
   scene.add(w.root);
 
-  const camera = new PerspectiveCamera(30, 1, 0.1, 100);
+  const camera = new PerspectiveCamera(REST_FOV, 1, 0.1, 100);
   let dist = 20, sharp = tier === "lite" ? 1.5 : 2; // the most pixels per CSS pixel
   const resize = () => {
     const W = host.clientWidth, H = host.clientHeight;
@@ -69,9 +69,9 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     camera.aspect = SW / SH;
     camera.setViewOffset(SW, SH, (SW - W) / 2, (SH - H) / 2, W, H);
     camera.updateProjectionMatrix();
-    // fit the 7-wide body (plus a margin) across the canvas, like the poster
-    const hHalf = Math.atan(Math.tan(deg(camera.fov / 2)) * camera.aspect);
-    dist = Math.max(4.6 / Math.tan(hHalf), 4.4 / Math.tan(deg(camera.fov / 2)));
+    // fit the 7-wide body (plus a margin) across the canvas, like the poster; at the resting angle, whatever the lens is doing
+    const vTan = Math.tan(deg(REST_FOV / 2));
+    dist = Math.max(4.6 / (vTan * camera.aspect), 4.4 / vTan);
     key = "";
   };
   let key = "";
@@ -82,7 +82,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   ro.observe(host);
 
   // the flash: clickable on the canvas (the page's Flash button is the keyboard way to it)
-  let flashAt = -1e9;
+  let flashAt = -1e9, flashFov = REST_FOV;
   const ray = new Raycaster(), ndc = new Vector2();
   const overFlash = (e: PointerEvent) => {
     const b = canvas.getBoundingClientRect();
@@ -126,11 +126,17 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     const glow = still || t < FIRE ? 0 : Math.max(0, 1 - (t - FIRE) / 380);
     w.diffuser.emissiveIntensity = glow * 5;
     w.flashLight.intensity = glow * 60;
-    // dolly in on the lens until it fills the frame
-    const d = dist * (1 - 0.72 * dolly);
-    camera.position.set(0, 0.4 * (1 - dolly), d + 2.3 * dolly);
+    // dolly in on the lens until it fills the frame, widening as it goes; the switch is a dolly zoom on top.
+    // The held plane (the glass, 2.3 forward, by the end) keeps its size, and the camera stays out of the glass
+    const fov = still ? REST_FOV : heroFov(dolly, t, flashFov);
+    if (fov !== camera.fov) {
+      camera.fov = fov; camera.updateProjectionMatrix();
+      hero.style.setProperty("--k", discScale(fov).toFixed(4)); // the disc and the ceiling warp with the lens
+    }
+    const d = dist * (1 - 0.72 * dolly) + 2.3 * dolly; // where the camera would stand at 30°
+    camera.position.set(0, 0.4 * (1 - dolly), Math.max(holdSize(d, 1 + 1.3 * dolly, fov), 2.7));
     camera.lookAt(0, 0.2 * (1 - dolly), 0); // ends dead on the lens, where the iris opens
-    return `${Object.values(eased).map((v) => v.toFixed(4)).join()}:${glow.toFixed(2)}:${w.release.position.y}`;
+    return `${fov.toFixed(3)}:${Object.values(eased).map((v) => v.toFixed(4)).join()}:${glow.toFixed(2)}:${w.release.position.y}`;
   };
   const releaseY = w.release.position.y;
 
@@ -170,11 +176,12 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     io.disconnect(); ro.disconnect();
     removeEventListener("pointermove", onMove);
     release(scene);
+    hero.style.removeProperty("--k");
     w.waves.dispose(); w.disposeIris(); env.dispose(); pmrem.dispose(); renderer.dispose(); canvas.remove();
   }
   return {
     dispose,
     /** Fire the flash: the head flips up, then the diffuser and a burst of light, fading over a third of a second. */
-    flash() { flashAt = performance.now(); key = ""; },
+    flash() { flashAt = performance.now(); flashFov = camera.fov; key = ""; },
   };
 }

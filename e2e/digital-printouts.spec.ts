@@ -222,7 +222,7 @@ test("the flash switches light and dark mode, and the choice survives a reload",
   await flash.click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await expect(flash).toHaveAttribute("aria-pressed", "true");
-  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(236, 234, 227)");
+  await expect.poll(() => page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe("rgb(227, 230, 228)");
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator("[data-flash]").click();
@@ -320,4 +320,62 @@ for (const [width, height] of [[1280, 720], [1366, 768]] as const)
       const b = (await btn.boundingBox())!;
       expect(b.y + b.height).toBeLessThanOrEqual(bar.y);
     }
+  });
+
+const theme = (page: Page) => page.locator("html").getAttribute("data-theme");
+const discNow = (page: Page) => page.evaluate(() => getComputedStyle(document.querySelector(".stage")!, "::before").scale);
+
+test("flash pressed twice in a hurry ends in the starting theme, the disc back to size", async ({ page }) => {
+  await page.goto(`${URL}?tier=full`);
+  await settle(page);
+  const flash = page.locator("[data-flash]");
+  await flash.click();
+  await expect.poll(() => discNow(page)).not.toMatch(/^(none|1)$/); // the lens is moving
+  await flash.click();
+  await page.waitForTimeout(1500);
+  expect(await theme(page)).toBe("dark");
+  await expect.poll(() => discNow(page)).toBe("1");
+});
+
+test("flash pressed down among the rolls changes the theme without an error", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto(`${URL}?tier=full`);
+  await settle(page);
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>(".roll")!.offsetTop + 100));
+  await page.locator("[data-flash]").click();
+  await expect.poll(() => theme(page)).toBe("light");
+  expect(errors).toEqual([]);
+});
+
+test("reduced motion: flash changes the theme with no dolly zoom", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.addInitScript(cores);
+  await page.goto(URL);
+  await settle(page);
+  await page.locator("[data-flash]").click();
+  expect(await theme(page)).toBe("light");
+  await page.waitForTimeout(475);
+  expect(await page.locator(".hero").evaluate((e) => getComputedStyle(e).getPropertyValue("--k") || "1")).toBe("1");
+});
+
+for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768], [390, 844]] as const)
+  test(`light mode: no words cross the floor's edge at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.addInitScript(() => localStorage.setItem("photo-theme", "light"));
+    await page.goto(URL);
+    await settle(page);
+    const met = await page.evaluate(() => {
+      const q = document.querySelector<HTMLElement>(".quote")!;
+      if (!q.offsetParent) return [];
+      const d = getComputedStyle(q, "::before"), b = q.getBoundingClientRect();
+      if (d.content === "none") return ["no floor"];
+      const top = b.top + parseFloat(d.top), left = b.left + parseFloat(d.left), right = b.right - parseFloat(d.right);
+      const met = [...document.querySelectorAll(".index__link, .hero__lede, .hero__title")]
+        .filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > top && r.right > left && r.left < right; })
+        .map((e) => e.textContent!);
+      if (b.top < top || b.left < left || b.right > right) met.push("quote off the floor");
+      return met;
+    });
+    expect(met).toEqual([]);
   });

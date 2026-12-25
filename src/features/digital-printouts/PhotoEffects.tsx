@@ -9,7 +9,7 @@ import { BLADES, LENS } from "./CameraPoster";
 import { activeIndex, frameDepth, progressForFrame, scaleAt, stripX } from "./film";
 import { breathe, fAt, irisBlades, irisPolygon, pathOf, stopLabel } from "./optics";
 import { armSound, play, setSound, soundOn } from "./sound";
-import { heroPose, type HeroPose } from "./stage";
+import { heroPose, SWITCH_MS, type HeroPose } from "./stage";
 
 type Scene = { dispose(): void; flash(): void };
 type Motion = { stop(): void; start(): void; destroy(): void };
@@ -269,8 +269,9 @@ export const PhotoEffects = () => {
       const bulb = document.createElement("div");
       bulb.className = "flashbulb";
       document.body.append(bulb);
-      bulb.animate([{ opacity: 0 }, { opacity: 0.95, offset: 0.25 }, { opacity: 0 }], { duration: 560, easing: "ease-out", delay: 330 }).finished.then(() => bulb.remove(), () => bulb.remove());
-      setTimeout(swap, 400); // at the flash's peak, after the capacitor's whine
+      // eased per keyframe, so the peak (a quarter of 560 ms) lands on the swap
+      bulb.animate([{ opacity: 0, easing: "ease-out" }, { opacity: 0.95, offset: 0.25, easing: "ease-out" }, { opacity: 0 }], { duration: 560, delay: SWITCH_MS / 2 - 140 }).finished.then(() => bulb.remove(), () => bulb.remove());
+      setTimeout(swap, SWITCH_MS / 2); // half way through the switch, at the flash's peak
     };
     flashBtn?.addEventListener("click", fire);
     stage.querySelector("[data-flash-hit]")?.addEventListener("click", fire);
