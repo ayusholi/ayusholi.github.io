@@ -13,11 +13,10 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
   const wide = matchMedia("(min-width: 1024px)");
   const hero = document.querySelector(".sec--hero") as HTMLElement;
   const part = (sel: string) => hero.querySelector(sel) as HTMLElement;
-  const flying = new Set<HTMLElement>();
 
   let ds: Digit[] = [], fade: number[] = [], grown = new Float32Array(0), born = new Float64Array(0), at = new Float32Array(0);
   let dpr = 1, x0 = 0, x1 = 0, y0 = 0, y1 = 0, bar = 0;
-  let mx = -1e4, my = -1e4, sy = scrollY, raf = 0, steps = 0, ready = false, dead = false;
+  let mx = -1e4, my = -1e4, sy = scrollY, raf = 0, steps = 0, ready = false;
   // below 1024px the words scroll up past the watch, so the digits go with them
   const shift = () => (wide.matches ? 0 : sy);
 
@@ -86,7 +85,6 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
   // a frame later, after the page has turned this scroll into progress
   const onScroll = () => requestAnimationFrame(() => { sy = scrollY; wake(); });
   const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { mx = e.clientX; my = e.clientY + shift(); } };
-  const onLeave = () => { mx = my = -1e4; };
 
   const collect = (e: MouseEvent) => {
     const x = e.clientX, y = e.clientY + shift();
@@ -94,7 +92,10 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
     if ((e.target as Element).closest(OWN_CLICK) || getSelection()?.toString()) return;
     const to = document.querySelector(".clock__readout")!.getBoundingClientRect();
     const now = performance.now();
-    const flights = nearestDigits(ds, x, y).map((i) => {
+    // not the places just emptied, whose new digits haven't appeared yet
+    const here = ds.flatMap((_, i) => (born[i]! > now ? [] : [i]));
+    const flights = nearestDigits(here.map((i) => ds[i]!), x, y).map((j) => {
+      const i = here[j]!;
       const size = SIZE + grown[i]! * (GROWN - SIZE);
       const el = document.createElement("span");
       el.className = "digit-fly";
@@ -102,7 +103,6 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
       el.textContent = String(ds[i]!.n);
       el.style.fontSize = `${size}px`;
       document.body.appendChild(el);
-      flying.add(el);
       const place = (px: number, py: number, k: number) => `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${k})`;
       const flight = el.animate(
         [{ transform: place(at[2 * i]!, at[2 * i + 1]!, 1), opacity: 1 }, { opacity: 1, offset: 0.7 }, { transform: place(to.left + to.width / 2, to.top + to.height / 2, SIZE / size), opacity: 0 }],
@@ -110,9 +110,9 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
       );
       ds[i]!.n = Math.floor(Math.random() * 10);
       born[i] = now + 200;
-      return flight.finished.then(() => { el.remove(); flying.delete(el); });
+      return flight.finished.then(() => el.remove());
     });
-    Promise.all(flights).then(() => onWind(wound(++steps))).catch(() => {}); // cancelled: nothing to wind
+    if (flights.length) Promise.all(flights).then(() => onWind(wound(++steps))).catch(() => {}); // cancelled: nothing to wind
   };
 
   // test hook: each visible digit's [left, top, right, bottom] on screen
@@ -126,13 +126,12 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
   addEventListener("scroll", onScroll, { passive: true });
   addEventListener("pointermove", onMove, { passive: true });
   addEventListener("click", collect);
-  document.documentElement.addEventListener("pointerleave", onLeave);
+  document.documentElement.addEventListener("pointerleave", () => { mx = my = -1e4; });
   document.addEventListener("visibilitychange", wake);
   const ro = new ResizeObserver(layout);
 
   const font = `500 ${GROWN}px ${getComputedStyle(canvas).fontFamily}`;
   document.fonts.load(font).catch(() => {}).then(() => {
-    if (dead) return;
     const r = Math.min(2, devicePixelRatio || 1);
     strip.width = 10 * CELL * r; strip.height = CELL * r;
     const s = strip.getContext("2d") as CanvasRenderingContext2D;
@@ -143,18 +142,4 @@ export function startNumbers({ canvas, progress, calm, onWind }: Opts) {
     ro.observe(canvas);
     ro.observe(hero); // its words settle with the fonts
   });
-
-  return {
-    destroy() {
-      dead = true;
-      stop();
-      ro.disconnect();
-      removeEventListener("scroll", onScroll);
-      removeEventListener("pointermove", onMove);
-      removeEventListener("click", collect);
-      document.documentElement.removeEventListener("pointerleave", onLeave);
-      document.removeEventListener("visibilitychange", wake);
-      for (const el of flying) el.remove();
-    },
-  };
 }

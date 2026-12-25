@@ -836,6 +836,65 @@ test("a click on a link does its own job and winds nothing", async ({ page }) =>
   expect(await woundAt(page)).toBeNull();
 });
 
+/** A click at a spot in the field, sent straight to the page: a real mouse press would clear a selection first. */
+const clickField = (page: Page, x = 720, y = 820) => page.evaluate(([clientX, clientY]) => {
+  document.querySelector("main")!.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX, clientY }));
+}, [x, y] as const);
+
+test("a button inside the field keeps its click", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  await page.evaluate(() => {
+    const b = document.body.appendChild(document.createElement("button"));
+    b.id = "probe";
+    b.style.cssText = "position:fixed;left:700px;top:800px;width:40px;height:40px;z-index:40";
+    b.onclick = () => { b.dataset.clicked = ""; };
+  });
+  await page.mouse.click(720, 820);
+  await expect(page.locator("#probe")).toHaveAttribute("data-clicked", "");
+  await page.waitForTimeout(900); // a flight takes 520 ms
+  expect(await woundAt(page)).toBeNull();
+});
+
+test("a click with text selected winds nothing; without, it winds", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  await page.evaluate(() => getSelection()!.selectAllChildren(document.querySelector(".hero__intro")!));
+  await clickField(page);
+  await page.waitForTimeout(900);
+  expect(await woundAt(page)).toBeNull();
+  await page.evaluate(() => getSelection()!.removeAllRanges());
+  await clickField(page);
+  await expect.poll(() => woundAt(page)).toBe("0.125");
+});
+
+test("a fast second click takes six other digits, not the blanks just left", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  const from = await page.evaluate(() => {
+    const at = { bubbles: true, clientX: 720, clientY: 820 };
+    for (let i = 0; i < 2; i++) document.querySelector("main")!.dispatchEvent(new MouseEvent("click", at));
+    return [...document.querySelectorAll(".digit-fly")].map((el) => String((el.getAnimations()[0]!.effect as KeyframeEffect).getKeyframes()[0]!.transform));
+  });
+  expect(from).toHaveLength(12);
+  expect(new Set(from).size).toBe(12);
+});
+
+test("a click that takes no digit winds nothing", async ({ page }) => {
+  await page.goto(HOME);
+  await ready(page);
+  // words so wide that a sliver of field is left, too narrow for any digit
+  await page.evaluate(() => {
+    const btn = document.querySelector<HTMLElement>(".hero__actions .btn")!;
+    btn.style.width = `${1300 - btn.getBoundingClientRect().left}px`;
+  });
+  await page.setViewportSize({ width: 1440, height: 901 }); // lays the field out again
+  await expect.poll(async () => (await boxes(page)).length).toBe(0);
+  await clickField(page, 1316);
+  await page.waitForTimeout(900);
+  expect(await woundAt(page)).toBeNull();
+});
+
 for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [768, 1024], [390, 844]] as const) {
   test(`no digit lies on the words at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });

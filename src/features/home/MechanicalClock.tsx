@@ -82,9 +82,10 @@ export const MechanicalClock = () => (
 
     {/* a drafting note on the train: real figures from gears.ts */}
     <svg className="clock__notes" viewBox="0 0 1000 1000" aria-hidden="true">
-      <path d={`M${NOTE.x} ${NOTE.y}V1004H420`} className="note__line" />
       <circle cx={NOTE.x} cy={NOTE.y} r={5} className="note__dot" />
       <text x={NOTE.x + 14} y={992} className="note__text">{`${GEARS.map((g) => g.teeth).join(":")} TRAIN · ${NOTE.teeth}T · ${NOTE.period} S/REV`}</text>
+      {/* after the words, so their dark edge can't paint over it */}
+      <path d={`M${NOTE.x} ${NOTE.y}V1004H420`} className="note__line" />
     </svg>
 
     <ClockHands />
