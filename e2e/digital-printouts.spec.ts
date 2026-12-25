@@ -1,5 +1,5 @@
 // /digital-printouts/: content in the HTML, the fallbacks, the viewer, and the 3D kept to this section.
-import { expect, test, type Page } from "@playwright/test";
+import { chromium, expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import data from "../src/lib/content/data/digital-printouts.json" with { type: "json" };
 
@@ -280,12 +280,12 @@ test("a still of the camera stands in until the live one is ready, and losing th
   await expect(page.locator("html")).toHaveAttribute("data-tier", "full");
 });
 
-for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844]] as const)
+for (const [width, height] of [[1440, 900], [2560, 1440], [1280, 720], [768, 1024], [390, 844]] as const)
   test(`the hero's paper disc keeps clear of the words at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(URL);
     await settle(page);
-    const { size, met } = await page.evaluate(() => {
+    const { size, tall, met } = await page.evaluate(() => {
       const stage = document.querySelector<HTMLElement>(".stage")!, s = stage.getBoundingClientRect(), d = getComputedStyle(stage, "::before");
       const w = parseFloat(d.width) || 0, h = parseFloat(d.height) || 0, k = parseFloat(d.scale) || 1;
       const [tx = 0, ty = 0] = d.translate.split(" ").map((v, i) => (v.endsWith("%") ? (parseFloat(v) / 100) * (i ? h : w) : parseFloat(v) || 0));
@@ -294,9 +294,10 @@ for (const [width, height] of [[1440, 900], [1280, 720], [768, 1024], [390, 844]
         const b = document.querySelector(q)!.getBoundingClientRect();
         return b.width > 0 && x - rx < b.right && x + rx > b.left && y - ry < b.bottom && y + ry > b.top;
       });
-      return { size: w, met };
+      return { size: w, tall: s.height, met };
     });
     expect(size).toBeGreaterThan(100);
+    expect(size / tall).toBeGreaterThan(0.65); // it grows with the camera on a large screen
     expect(met).toEqual([]);
     await expect(page.locator(".hero .part--float")).toHaveCount(0);
     await expect(page.locator(".shashin")).toHaveAttribute("aria-hidden", "true");
@@ -375,6 +376,21 @@ test("reduced motion: flash changes the theme with no dolly zoom", async ({ page
   expect(await page.locator(".hero").evaluate((e) => getComputedStyle(e).getPropertyValue("--k") || "1")).toBe("1");
 });
 
+const offTheFloor = (page: Page) => page.evaluate(() => {
+  const q = document.querySelector<HTMLElement>(".quote")!;
+  const d = getComputedStyle(q, "::before"), b = q.getBoundingClientRect();
+  if (d.content === "none") return ["no floor"];
+  const top = b.top + parseFloat(d.top), left = b.left + parseFloat(d.left), right = b.right - parseFloat(d.right);
+  const met = [...document.querySelectorAll(".index__link, .hero__lede, .hero__title")]
+    .filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > top && r.right > left && r.left < right; })
+    .map((e) => e.textContent!);
+  if (b.top < top || b.left < left || b.right > right) met.push("quote off the floor");
+  // the button: clear of the floor, or standing on it with green showing above
+  const r = document.querySelector(".hero__copy .btn")!.getBoundingClientRect();
+  if (r.right > left && r.left < right && r.bottom > top && !(r.top >= top + 14 && r.left >= left && r.right <= right)) met.push(`button ${Math.round(r.top - top)}px below the edge`);
+  return met;
+});
+
 for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768], [390, 844], [1280, 1200], [1200, 1920]] as const)
   test(`light mode: no words cross the floor's edge at ${width}x${height}`, async ({ page }) => {
     await page.setViewportSize({ width, height });
@@ -382,19 +398,35 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1200, 860], [1024, 768
     await page.goto(URL);
     await settle(page);
     if (width <= 820) return expect(page.locator(".quote")).toBeHidden(); // a phone has no quote, so no floor
-    const met = await page.evaluate(() => {
-      const q = document.querySelector<HTMLElement>(".quote")!;
-      const d = getComputedStyle(q, "::before"), b = q.getBoundingClientRect();
-      if (d.content === "none") return ["no floor"];
-      const top = b.top + parseFloat(d.top), left = b.left + parseFloat(d.left), right = b.right - parseFloat(d.right);
-      const met = [...document.querySelectorAll(".index__link, .hero__lede, .hero__title")]
-        .filter((e) => { const r = e.getBoundingClientRect(); return r.bottom > top && r.right > left && r.left < right; })
-        .map((e) => e.textContent!);
-      if (b.top < top || b.left < left || b.right > right) met.push("quote off the floor");
-      // the button: clear of the floor, or standing on it with green showing above
-      const r = document.querySelector(".hero__copy .btn")!.getBoundingClientRect();
-      if (r.right > left && r.left < right && r.bottom > top && !(r.top >= top + 14 && r.left >= left && r.right <= right)) met.push(`button ${Math.round(r.top - top)}px below the edge`);
-      return met;
-    });
-    expect(met).toEqual([]);
+    expect(await offTheFloor(page)).toEqual([]);
   });
+
+// the quote is in rem, so large browser text lifts the floor under the roll list
+test("light mode, large browser text: no words cross the floor's edge at 1920x1080", async ({ baseURL }) => {
+  // media queries follow the browser's default size, not a root font size set on the page
+  const browser = await chromium.launch({ args: ["--disable-features=", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--blink-settings=defaultFontSize=24"] });
+  const page = await browser.newPage({ baseURL, viewport: { width: 1920, height: 1080 } });
+  await page.addInitScript(() => localStorage.setItem("photo-theme", "light"));
+  await page.goto(URL);
+  await settle(page);
+  expect(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize)).toBe("24px");
+  expect(await offTheFloor(page)).toEqual([]);
+  await browser.close();
+});
+
+test("light mode: the f-number stays in the bar's ink while it changes", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("photo-theme", "light"));
+  await page.goto(URL);
+  await settle(page);
+  await expect(page.locator("[data-fstop]")).toHaveText("f/4");
+  await page.evaluate(() => {
+    const seen = new Set<string>(), el = document.querySelector(".lcd__f")!;
+    const look = () => { seen.add(getComputedStyle(el).color); requestAnimationFrame(look); };
+    look();
+    Object.assign(window, { __inks: seen });
+  });
+  await page.evaluate(() => window.scrollTo(0, document.querySelector<HTMLElement>(".chapter")!.offsetTop + 10));
+  await expect(page.locator("[data-fstop]")).toHaveText("f/1.4");
+  await page.waitForTimeout(200);
+  expect(await page.evaluate(() => [...(window as unknown as { __inks: Set<string> }).__inks])).toEqual(["rgb(19, 22, 22)"]);
+});

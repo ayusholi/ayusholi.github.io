@@ -99,7 +99,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { lean.x = (e.clientX / innerWidth) * 2 - 1; lean.y = (e.clientY / innerHeight) * 2 - 1; } };
   if (!still) addEventListener("pointermove", onMove, { passive: true });
 
-  /** Values that ease toward their targets, whatever the frame rate; the first call (and the still tier) lands at once. */
+  /** Values on their way to their targets (eased here, or driven at one speed below), whatever the frame rate; the first call (and the still tier) lands at once. */
   const eased: Record<string, number> = still ? {} : { head: 0 }; // the flash starts folded, as in the still picture
   let dt = 0, gap = 0; // seconds since the last frame; gap is uncapped, so a servo keeps its speed on a slow GPU
   const ease = (k: string, to: number, rate: number) => {

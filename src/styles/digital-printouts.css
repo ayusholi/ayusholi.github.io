@@ -202,8 +202,9 @@ html:not(.js) .quote__ctl { display: none; }
 }
 @keyframes part-turn { to { rotate: 1.5turn; } }
 /* 写真 down the left edge, under the header */
-.shashin { position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--bar-h) + 46px); display: grid; justify-items: center; gap: 22px; opacity: calc(1 - var(--reveal, 0) * 1.6); pointer-events: none; }
+.shashin { position: absolute; z-index: 3; left: var(--gutter); top: calc(var(--bar-h) + 46px); display: grid; justify-items: center; gap: 22px; opacity: calc(1 - var(--dolly, 0) * 2); pointer-events: none; } /* gone before the nearing camera reaches it */
 .shashin .eyebrow { writing-mode: vertical-rl; }
+@media (max-height: 619px) { .shashin { display: none; } } /* the green floor would cut it */
 /* the drawing is wider than the 3D camera and reaches the gutter */
 html:is(:not(.js), [data-tier="2d"]:not(.boot)) .shashin { display: none; }
 
@@ -230,7 +231,8 @@ html:is(:not(.js), [data-tier="2d"]:not(.boot)) .shashin { display: none; }
    at least 12px above the floor's edge and the button stands at least 14px inside it, however the quote wraps
    (both modes, so the switch moves nothing). Taller screens keep both columns centred and the floor to its column */
 @media (min-width: 1200px) and (min-height: 860px) and (max-height: 1199px) {
-  :root[data-theme="light"] .quote::before { right: -100vw; }
+  /* full width only up to 16px text: the quote is rem, so larger text lifts the floor under the list */
+  :root[data-theme="light"] .quote::before { right: clamp(-100vw, (1rem - 16px) * 10000 - 100vw, 0px); }
   .hero__left, .hero__copy { align-self: end; }
   .hero__copy { margin-bottom: 96px; }
   .hero__copy .btn { margin-top: 19px; }
@@ -241,7 +243,7 @@ html:is(:not(.js), [data-tier="2d"]:not(.boot)) .shashin { display: none; }
 .stage { --short: max(200px, calc(100svh - 340px)); /* what a short window leaves over the quote and the bar */ aspect-ratio: 640 / 460; width: 100%; max-height: min(70svh, var(--short)); justify-self: center; opacity: calc(1 - var(--reveal, 0) * 1.4); }
 /* the paper disc the camera sits on; --k sizes it */
 .stage::before {
-  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(74%, 520px, 62svh, var(--short)); aspect-ratio: 1;
+  content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: min(74%, max(520px, 48svh), 62svh, var(--short)); aspect-ratio: 1;
   border-radius: 50%; background: #D9D8CF; translate: -34% -56%; scale: var(--k, 1);
 }
 .stage__canvas { position: absolute; inset: -45% -30%; } /* room for the camera to come closer than its box */
@@ -363,8 +365,7 @@ html:not(.js) .lcd { display: none; }
 .lcd__scale { position: relative; height: 14px; border-bottom: 1px solid var(--grey); }
 .lcd__scale i { position: absolute; bottom: 0; width: 1px; height: 6px; background: var(--grey-text); }
 .lcd__scale b { position: absolute; bottom: 1px; left: 0; width: 9px; height: 9px; translate: -50% 0; background: var(--signal); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-.lcd__f { justify-self: end; display: flex; align-items: center; gap: 8px; transition: color var(--t-micro); }
-.lcd__f.is-moving { color: var(--signal); }
+.lcd__f { justify-self: end; display: flex; align-items: center; gap: 8px; }
 .lcd__f [data-fstop] { min-width: calc(5ch + 5 * .14em); } /* room for "f/1.4" and its tracking, so the meter holds still */
 .meter { width: 60px; height: 30px; fill: none; stroke: currentColor; stroke-width: 1; }
 .meter circle { fill: currentColor; stroke: none; }

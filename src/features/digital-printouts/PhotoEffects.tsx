@@ -35,7 +35,7 @@ export const PhotoEffects = () => {
     const stage = $<HTMLElement>(".stage")!, host = stage.querySelector<HTMLElement>(".stage__canvas")!;
     const blades = [...stage.querySelectorAll<SVGPathElement>(".poster__blade")];
     const lock = $<SVGPathElement>("[data-af-lock]")!, vf = $<SVGSVGElement>(".vf__frame")!;
-    const posEl = $<HTMLElement>("[data-pos]")!, fEl = $<HTMLElement>("[data-fstop]")!, fBox = $<HTMLElement>(".lcd__f")!;
+    const posEl = $<HTMLElement>("[data-pos]")!, fEl = $<HTMLElement>("[data-fstop]")!;
     const needle = $<SVGPathElement>(".meter__needle")!, announce = $<HTMLElement>("[data-announce]")!, scale = $<HTMLElement>("[data-scale]");
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const pin = !reduce && matchMedia("(pointer: fine)").matches;
@@ -71,7 +71,7 @@ export const PhotoEffects = () => {
     };
 
     // ---------- readouts ----------
-    let lastF = "", fTimer = 0, lastPos = "", announceTimer = 0;
+    let lastF = "", lastPos = "", announceTimer = 0;
     const setOpen = (t: number) => {
       const f = stopLabel(fAt(t));
       needle.style.rotate = `${needleDeg(t).toFixed(1)}deg`;
@@ -79,9 +79,6 @@ export const PhotoEffects = () => {
       if (lastF) play("detent");
       lastF = f;
       fEl.textContent = f;
-      fBox.classList.add("is-moving");
-      clearTimeout(fTimer);
-      fTimer = window.setTimeout(() => fBox.classList.remove("is-moving"), 300);
     };
     const setPos = (lcd: string, text: string) => {
       if (lcd === lastPos) return;
