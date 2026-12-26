@@ -38,7 +38,7 @@ Each route group in `src/app/` has its own root layout and stylesheet, so styles
 | `(run-and-debug)` | `/run-and-debug/my-journey/` | `styles/portfolio.css` |
 | `(how)` | `/run-and-debug/how-things-works/` (+ `topics/<slug>/`) | Tailwind v4 via `(how)/globals.css` |
 | `(os)` | `/the-terminal/` | `styles/os.css` |
-| `(digital-printouts)` | `/digital-printouts/` (camera-themed photo rolls, three.js camera in the hero) | `styles/digital-printouts.css` |
+| `(digital-printouts)` | `/digital-printouts/` (photo collections, entered from a kintsugi plate; three.js camera on the last screen) | `styles/digital-printouts.css` |
 
 Every root layout and the 404 import `styles/shared.css` before their own stylesheet: the brand orange (`--brand`, `#F15A24`), motion tokens and the cross-document page transition. Archive's theme switch is also a view transition, so it sets a `theme-swap` class to keep the page transition out of it.
 

@@ -67,7 +67,8 @@ async function assertScene(page, home, when) {
     const stage = document.querySelector(".stage");
     return { tier: document.documentElement.dataset.tier, shown: stage?.dataset.shown, assembling: stage?.dataset.assembling !== undefined };
   });
-  if (state.tier !== "full" || (home && (state.shown === undefined || state.assembling)))
+  // the photos page runs no scene until its last screen
+  if (home && (state.tier !== "full" || state.shown === undefined || state.assembling))
     throw new Error(`${page.url()}: the 3D scene is not running ${when} (${JSON.stringify(state)}), so these frame times mean nothing`);
 }
 

@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, test } from "vitest";
 import data from "./data/digital-printouts.json";
-import { validateDigitalPrintouts } from "./digital-printouts";
+import { small, validateDigitalPrintouts } from "./digital-printouts";
 
 const PUBLIC = resolve(__dirname, "../../../public");
 const MAX_BYTES = 900 * 1024;
@@ -37,20 +37,20 @@ describe("digital-printouts.json", () => {
 
   test("rejects a frame without alt text", () => {
     const bad = structuredClone(data);
-    if (!bad.rolls[0]) bad.rolls.push({ id: "x", title: "x", opener: { frame: 1 }, frames: [{ src: "/images/x.jpg", alt: "a", width: 1, height: 1 }] });
+    if (!bad.rolls[0]) bad.rolls.push({ id: "x", title: "x", caption: "x", mark: "koi", cover: { frame: 1 }, frames: [{ src: "/images/x.jpg", alt: "a", width: 1, height: 1 }] });
     bad.rolls[0]!.frames[0]!.alt = "  ";
     expect(() => validateDigitalPrintouts(bad)).toThrow();
   });
 
   test("rejects duplicate roll ids and non-local sources", () => {
-    const roll = { id: "a", title: "A", frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
+    const roll = { id: "a", title: "A", mark: "koi", cover: { frame: 1 }, frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
     expect(() => validateDigitalPrintouts({ ...data, rolls: [roll, roll] })).toThrow(/duplicate roll id/);
     expect(() => validateDigitalPrintouts({ ...data, rolls: [{ ...roll, frames: [{ ...roll.frames[0], src: "https://x.com/a.jpg" }] }] })).toThrow();
   });
 
-  test("rejects an opener that isn't on the roll", () => {
-    const roll = { id: "a", title: "A", opener: { frame: 2 }, frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
-    expect(() => validateDigitalPrintouts({ ...data, rolls: [roll] })).toThrow(/opens on frame 2 of 1/);
+  test("rejects a cover that isn't on the roll", () => {
+    const roll = { id: "a", title: "A", mark: "koi", cover: { frame: 2 }, frames: [{ src: "/images/a.jpg", alt: "a", width: 1, height: 1 }] };
+    expect(() => validateDigitalPrintouts({ ...data, rolls: [roll] })).toThrow(/has cover frame 2 of 1/);
   });
 
   test.each(frames)("$at exists, matches its size, and is small enough", (f) => {
@@ -62,5 +62,10 @@ describe("digital-printouts.json", () => {
     expect({ width: info!.width, height: info!.height }, `${f.at}: put the real size in digital-printouts.json`).toEqual({ width: f.width, height: f.height });
     // Camera and editor files carry GPS and device data: strip it before publishing.
     if (f.src.startsWith("/images/digital-printouts/")) expect(info!.meta, `${f.at} still has EXIF, XMP or IPTC metadata`).toBe(false);
+    const thumb = resolve(PUBLIC, `.${small(f.src)}`);
+    expect(existsSync(thumb), `${f.at} has no small copy: run node scripts/photos.mjs`).toBe(true);
+    const s = jpeg(readFileSync(thumb))!;
+    expect(s.meta).toBe(false);
+    expect(Math.abs(s.width / s.height - f.width / f.height), `${f.at}: its small copy is a different shape; delete it and run node scripts/photos.mjs`).toBeLessThan(0.01);
   });
 });

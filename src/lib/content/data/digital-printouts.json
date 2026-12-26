@@ -1,20 +1,94 @@
 {
   "hero": {
     "title": "Through the lens",
-    "lede": "Photographs, a roll at a time.",
-    "cover": {
-      "src": "/images/digital-printouts/above-the-valley-02.jpg",
-      "width": 3072,
-      "height": 4096
-    }
+    "lede": "Pick a piece."
   },
+  "quotes": [
+    {
+      "text": "The camera is an instrument that teaches people how to see without a camera.",
+      "by": "Dorothea Lange",
+      "role": "Photographer"
+    },
+    {
+      "text": "If your pictures aren't good enough, you're not close enough.",
+      "by": "Robert Capa",
+      "role": "Photographer"
+    },
+    {
+      "text": "To photograph is to put one's head, one's eye and one's heart on the same axis.",
+      "by": "Henri Cartier-Bresson",
+      "role": "Photographer"
+    },
+    {
+      "text": "You don't take a photograph, you make it.",
+      "by": "Ansel Adams",
+      "role": "Photographer"
+    },
+    {
+      "text": "A photograph is a secret about a secret. The more it tells you the less you know.",
+      "by": "Diane Arbus",
+      "role": "Photographer"
+    },
+    {
+      "text": "To be an artist means never to avert one's eyes.",
+      "by": "Akira Kurosawa",
+      "role": "Filmmaker"
+    },
+    {
+      "text": "If we opened people up, we'd find landscapes.",
+      "by": "Agnès Varda",
+      "role": "Filmmaker"
+    },
+    {
+      "text": "Do not fear mistakes. There are none.",
+      "by": "Miles Davis",
+      "role": "Musician"
+    },
+    {
+      "text": "An artist's duty, as far as I'm concerned, is to reflect the times.",
+      "by": "Nina Simone",
+      "role": "Musician"
+    },
+    {
+      "text": "Colour is my day-long obsession, joy and torment.",
+      "by": "Claude Monet",
+      "role": "Painter"
+    },
+    {
+      "text": "Feet, what do I need you for when I have wings to fly?",
+      "by": "Frida Kahlo",
+      "role": "Painter"
+    },
+    {
+      "text": "You can't use up creativity. The more you use, the more you have.",
+      "by": "Maya Angelou",
+      "role": "Poet"
+    },
+    {
+      "text": "Darkness cannot drive out darkness; only light can do that.",
+      "by": "Martin Luther King Jr.",
+      "role": "Leader"
+    },
+    {
+      "text": "Mind precedes all things; they are led by mind, made by mind.",
+      "by": "The Buddha",
+      "role": "Dhammapada, verse 1"
+    }
+  ],
   "empty": "The film's still in the camera. Nothing developed yet.",
-  "closing": "End of the film. Rewind, or head back home.",
+  "camera": {
+    "title": "The camera",
+    "text": "Fujifilm X-E3, 35mm f/1.4. Its flash turns the lights on."
+  },
   "rolls": [
     {
       "id": "after-dark",
       "title": "After dark",
-      "opener": { "frame": 10 },
+      "caption": "Buses, neon and lit windows, once the offices have emptied.",
+      "mark": "lantern",
+      "cover": {
+        "frame": 14
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/after-dark-01.jpg",
@@ -93,13 +167,35 @@
           "alt": "A dim poster in a dark station reading \"See what they can't?\".",
           "width": 2400,
           "height": 1800
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-14.jpg",
+          "alt": "The lit sign and steps of the Regent Street Cinema at night, framed by two red buses.",
+          "width": 2400,
+          "height": 1603
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-15.jpg",
+          "alt": "People in video-game costumes crowded together at night, one in a red and white mushroom hat.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/after-dark-16.jpg",
+          "alt": "A guard in a Santa hat looking into a bright sportswear shop from its dark doorway.",
+          "width": 1603,
+          "height": 2400
         }
       ]
     },
     {
       "id": "above-the-valley",
       "title": "Above the valley",
-      "opener": { "frame": 1 },
+      "caption": "The Himalaya at last light.",
+      "mark": "dragon",
+      "cover": {
+        "frame": 1
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/above-the-valley-01.jpg",
@@ -166,7 +262,11 @@
     {
       "id": "towers-in-blue",
       "title": "Towers in blue",
-      "opener": { "frame": 11 },
+      "caption": "Skylines and cranes, mostly at dusk.",
+      "mark": "fan",
+      "cover": {
+        "frame": 14
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/towers-in-blue-01.jpg",
@@ -223,24 +323,6 @@
           "height": 2400
         },
         {
-          "src": "/images/digital-printouts/towers-in-blue-10.jpg",
-          "alt": "The Canary Wharf skyline across the river on a bright day with scattered clouds.",
-          "width": 2400,
-          "height": 1800
-        },
-        {
-          "src": "/images/digital-printouts/towers-in-blue-11.jpg",
-          "alt": "Across the river on a clear evening, a row of towers on the far bank.",
-          "width": 2400,
-          "height": 1800
-        },
-        {
-          "src": "/images/digital-printouts/towers-in-blue-12.jpg",
-          "alt": "White-framed: a white yacht moored below glass towers on still grey water.",
-          "width": 1822,
-          "height": 2400
-        },
-        {
           "src": "/images/digital-printouts/towers-in-blue-13.jpg",
           "alt": "White-framed: red brick and glass towers framing a tall block, a tiled sculpture in front.",
           "width": 1891,
@@ -263,13 +345,29 @@
           "alt": "A modern block of flats behind trees and a hedge on an overcast spring day.",
           "width": 2400,
           "height": 1710
+        },
+        {
+          "src": "/images/digital-printouts/towers-in-blue-17.jpg",
+          "alt": "The Canary Wharf skyline lit up at dusk, the twin domes of Greenwich glowing in front.",
+          "width": 1776,
+          "height": 887
+        },
+        {
+          "src": "/images/digital-printouts/towers-in-blue-18.jpg",
+          "alt": "A soft, blurred skyline of glass towers under heavy cream-coloured cloud.",
+          "width": 2400,
+          "height": 1603
         }
       ]
     },
     {
       "id": "glass-and-stone",
       "title": "Glass and stone",
-      "opener": { "frame": 1, "focus": "50% 62%" },
+      "caption": "London's older streets, and the people crossing them.",
+      "mark": "bowl",
+      "cover": {
+        "frame": 3
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/glass-and-stone-01.jpg",
@@ -300,13 +398,29 @@
           "alt": "The glass roof and arched brick hall of Liverpool Street station, travellers below.",
           "width": 1800,
           "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/glass-and-stone-06.jpg",
+          "alt": "A stone building at dusk: a man in black in a lit doorway, a blurred walker, a family resting on the step.",
+          "width": 2400,
+          "height": 1603
+        },
+        {
+          "src": "/images/digital-printouts/glass-and-stone-07.jpg",
+          "alt": "People passing a white-tiled restaurant front at dusk, blurred, one man standing still.",
+          "width": 1776,
+          "height": 1184
         }
       ]
     },
     {
       "id": "long-evenings",
       "title": "Long evenings",
-      "opener": { "frame": 8 },
+      "caption": "Clouds, contrails and one branch of blossom.",
+      "mark": "blossom",
+      "cover": {
+        "frame": 10
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/long-evenings-01.jpg",
@@ -391,7 +505,11 @@
     {
       "id": "red-light-late",
       "title": "Red light, late",
-      "opener": { "frame": 3, "focus": "50% 78%" },
+      "caption": "Bars, signs and ceilings, nearly all of them red.",
+      "mark": "sun",
+      "cover": {
+        "frame": 5
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/red-light-late-01.jpg",
@@ -469,8 +587,12 @@
     },
     {
       "id": "quiet-rooms",
-      "title": "Old cameras, quiet rooms",
-      "opener": { "frame": 2, "focus": "50% 40%" },
+      "title": "Quiet rooms",
+      "caption": "Old cameras, bookshelves and a plant under a lamp.",
+      "mark": "teapot",
+      "cover": {
+        "frame": 8
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/quiet-rooms-01.jpg",
@@ -531,13 +653,29 @@
           "alt": "White-framed: a twisting streak of rainbow-coloured light against black.",
           "width": 1822,
           "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/quiet-rooms-11.jpg",
+          "alt": "Tall bookshop shelves packed with paperbacks, reflections across the window.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/quiet-rooms-12.jpg",
+          "alt": "Bookshelves running away from the camera beside a dark wooden door.",
+          "width": 1184,
+          "height": 1776
         }
       ]
     },
     {
       "id": "bells-and-butter-lamps",
       "title": "Bells and butter lamps",
-      "opener": { "frame": 6 },
+      "caption": "Temples, stupas, and the monkeys who live there.",
+      "mark": "temple",
+      "cover": {
+        "frame": 4
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/bells-and-butter-lamps-01.jpg",
@@ -610,7 +748,11 @@
     {
       "id": "chrome-and-paint",
       "title": "Chrome and paint",
-      "opener": { "frame": 1, "focus": "50% 45%" },
+      "caption": "Cars, mostly. And three people in masks.",
+      "mark": "weave",
+      "cover": {
+        "frame": 1
+      },
       "frames": [
         {
           "src": "/images/digital-printouts/chrome-and-paint-01.jpg",
@@ -643,78 +785,202 @@
           "height": 1920
         }
       ]
-    }
-  ],
-  "quotes": [
-    {
-      "text": "The camera is an instrument that teaches people how to see without a camera.",
-      "by": "Dorothea Lange",
-      "role": "Photographer"
     },
     {
-      "text": "If your pictures aren't good enough, you're not close enough.",
-      "by": "Robert Capa",
-      "role": "Photographer"
+      "id": "by-the-water",
+      "title": "By the water",
+      "caption": "Swans, boats and the river.",
+      "mark": "koi",
+      "cover": {
+        "frame": 1
+      },
+      "frames": [
+        {
+          "src": "/images/digital-printouts/by-the-water-01.jpg",
+          "alt": "Two white swans, necks crossed, on dark rippled water.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/by-the-water-02.jpg",
+          "alt": "A red wheel and coiled ropes on the deck of a moored boat, an old warehouse across the dock.",
+          "width": 2400,
+          "height": 1800
+        },
+        {
+          "src": "/images/digital-printouts/by-the-water-03.jpg",
+          "alt": "City towers at night across the river, their lights drawn out in long reflections.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/towers-in-blue-10.jpg",
+          "alt": "The Canary Wharf skyline across the river on a bright day with scattered clouds.",
+          "width": 2400,
+          "height": 1800
+        },
+        {
+          "src": "/images/digital-printouts/towers-in-blue-11.jpg",
+          "alt": "Across the river on a clear evening, a row of towers on the far bank.",
+          "width": 2400,
+          "height": 1800
+        },
+        {
+          "src": "/images/digital-printouts/towers-in-blue-12.jpg",
+          "alt": "White-framed: a white yacht moored below glass towers on still grey water.",
+          "width": 1822,
+          "height": 2400
+        }
+      ]
     },
     {
-      "text": "To photograph is to put one's head, one's eye and one's heart on the same axis.",
-      "by": "Henri Cartier-Bresson",
-      "role": "Photographer"
+      "id": "december-windows",
+      "title": "December windows",
+      "caption": "Shopfronts, fairground lights and one Santa made of bricks.",
+      "mark": "kimono",
+      "cover": {
+        "frame": 3
+      },
+      "frames": [
+        {
+          "src": "/images/digital-printouts/december-windows-01.jpg",
+          "alt": "A carousel at night, its horses galloping past rows of golden bulbs.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-02.jpg",
+          "alt": "A shop window dressed for Christmas: wicker bells, cake tins and a crate of red tulips.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-03.jpg",
+          "alt": "A dark checked coat hung against a bright red shop window, a toy cat asleep on a chair below.",
+          "width": 2400,
+          "height": 1603
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-04.jpg",
+          "alt": "A wooden Christmas stall strung with lights, glowing alone on a dark square.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-05.jpg",
+          "alt": "A restaurant table laid for dinner, seen through a window hung with fairy lights.",
+          "width": 2400,
+          "height": 1603
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-06.jpg",
+          "alt": "A giant toy-brick Santa in a shop window under strings of paper stars.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-07.jpg",
+          "alt": "Bottles on a bar shelf, blurred into orange, green and gold.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-08.jpg",
+          "alt": "A bar's shelves of bottles seen from the dark street outside.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-09.jpg",
+          "alt": "A row of waving royal figurines and Underground mugs in a souvenir shop window.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-10.jpg",
+          "alt": "A small restaurant at night, red awning and garlands, two people at a table inside.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-11.jpg",
+          "alt": "A closed shop glowing amber, tables of small goods under strip lights.",
+          "width": 1800,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-12.jpg",
+          "alt": "Neon signs in a dark bar window reading \"Merry Christmas\" and \"Cocktails\".",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-13.jpg",
+          "alt": "Wicker baskets and lace on a gift-wrapped table in a warm shop window.",
+          "width": 1603,
+          "height": 2400
+        },
+        {
+          "src": "/images/digital-printouts/december-windows-14.jpg",
+          "alt": "A figure in silhouette passing a yellow neon sign reading \"Margaritas and beers\".",
+          "width": 1184,
+          "height": 1776
+        }
+      ]
     },
     {
-      "text": "You don't take a photograph, you make it.",
-      "by": "Ansel Adams",
-      "role": "Photographer"
-    },
-    {
-      "text": "A photograph is a secret about a secret. The more it tells you the less you know.",
-      "by": "Diane Arbus",
-      "role": "Photographer"
-    },
-    {
-      "text": "To be an artist means never to avert one's eyes.",
-      "by": "Akira Kurosawa",
-      "role": "Filmmaker"
-    },
-    {
-      "text": "If we opened people up, we'd find landscapes.",
-      "by": "Agnès Varda",
-      "role": "Filmmaker"
-    },
-    {
-      "text": "Do not fear mistakes. There are none.",
-      "by": "Miles Davis",
-      "role": "Musician"
-    },
-    {
-      "text": "An artist's duty, as far as I'm concerned, is to reflect the times.",
-      "by": "Nina Simone",
-      "role": "Musician"
-    },
-    {
-      "text": "Colour is my day-long obsession, joy and torment.",
-      "by": "Claude Monet",
-      "role": "Painter"
-    },
-    {
-      "text": "Feet, what do I need you for when I have wings to fly?",
-      "by": "Frida Kahlo",
-      "role": "Painter"
-    },
-    {
-      "text": "You can't use up creativity. The more you use, the more you have.",
-      "by": "Maya Angelou",
-      "role": "Poet"
-    },
-    {
-      "text": "Darkness cannot drive out darkness; only light can do that.",
-      "by": "Martin Luther King Jr.",
-      "role": "Leader"
-    },
-    {
-      "text": "Mind precedes all things; they are led by mind, made by mind.",
-      "by": "The Buddha",
-      "role": "Dhammapada, verse 1"
+      "id": "moon-over-greenwich",
+      "title": "Moon over Greenwich",
+      "caption": "One clear evening, from the station to the park.",
+      "mark": "chrysanthemum",
+      "cover": {
+        "frame": 1,
+        "focus": "50% 72%"
+      },
+      "frames": [
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-01.jpg",
+          "alt": "The moon resting just above the head of a statue, in a teal evening sky.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-02.jpg",
+          "alt": "A small domed cupola on a brick pediment, catching the last sun.",
+          "width": 1776,
+          "height": 1184
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-03.jpg",
+          "alt": "The moon over bare trees and rooftops, a streak of pink cloud above.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-04.jpg",
+          "alt": "The moon above a station platform's dark canopy in a clear blue sky.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-05.jpg",
+          "alt": "A stone church tower with a clock and a golden weathervane at dusk.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-06.jpg",
+          "alt": "A red time ball and weathervane on an observatory roof against a deep blue sky.",
+          "width": 1184,
+          "height": 1776
+        },
+        {
+          "src": "/images/digital-printouts/moon-over-greenwich-07.jpg",
+          "alt": "A single aeroplane, tiny, in an empty blue sky.",
+          "width": 1184,
+          "height": 1776
+        }
+      ]
     }
   ]
 }

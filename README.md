@@ -102,7 +102,7 @@ Content is JSON in `src/lib/content/data/`; components only lay it out.
 | `journey.json` | `/run-and-debug/my-journey/` |
 | `topics.json`, `collections.json` | the How Things Work catalogue (validated at build) |
 | `quotes.json` | the watch's daily film quote |
-| `digital-printouts.json` | `/digital-printouts/`: the hero cover, the quotes under the camera, and the rolls and their frames (validated by tests) |
+| `digital-printouts.json` | `/digital-printouts/`: the collections (`rolls`) and their photos (`frames`), and the camera screen's words and quotes (validated by tests) |
 
 In `archive.json` and `journey.json`, `*word*` marks emphasis; HTML is not interpreted.
 Page titles and meta descriptions are still in each `app/` layout, and simulation
@@ -113,28 +113,28 @@ Whatever goes into the build is public, so never put private fields in them.
 
 ## Adding photos
 
-The hero shows `public/images/assets/camera-still.webp` until the live 3D camera is ready. After changing the model
+The page's last screen shows `public/images/assets/camera-still.webp` until the live 3D camera is ready, and for good without WebGL. After changing the model
 (`features/digital-printouts/scene/xe3.ts`, or its light in `features/home/scene/studio.ts`), take it again: `npm run build && npm run preview`, then
 `node scripts/camera-still.mjs`.
 
-Photos live in `public/images/digital-printouts/` and are listed, roll by roll, in
-`src/lib/content/data/digital-printouts.json`. Each roll is one film strip on the page.
-Rolls are collections of one kind of picture (mountains, skies, night streets...), shown in the order listed, by title only: no dates or counts on the page.
+Photos live in `public/images/digital-printouts/` and are listed, collection by collection (`rolls`), in
+`src/lib/content/data/digital-printouts.json`. Each collection is one piece of the plate in the hero, and one wall of photos.
+Collections hold one kind of picture (mountains, skies, night streets...), in the order listed, by title only: no dates or counts on the page.
+Camera originals stay out of git: `public/images/New photoshoots/` is ignored, as some of them carry GPS.
 
 1. Export a web copy: JPEG, about 2400 px on the long edge, under 900 KB,
    with all metadata removed. Camera files carry EXIF, and that can include where
    the photo was taken. Use lowercase file names with no spaces.
 2. Put the file in `public/images/digital-printouts/`.
-3. Add a frame to a roll (or add a roll) in `digital-printouts.json`. A roll's `opener` picks the frame that
-   fills the screen first, counting from 1, and optionally the crop's centre (`"focus": "50% 20%"`):
+3. Add it to a collection's `frames` in `digital-printouts.json`:
    `{ "src": "/images/digital-printouts/name.jpg", "alt": "What the photo shows", "width": 2400, "height": 1600 }`.
-   You can add an optional `caption` to a frame or a roll. Rolls appear in the order listed.
-4. Run `npm test`. It fails, naming the frame, if a file is missing, the alt
+   You can add an optional `caption` to a photo or a collection. A new collection also needs a `mark` (its drawing, from
+   `features/digital-printouts/marks.ts`) and a `cover`: the photo on its piece of the plate, counting from 1, and optionally
+   the crop's centre (`"focus": "50% 20%"`). The plate breaks into as many pieces as there are collections.
+4. Run `node scripts/photos.mjs`. It makes the small copies the plate and the walls show.
+5. Run `npm test`. It fails, naming the photo, if a file or its small copy is missing, the alt
    text is empty, the size in the JSON doesn't match the file, the file is over
    900 KB, or the file still has EXIF, XMP or IPTC metadata.
-
-The f-stops and edge markings on the page are decoration, labelled illustrative.
-They are not the photos' real settings.
 
 ## Adding a topic
 

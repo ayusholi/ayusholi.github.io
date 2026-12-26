@@ -1,13 +1,13 @@
 // Renders the X-E3 (xe3.ts) under one even light and moves it: the scroll's pose, a lean toward
 // the pointer, dials and a flash head that move like servos, and the switch's dolly zoom. The rest eases
-// toward its target, and nothing is drawn once it has settled or while the hero is off screen.
+// toward its target, and nothing is drawn once it has settled or while the camera is off screen.
 import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
 import { QualityMonitor, type Tier } from "@/features/home/tier";
-import { discScale, heroFov, holdSize, REST_FOV, type HeroPose } from "../stage";
+import { discScale, holdSize, lensFov, REST_FOV, type CameraPose } from "../stage";
 import { studio } from "@/features/home/scene/studio";
 import { EVS, SPEEDS, buildCamera } from "./xe3";
 
-type Opts = { tier: Tier; pinned: boolean; pose: () => HeroPose; onReady: (t: Tier) => void; onFail: (lost?: boolean) => void; onFlash: () => void };
+type Opts = { tier: Tier; pinned: boolean; pose: () => CameraPose; onReady: (t: Tier) => void; onFail: (lost?: boolean) => void; onFlash: () => void };
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const MARKER = "photo-camera"; // e2e: proves this chunk never reaches other sections
@@ -24,7 +24,7 @@ const SPEED = { dial: 1000 / 60, hinge: 1000 / 140 }; // servos: a dial step in 
 
 export async function mountCamera(host: HTMLElement, o: Opts) {
   const tier = o.tier;
-  const hero = host.closest(".hero") as HTMLElement;
+  const section = host.closest(".camera") as HTMLElement;
   const renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
   // the error check waits for each shader in turn (2 s of blocked page); without it they build side by side
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production";
@@ -65,7 +65,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     if (!W || !H) return;
     renderer.setPixelRatio(Math.min(devicePixelRatio, sharp, Math.sqrt(4e6 / (W * H))));
     renderer.setSize(W, H, false);
-    // the canvas is larger than the stage so the camera isn't cropped as it nears; the stage still sets the framing
+    // the canvas is larger than the stage so the camera isn't cropped as it turns; the stage still sets the framing
     const { clientWidth: SW, clientHeight: SH } = host.parentElement!;
     camera.aspect = SW / SH;
     camera.setViewOffset(SW, SH, (SW - W) / 2, (SH - H) / 2, W, H);
@@ -115,9 +115,9 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
 
   const pose = () => {
     const p = o.pose(), t = performance.now() - flashAt;
-    const dolly = ease("dolly", p.dolly, HERTZ.scroll), focus = ease("focus", p.focus, HERTZ.scroll), open = ease("open", p.open, HERTZ.scroll);
-    w.root.rotation.y = deg(ease("yaw", p.yaw + lean.x * 6 * (1 - p.dolly), HERTZ.turn)); // toward the words on the right, then square to you
-    w.root.rotation.x = deg(ease("tilt", (17 + lean.y * 4) * (1 - p.dolly), HERTZ.turn)); // from above, so the dials show
+    const focus = ease("focus", p.focus, HERTZ.scroll), open = ease("open", p.open, HERTZ.scroll);
+    w.root.rotation.y = deg(ease("yaw", p.yaw + lean.x * 6, HERTZ.turn)); // toward the words on the right
+    w.root.rotation.x = deg(ease("tilt", 17 + lean.y * 4, HERTZ.turn)); // from above, so the dials show
     w.focusRing.rotation.y = focus * Math.PI * 0.9;
     w.apRing.rotation.y = w.apGrip.rotation.y = -open * Math.PI * 0.35;
     w.setIris(open);
@@ -132,16 +132,14 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     const glow = still || t < FIRE ? 0 : Math.max(0, 1 - (t - FIRE) / 380);
     w.diffuser.emissiveIntensity = glow * 5;
     w.flashLight.intensity = glow * 60;
-    // dolly in on the lens until it fills the frame, widening as it goes; the switch is a dolly zoom on top.
-    // The held plane (the glass, 2.3 forward, by the end) keeps its size, and the camera stays out of the glass
-    const fov = still ? REST_FOV : heroFov(dolly, t, flashFov);
+    // the switch is a dolly zoom: the lens widens as the camera comes in, so the body keeps its size
+    const fov = still ? REST_FOV : lensFov(t, flashFov);
     if (fov !== camera.fov) {
       camera.fov = fov; camera.updateProjectionMatrix();
-      hero.style.setProperty("--k", discScale(fov).toFixed(4)); // the disc and the ceiling warp with the lens
+      section.style.setProperty("--k", discScale(fov).toFixed(4)); // the disc warps with the lens
     }
-    const d = dist * (1 - 0.72 * dolly) + 2.3 * dolly; // where the camera would stand at 30°
-    camera.position.set(0, 0.4 * (1 - dolly), Math.max(holdSize(d, 1 + 1.3 * dolly, fov), 2.7));
-    camera.lookAt(0, 0.2 * (1 - dolly), 0); // ends dead on the lens, where the iris opens
+    camera.position.set(0, 0.4, holdSize(dist, 1, fov));
+    camera.lookAt(0, 0.2, 0);
     return `${fov.toFixed(3)}:${Object.values(eased).map((v) => v.toFixed(4)).join()}:${glow.toFixed(2)}:${w.release.position.y}`;
   };
   const releaseY = w.release.position.y;
@@ -165,7 +163,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const onVis = () => (document.hidden ? stop() : start());
   document.addEventListener("visibilitychange", onVis);
   const io = new IntersectionObserver(([en]) => { visible = !!en?.isIntersecting; if (visible) start(); else stop(); });
-  io.observe(hero);
+  io.observe(section);
 
   try {
     pose();
@@ -182,7 +180,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     io.disconnect(); ro.disconnect();
     removeEventListener("pointermove", onMove);
     release(scene);
-    hero.style.removeProperty("--k");
+    section.style.removeProperty("--k");
     w.waves.dispose(); w.disposeIris(); env.dispose(); pmrem.dispose(); renderer.dispose(); canvas.remove();
   }
   return {
@@ -190,7 +188,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     /** Fire the flash: the head flips up, then the diffuser and a burst of light, fading over a third of a second. */
     flash() {
       const now = performance.now();
-      flashFov = heroFov(eased.dolly ?? 0, now - flashAt, flashFov); // not camera.fov: stale if the loop stopped mid-switch
+      flashFov = lensFov(now - flashAt, flashFov); // not camera.fov: stale if the loop stopped mid-switch
       flashAt = now; key = "";
     },
   };

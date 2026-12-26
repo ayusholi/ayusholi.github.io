@@ -1,29 +1,17 @@
 import { expect, test } from "vitest";
-import { discScale, heroFov, heroPose, holdSize, SWITCH_MS } from "./stage";
+import { cameraPose, discScale, holdSize, lensFov, SWITCH_MS } from "./stage";
 
-test("the hero starts turned away and closed, and ends facing you, open, through the lens", () => {
-  expect(heroPose(0)).toEqual({ yaw: 28, dolly: 0, focus: 0, open: 0, reveal: 0 });
-  expect(heroPose(1)).toEqual({ yaw: 0, dolly: 1, focus: 1, open: 1, reveal: 1 });
-  expect(heroPose(-1)).toEqual(heroPose(0));
+test("the camera turns to its resting pose as its screen comes up, one way only", () => {
+  expect(cameraPose(-1)).toEqual({ yaw: 78, focus: 0, open: 0 });
+  expect(cameraPose(1)).toEqual({ yaw: 28, focus: 1, open: 0.55 });
+  for (let i = 1; i <= 50; i++) expect(cameraPose(i / 50).yaw).toBeLessThanOrEqual(cameraPose((i - 1) / 50).yaw);
 });
-
-test("every channel moves one way only, so scrolling back reverses it", () => {
-  let prev = heroPose(0);
-  for (let i = 1; i <= 100; i++) {
-    const cur = heroPose(i / 100);
-    expect(cur.yaw).toBeLessThanOrEqual(prev.yaw);
-    for (const k of ["dolly", "focus", "open", "reveal"] as const) expect(cur[k]).toBeGreaterThanOrEqual(prev[k]);
-    prev = cur;
-  }
-});
-
 test("the lens rests at 30°, widens for the switch, and comes back", () => {
-  expect(heroFov(0, Infinity)).toBe(30);
-  expect(heroFov(0, 0)).toBeCloseTo(30);
-  expect(heroFov(0, SWITCH_MS / 2)).toBeCloseTo(82);
-  expect(heroFov(0, SWITCH_MS)).toBeCloseTo(30);
-  expect(heroFov(1, SWITCH_MS / 2)).toBeCloseTo(50); // through the lens: no switch, it would clip
-  expect(heroFov(0, 0, 70)).toBeCloseTo(70); // pressed again half way: carries on from there
+  expect(lensFov(Infinity)).toBe(30);
+  expect(lensFov(0)).toBeCloseTo(30);
+  expect(lensFov(SWITCH_MS / 2)).toBeCloseTo(82);
+  expect(lensFov(SWITCH_MS)).toBeCloseTo(30);
+  expect(lensFov(0, 70)).toBeCloseTo(70); // pressed again half way: carries on from there
 });
 test("the held plane keeps its size", () => {
   const size = (d: number, fov: number) => 1 / ((d - 1) * Math.tan((fov * Math.PI) / 360));

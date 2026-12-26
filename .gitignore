@@ -6,3 +6,5 @@ next-env.d.ts
 test-results/
 playwright-report/
 .DS_Store
+# camera originals: 128 MB, and some carry GPS. Publish copies from public/images/digital-printouts/ instead
+/public/images/New photoshoots/

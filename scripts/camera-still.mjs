@@ -1,18 +1,15 @@
-// Photographs the 3D camera at rest for /digital-printouts/: the picture shown until the live one loads.
-// Run it after changing the model (scene/xe3.ts) or its opening pose: npm run build && npm run preview, then
+// Photographs the 3D camera at rest for /digital-printouts/: the picture shown until the live one is ready, and without WebGL.
+// Run it after changing the model (scene/xe3.ts) or its resting pose: npm run build && npm run preview, then
 //   node scripts/camera-still.mjs
 import { writeFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
 
 const browser = await chromium.launch({ args: ["--use-angle=gl-egl", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-await page.addInitScript(() => {
-  const raf = window.requestAnimationFrame.bind(window);
-  window.requestAnimationFrame = (f) => raf(() => f(0)); // hold the intro at its first frame
-});
 await page.goto("http://localhost:8124/digital-printouts/?tier=full");
-await page.waitForFunction(() => !document.documentElement.classList.contains("boot"));
-await page.waitForTimeout(500);
+await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+await page.waitForFunction(() => document.documentElement.dataset.tier === "full");
+await page.waitForTimeout(2500); // it turns to its resting pose
 const clip = await page.locator(".stage").boundingBox();
 await page.evaluate(() => {
   const s = document.createElement("style");
