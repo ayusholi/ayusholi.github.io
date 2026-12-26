@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { sansMonoClasses, scriptClass } from "@/lib/fonts";
+import { brushClass, sansMonoClasses, scriptClass } from "@/lib/fonts";
 import "@/styles/shared.css";
 import "@/styles/digital-printouts.css";
 
@@ -38,7 +38,7 @@ const BEFORE_PAINT = `(function () {
 
 export default function DigitalPrintoutsLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={`${sansMonoClasses} ${scriptClass}`} suppressHydrationWarning>
+    <html lang="en" className={`${sansMonoClasses} ${scriptClass} ${brushClass}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: BEFORE_PAINT }} />
       </head>

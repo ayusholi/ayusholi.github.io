@@ -1,5 +1,5 @@
 // Gold in the cracks: three strokes, for its shadow, the gold and the light along it.
-import { crack, mend, SEAM } from "./kintsugi";
+import { crack, SEAM } from "./kintsugi";
 
 const Gold = ({ d, className = "" }: { d: string; className?: string }) => (
   <g className={`gold ${className}`}><path d={d} className="gold__under" /><path d={d} /><path d={d} className="gold__lit" /></g>
@@ -17,5 +17,3 @@ export const Seam = ({ seed }: { seed: number }) => {
     </div>
   );
 };
-
-export const Mend = ({ seed }: { seed: number }) => <svg className="mend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><Gold d={mend(seed)} /></svg>;

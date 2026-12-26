@@ -18,8 +18,8 @@ through the whole page, the film parts removed on 26 December should come back i
 2. **Load a film:** a radio per collection, drawn as a canister. The camera shows that collection's cover photo in its lens, and
    "Open this film" goes there through the lens. Works without JS (`:has(:checked)`) and without WebGL (photo laid over the still).
    In 3D the photo sits behind the real iris, which closes and opens on each change.
-3. **Collections:** the canister, then its film pulled out in full rows. The cover photo is mended with gold; the viewer shows it whole.
-4. **Kintsugi:** a gold crack joins each section to the next.
+3. **Collections:** the canister, then its film pulled out in full rows.
+4. **Kintsugi:** a gold crack joins each section to the next. Never on the photos (owner, 26 December).
 5. **Camera parts:** thumb grip, UV filter, soft release, lens cap, rewind crank, lens hood, beside every other title and at the end.
 6. **End of film:** closing words, the quotes, ways home.
 
@@ -32,7 +32,7 @@ through the whole page, the film parts removed on 26 December should come back i
 
 ## Plan
 - [x] `rows.ts`: `shares(ratios, lead)` makes room for the canister in the first row.
-- [x] `kintsugi.ts` + `Kintsugi.tsx`: `crack(seed)`, `mend(seed)`; delete `plate.ts`, `Plate.tsx`.
+- [x] `kintsugi.ts` + `Kintsugi.tsx`: `crack(seed)`; delete `plate.ts`, `Plate.tsx`.
 - [x] `marks.ts`: share its brushes, one dragon for any spine; `painting.ts` + `Scroll.tsx`: the scene.
 - [x] `Canister.tsx`, `CameraParts.tsx`; page template, content (`camera`, `end`), styles.
 - [x] 3D: face the front, photo behind the iris, `load(src)`; still taken again; `PhotoEffects`.

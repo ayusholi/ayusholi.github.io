@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { crack, mend, SEAM } from "./kintsugi";
+import { crack, SEAM } from "./kintsugi";
 
 const points = (d: string) => d.split(/[ML]/).filter(Boolean).map((p) => p.trim().split(" ").map(Number) as [number, number]);
 
@@ -20,15 +20,5 @@ test("no fork runs down on the left, where the titles are", () => {
   for (let seed = 1; seed <= 30; seed++) for (const fork of crack(seed).forks.split("M").filter(Boolean)) {
     const p = points(`M${fork}`);
     if (p[0]![0] < SEAM.w / 2) expect(p.at(-1)![1]).toBeLessThan(p[0]![1]);
-  }
-});
-
-test("a mended photo's cracks all meet, and reach past its edges", () => {
-  const arms = mend(5).split("M").filter(Boolean).map((a) => points(`M${a}`));
-  expect(arms).toHaveLength(5);
-  for (const a of arms) {
-    expect(a[0]).toEqual(arms[0]![0]);
-    const [x, y] = a.at(-1)!;
-    expect(Math.min(x, y) < 0 || Math.max(x, y) > 100).toBe(true);
   }
 });

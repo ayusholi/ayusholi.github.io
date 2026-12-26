@@ -1,5 +1,5 @@
-// Kintsugi: broken things mended with gold. A crack that joins one part of the page to the next, and the
-// cracks across a mended photo. Pure and seeded: the same cracks every build.
+// Kintsugi: broken things mended with gold. A crack that joins one part of the page to the next.
+// Pure and seeded: the same cracks every build.
 import type { Pt } from "./marks";
 
 /** The box a crack is drawn in. The line runs past both ends, so a wider page can show more of it. */
@@ -31,14 +31,4 @@ export function crack(seed: number): { line: string; forks: string } {
     forks += line(fork);
   }
   return { line: line(pts), forks };
-}
-
-/** Five cracks from one blow, in a 100 x 100 box stretched over the photo. */
-export function mend(seed: number): string {
-  const random = rng(seed), hit: Pt = [38 + random() * 24, 40 + random() * 22];
-  const ends: Pt[] = [[-2, 18 + random() * 20], [30 + random() * 14, -2], [102, 22 + random() * 24], [78 + random() * 12, 102], [14 + random() * 16, 102]];
-  return ends.map((e) => line(Array.from({ length: 7 }, (_, i): Pt => {
-    const t = i / 6, off = i % 6 ? 1 : 0;
-    return [hit[0] + (e[0] - hit[0]) * t + off * (random() - 0.5) * 7, hit[1] + (e[1] - hit[1]) * t + off * (random() - 0.5) * 9];
-  }))).join("");
 }

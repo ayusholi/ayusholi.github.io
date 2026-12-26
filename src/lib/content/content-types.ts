@@ -42,7 +42,7 @@ export const RollSchema = z.object({
   caption: z.string().optional(),
   /** Its drawing (features/digital-printouts/marks.ts). */
   mark: MarkSchema,
-  /** The photo the camera's lens shows, mended with gold on the film: its place in the collection (from 1), and where to centre the crop. */
+  /** The photo the camera's lens shows: its place in the collection (from 1), and where to centre the crop. */
   cover: z.object({ frame: z.number().int().min(1), focus: z.string().regex(/^\d+% \d+%$/).optional() }),
   frames: z.array(FrameSchema).min(1),
 });

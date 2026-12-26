@@ -6,7 +6,7 @@
 import type { CSSProperties } from "react";
 import { CameraPart } from "@/features/digital-printouts/CameraParts";
 import { Canister } from "@/features/digital-printouts/Canister";
-import { Mend, Seam } from "@/features/digital-printouts/Kintsugi";
+import { Seam } from "@/features/digital-printouts/Kintsugi";
 import { Mark, MarkSprite } from "@/features/digital-printouts/Marks";
 import { PhotoEffects } from "@/features/digital-printouts/PhotoEffects";
 import { shares } from "@/features/digital-printouts/rows";
@@ -77,7 +77,6 @@ const Collection = ({ roll, i, from }: { roll: Roll; i: number; from: number }) 
               <li className={`frame film ${p.first ? "frame--first" : ""}`} key={f.src} style={{ "--ar": +(f.width / f.height).toFixed(4), "--share": +p.share.toFixed(5), "--n": p.n } as CSSProperties}>
                 <a className="frame__link" href={f.src} data-i={from + k} data-roll={roll.title} data-where={`Photo ${k + 1} of ${roll.frames.length}`} data-caption={f.caption}>
                   <img src={small(f.src)} width={f.width} height={f.height} alt={f.alt} decoding="async" loading="lazy" />
-                  {k === roll.cover.frame - 1 && <Mend seed={i + 1} />}
                 </a>
                 <span className="film__edge" aria-hidden="true"><b>{k + 1}</b><span>{roll.title}</span><span>{k + 1}A</span></span>
               </li>
