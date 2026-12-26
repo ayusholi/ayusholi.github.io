@@ -1,13 +1,10 @@
 // The full-screen viewer: one native <dialog>, opened modal, so the page behind is inert,
 // focus stays inside and Esc closes it. It opens out of the frame you chose through an
 // iris, steps across rolls, and on close hands focus to the frame it last showed.
-import { irisPolygon } from "./optics";
+import { irisClip } from "./optics";
 import { play } from "./sound";
 
 type Opts = { reduce: boolean; onOpen(): void; onClose(frame: HTMLAnchorElement): void };
-
-const iris = (r: number, cx: number, cy: number, R: number) =>
-  `polygon(${irisPolygon(7, r).map(([x, y]) => `${(cx + x * R).toFixed(1)}px ${(cy + y * R).toFixed(1)}px`).join(",")})`;
 
 export function initViewer(o: Opts) {
   const dialog = document.querySelector<HTMLDialogElement>("dialog.viewer")!;
@@ -46,7 +43,7 @@ export function initViewer(o: Opts) {
     // through the lens: the dialog opens as an iris centred on the frame you chose
     const b = links[i]!.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
     const R = Math.hypot(Math.max(cx, innerWidth - cx), Math.max(cy, innerHeight - cy)) * 1.25;
-    dialog.animate([{ clipPath: iris(0.02, cx, cy, R) }, { clipPath: iris(1, cx, cy, R) }], { duration: 620, easing: "cubic-bezier(.2,.8,.3,1)" });
+    dialog.animate([{ clipPath: irisClip(0.02, cx, cy, R) }, { clipPath: irisClip(1, cx, cy, R) }], { duration: 620, easing: "cubic-bezier(.2,.8,.3,1)" });
     img.animate([{ transform: "perspective(1400px) translateZ(-260px) rotateX(8deg)", opacity: 0.4 }, { transform: "none", opacity: 1 }], { duration: 620, easing: "cubic-bezier(.2,.8,.3,1)" });
   };
 

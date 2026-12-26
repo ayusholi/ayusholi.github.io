@@ -1,13 +1,16 @@
 // Renders the X-E3 (xe3.ts) under one even light and moves it: the scroll's pose, a lean toward
-// the pointer, dials and a flash head that move like servos, and the switch's dolly zoom. The rest eases
+// the pointer, dials and a flash head that move like servos, the switch's dolly zoom, and the iris
+// closing on one photo and opening on the next. The rest eases
 // toward its target, and nothing is drawn once it has settled or while the camera is off screen.
-import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, Vector2, WebGLRenderer, type Object3D } from "three";
+import { DirectionalLight, Mesh, MeshStandardMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PMREMGenerator, Raycaster, Scene, SRGBColorSpace, TextureLoader, Vector2, WebGLRenderer, type Object3D, type Texture } from "three";
 import { QualityMonitor, type Tier } from "@/features/home/tier";
 import { discScale, holdSize, lensFov, REST_FOV, type CameraPose } from "../stage";
 import { studio } from "@/features/home/scene/studio";
 import { EVS, SPEEDS, buildCamera } from "./xe3";
 
-type Opts = { tier: Tier; pinned: boolean; pose: () => CameraPose; onReady: (t: Tier) => void; onFail: (lost?: boolean) => void; onFlash: () => void };
+/** A photo for the lens, and the point of it to centre ("x% y%"). */
+export type Film = { src: string; focus?: string };
+type Opts = { tier: Tier; pinned: boolean; film: Film; pose: () => CameraPose; onReady: (t: Tier) => void; onFail: (lost?: boolean) => void; onFlash: () => void };
 
 const deg = (d: number) => (d * Math.PI) / 180;
 const MARKER = "photo-camera"; // e2e: proves this chunk never reaches other sections
@@ -70,7 +73,9 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     camera.aspect = SW / SH;
     camera.setViewOffset(SW, SH, (SW - W) / 2, (SH - H) / 2, W, H);
     camera.updateProjectionMatrix();
-    // fit the 7-wide body (plus a margin) across the canvas, like the poster; at the resting angle, whatever the lens is doing
+    // the body, seen from the front, nearly fills the stage at the resting angle, whatever the lens is doing
+    camera.zoom = 1.42;
+    camera.updateProjectionMatrix();
     const vTan = Math.tan(deg(REST_FOV / 2));
     dist = Math.max(4.6 / (vTan * camera.aspect), 4.4 / vTan);
     key = "";
@@ -99,6 +104,25 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { lean.x = (e.clientX / innerWidth) * 2 - 1; lean.y = (e.clientY / innerHeight) * 2 - 1; } };
   if (!still) addEventListener("pointermove", onMove, { passive: true });
 
+  // the film: the iris shuts, the photo changes behind it, and it opens again
+  const loader = new TextureLoader(), SHUT = 240;
+  let shutAt = -1e9, wanted = "", waiting = false;
+  const load = ({ src, focus = "50% 50%" }: Film, now = performance.now()) => {
+    if (src === wanted) return;
+    wanted = src; waiting = true; shutAt = now; key = "";
+    const show = (t: Texture<HTMLImageElement>) => {
+      if (disposed || src !== wanted) return t.dispose(); // another film was picked meanwhile
+      const ar = t.image.width / t.image.height, [fx, fy] = focus.split(" ").map((v) => parseFloat(v) / 100) as [number, number];
+      t.colorSpace = SRGBColorSpace;
+      t.repeat.set(Math.min(1, 1 / ar), Math.min(1, ar)); // cover the circle, never stretch
+      t.offset.set((1 - t.repeat.x) * fx, (1 - t.repeat.y) * (1 - fy));
+      const m = w.photo.material;
+      m.map?.dispose(); m.needsUpdate = !m.map; m.map = t; m.color.set("#fff");
+      waiting = false; key = "";
+    };
+    loader.load(src, (t) => { setTimeout(show, still ? 0 : Math.max(0, SHUT - (performance.now() - shutAt)), t); }, undefined, () => { if (src === wanted) { waiting = false; key = ""; } });
+  };
+
   /** Values on their way to their targets (eased here, or driven at one speed below), whatever the frame rate; the first call (and the still tier) lands at once. */
   const eased: Record<string, number> = still ? {} : { head: 0 }; // the flash starts folded, as in the still picture
   let dt = 0, gap = 0; // seconds since the last frame; gap is uncapped, so a servo keeps its speed on a slow GPU
@@ -115,9 +139,9 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
 
   const pose = () => {
     const p = o.pose(), t = performance.now() - flashAt;
-    const focus = ease("focus", p.focus, HERTZ.scroll), open = ease("open", p.open, HERTZ.scroll);
-    w.root.rotation.y = deg(ease("yaw", p.yaw + lean.x * 6, HERTZ.turn)); // toward the words on the right
-    w.root.rotation.x = deg(ease("tilt", 17 + lean.y * 4, HERTZ.turn)); // from above, so the dials show
+    const focus = ease("focus", p.focus, HERTZ.scroll), open = ease("open", waiting && !still ? 0 : p.open, HERTZ.scroll);
+    w.root.rotation.y = deg(ease("yaw", p.yaw + lean.x * 6, HERTZ.turn));
+    w.root.rotation.x = deg(ease("tilt", 7 + lean.y * 4, HERTZ.turn)); // from a little above, so the dials show
     w.focusRing.rotation.y = focus * Math.PI * 0.9;
     w.apRing.rotation.y = w.apGrip.rotation.y = -open * Math.PI * 0.35;
     w.setIris(open);
@@ -140,7 +164,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
     }
     camera.position.set(0, 0.4, holdSize(dist, 1, fov));
     camera.lookAt(0, 0.2, 0);
-    return `${fov.toFixed(3)}:${Object.values(eased).map((v) => v.toFixed(4)).join()}:${glow.toFixed(2)}:${w.release.position.y}`;
+    return `${fov.toFixed(3)}:${Object.values(eased).map((v) => v.toFixed(4)).join()}:${glow.toFixed(2)}:${w.release.position.y}:${w.photo.material.map?.id}`;
   };
   const releaseY = w.release.position.y;
 
@@ -165,6 +189,7 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   const io = new IntersectionObserver(([en]) => { visible = !!en?.isIntersecting; if (visible) start(); else stop(); });
   io.observe(section);
 
+  load(o.film);
   try {
     pose();
     await renderer.compileAsync(scene, camera);
@@ -185,6 +210,8 @@ export async function mountCamera(host: HTMLElement, o: Opts) {
   }
   return {
     dispose,
+    /** Put another photo in the lens. */
+    load,
     /** Fire the flash: the head flips up, then the diffuser and a burst of light, fading over a third of a second. */
     flash() {
       const now = performance.now();

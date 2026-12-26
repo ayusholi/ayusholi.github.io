@@ -25,13 +25,11 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title: TITLE, description: DESCRIPTION, images: [SHARE] },
 };
 
-// Before first paint: `js` shows the controls that need it, `js-anim` arms the plate's mending (not under
-// reduced motion), `data-theme` is the flash's light/dark choice from last visit.
+// Before first paint: `js` shows the controls that need it, `data-theme` is the flash's light/dark choice from last visit.
 const BEFORE_PAINT = `(function () {
   var r = document.documentElement;
   r.classList.add("js");
   try { r.dataset.theme = localStorage.getItem("photo-theme") === "light" ? "light" : "dark"; } catch (e) {}
-  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) r.classList.add("js-anim");
   // settles once the page has opened through the iris, or at once without one (lib/opened.ts waits on it)
   if ("onpagereveal" in window) window.opened = new Promise(function (done) {
     addEventListener("pagereveal", function (e) { if (e.viewTransition) e.viewTransition.finished.then(done, done); else done(); }, { once: true });

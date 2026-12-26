@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Through the lens",
-    "lede": "Pick a piece."
+    "lede": "Pick a drawing."
   },
   "quotes": [
     {
@@ -77,8 +77,12 @@
   ],
   "empty": "The film's still in the camera. Nothing developed yet.",
   "camera": {
-    "title": "The camera",
-    "text": "Fujifilm X-E3, 35mm f/1.4. Its flash turns the lights on."
+    "title": "Load a film",
+    "text": "Pick a canister. The lens shows you what's on it, and the shutter opens it."
+  },
+  "end": {
+    "title": "End of film",
+    "text": "Rewind, or head back home."
   },
   "rolls": [
     {

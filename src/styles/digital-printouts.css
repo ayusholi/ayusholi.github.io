@@ -1,5 +1,5 @@
 /* =========================================================
-   Digital Printouts: photographs on a plate mended with gold.
+   Digital Printouts: photographs on film, wound out of a painted scroll and mended with gold.
    Only the (digital-printouts) root layout loads this file.
    Two rooms: lights off is indigo, lights on (the flash) is washi paper.
    ========================================================= */
@@ -12,7 +12,9 @@
   --gold-lit: #E9CC82;
   --signal: var(--brand); /* only what's moving */
 
+  --film: #1A110C;      /* film base: the same in either room */
   --bg: var(--indigo);
+  --alt: #1B2A47;       /* every other part of the page, the far side of a gold seam */
   --ink: var(--washi);
   --soft: #C3CAD3;      /* 9.7:1 on --bg */
   --line: #3A4A68;
@@ -31,6 +33,7 @@
 }
 :root[data-theme="light"] {
   --bg: var(--washi);
+  --alt: #D3DAD3;
   --ink: var(--indigo);
   --soft: #3B475E;      /* 7.4:1 on --bg */
   --line: #AEB6AE;
@@ -97,7 +100,7 @@ img, svg { display: block; }
 .bar__chip:hover, .bar__label a:hover { text-decoration: underline; text-underline-offset: 5px; }
 .bar__toggle { cursor: pointer; gap: 5px; white-space: nowrap; }
 .bar__state { color: var(--soft); }
-html:not(.js) :is(.bar__toggle, .camera__flash, .quote__ctl) { display: none; }
+html:not(.js) :is(.bar__toggle, .quote__ctl) { display: none; }
 /* how far down the page you are */
 @supports (animation-timeline: scroll()) {
   .bar::after { content: ""; position: absolute; inset: auto 0 0; height: 2px; background: var(--signal); transform-origin: 0 50%; animation: along linear both; animation-timeline: scroll(root); }
@@ -107,66 +110,128 @@ html:not(.js) :is(.bar__toggle, .camera__flash, .quote__ctl) { display: none; }
 /* the flash firing: one white pop over everything */
 .flashbulb { position: fixed; inset: 0; z-index: 100; background: #fff; pointer-events: none; opacity: 0; }
 
-/* ---------- Hero: the plate, and the same ways in by name ---------- */
-.hero {
-  min-height: 100svh; padding: calc(var(--bar-h) + 20px) var(--gutter) 32px;
-  display: grid; grid-template: "plate copy" 1fr "plate index" auto / minmax(0, 1fr) minmax(0, 520px);
-  column-gap: clamp(32px, 6vw, 96px); row-gap: 28px; max-width: 1760px; margin: 0 auto;
+/* ---------- Hero: a painted scroll, wound on two rollers ---------- */
+.hero__pin {
+  min-height: 100svh; padding: calc(var(--bar-h) + 24px) 0 48px; overflow: clip;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(36px, 6svh, 64px);
 }
-.hero__copy { grid-area: copy; align-self: end; }
+.hero__copy { padding: 0 var(--gutter); display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; }
 .hero__title { font: 900 clamp(4rem, 8.2vw, 8.4rem)/.88 var(--sans); font-variation-settings: "wdth" 62; text-wrap: balance; }
-.hero__lede { margin-top: 18px; font: italic 400 1.6rem/1.4 var(--script); color: var(--soft); }
+.hero__lede { font: italic 400 1.6rem/1.4 var(--script); color: var(--soft); }
+.hero__home { padding: 0 var(--gutter); }
 
-.plate { grid-area: plate; place-self: center; width: 100%; height: auto; max-height: calc(100svh - var(--bar-h) - 52px); overflow: visible; }
-.plate__foot { fill: #0A1120; }
-.plate__rim { fill: var(--gold); }
-.plate__clay { fill: #0A1120; }
-:root[data-theme="light"] .plate__foot { fill: #A9B1A9; }
-.plate__gold { pointer-events: none; }
-.piece { cursor: pointer; transition: opacity var(--t-btn); }
-.hero.lit .piece:not(.on) { opacity: .32; }
-.seams { fill: none; stroke: var(--gold); stroke-width: 8; stroke-linejoin: round; stroke-linecap: round; }
-.seams--under { stroke: #7D5A17; stroke-width: 10; }
-.seams--lit { stroke: var(--gold-lit); stroke-width: 2.4; }
-/* once, on load: the pieces close up and the gold runs into the cracks */
-.js-anim .piece { animation: close-up 900ms var(--ease-mech) both; }
-.js-anim .seam { stroke-dasharray: 1.02; animation: mend 700ms 650ms ease-out both; }
-@keyframes close-up { from { translate: var(--dx) var(--dy); opacity: 0; } }
-@keyframes mend { from { stroke-dashoffset: 1.02; } }
-
-.index { grid-area: index; align-self: start; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 20px; }
-.index__link {
-  display: flex; align-items: center; gap: 12px; min-height: clamp(50px, 7svh, 64px);
-  border-bottom: 1px solid var(--line); font-weight: 600; font-size: 18px; line-height: 1.2; text-decoration: none;
-  transition: border-color var(--t-micro);
+/* --h: the paper's height; the painting is 1720 x 600 */
+.scroll {
+  --h: min(calc((100vw - 2 * var(--gutter)) * .3488), 58svh);
+  position: relative; width: calc(var(--h) / .3488); height: var(--h); margin: 0 auto; filter: drop-shadow(0 20px 16px rgb(0 0 0 / .34));
 }
-.index__mark { flex: none; width: clamp(38px, 5.4svh, 48px); height: auto; }
-.index__link.on, .index__link:hover, .index__link:focus-visible { border-color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
-
-/* ---------- Collections: a woven band, the drawing, and a wall of photos in full rows ---------- */
-.band { width: 100%; height: 27px; }
+.scroll__view { position: absolute; inset: 0; overflow: auto hidden; scrollbar-width: none; overscroll-behavior-x: contain; }
+.painting { width: calc(var(--h) / .3488); height: 100%; }
+/* the silk, and the woven mat */
 .band__ground { fill: var(--red); }
 .band__pale { fill: var(--washi); }
 .band__gold { fill: var(--gold-lit); }
-.chapter__head { display: flex; align-items: center; gap: clamp(16px, 3vw, 40px); max-width: 1760px; margin: 0 auto; padding: clamp(28px, 5svh, 56px) var(--gutter); }
-.chapter__mark { flex: none; width: clamp(96px, 14vw, 200px); height: auto; }
-.chapter__title { font: 900 clamp(2.6rem, 6.8vw, 6.4rem)/.92 var(--sans); font-variation-settings: "wdth" 62; text-wrap: balance; }
-.chapter__caption { margin-top: 12px; font: italic 400 clamp(1.15rem, 1.8vw, 1.6rem)/1.35 var(--script); color: var(--soft); text-wrap: pretty; }
-.wall { --g: 12px; display: flex; flex-wrap: wrap; gap: var(--g); max-width: 1760px; margin: 0 auto; padding: 0 var(--gutter); }
-/* the rows are worked out ahead (rows.ts); a hair under the full width, so rounding never wraps one early */
-.frame { width: calc((100% - var(--g) * var(--gaps)) * var(--share) - .02px); aspect-ratio: var(--ar); }
-.frame__link { display: block; height: 100%; background: var(--raised); overflow: hidden; }
-.frame__link img { width: 100%; height: 100%; object-fit: cover; transition: scale var(--t-reveal) var(--ease-mech); }
-.frame__link:hover img { scale: 1.03; }
-.chapter__back { max-width: 1760px; margin: 0 auto; padding: 20px var(--gutter) clamp(48px, 9svh, 96px); }
-
-/* ---------- The camera: the last screen, on the red sun ---------- */
-.camera {
-  position: relative; min-height: 100svh; overflow: clip; padding: calc(var(--bar-h) + 24px) var(--gutter) 40px;
-  display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: clamp(24px, 5vw, 80px);
+.way__art { transition: translate var(--t-btn) var(--ease-mech); }
+.way:is(:hover, :focus-visible) .way__art { translate: 0 -6px; }
+.way__name { font: 600 22px var(--sans); fill: var(--indigo); }
+.way__name--pale { fill: #fff; }
+.way:is(:hover, :focus-visible) .way__name { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.way:focus-visible { outline: 3px solid var(--red); }
+/* red lacquer with gold bands, and the paper wound round it */
+.rod {
+  position: absolute; z-index: 1; inset: -26px auto -26px -20px; width: 40px; border-radius: 5px;
+  background:
+    linear-gradient(transparent 12px, var(--gold) 12px 20px, transparent 20px calc(100% - 20px), var(--gold) calc(100% - 20px) calc(100% - 12px), transparent calc(100% - 12px)),
+    linear-gradient(90deg, #3F0D0F, #A32528 28%, #D0494A 42%, #8C1C1F 70%, #360A0C);
 }
-.camera__branch { position: absolute; right: -28px; top: calc(var(--bar-h) - 24px); width: clamp(130px, 13vw, 300px); height: auto; scale: -1 1; --mark: #E8B4B6; --accent: var(--red); pointer-events: none; }
-.stage { position: relative; aspect-ratio: 640 / 460; width: 100%; max-height: 74svh; justify-self: center; }
+.rod::before { content: ""; position: absolute; inset: 26px -4px; border-radius: 3px; background: linear-gradient(90deg, #8F917F, #DFE0D0 24%, #F6F6EC 40%, #C9CAB9 68%, #7D7F6E); box-shadow: 0 0 14px rgb(0 0 0 / .45); }
+.rod--end { left: auto; right: -20px; }
+.scroll__carry { position: absolute; inset: 0; pointer-events: none; }
+.scroll__reel { display: none; }
+
+/* Scrolling winds the paper onto its left roller, which crosses over; the film behind it moves on. Without
+   scroll-driven animation, or with reduced motion, the painting just stays open. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .hero--scroll { height: 210svh; }
+    .hero--scroll .hero__pin { position: sticky; top: 0; height: 100svh; }
+    .scroll__reel { position: absolute; inset: 0; display: block; overflow: hidden; }
+    .scroll__reel::before { content: ""; position: absolute; inset: 0; background: var(--film); }
+    .scroll__reel .film { position: relative; display: inline-block; height: 100%; vertical-align: top; }
+    .scroll__reel { white-space: nowrap; font-size: 0; }
+    /* written out: the build's minifier drops the fill from a shorthand with no name, and the painting springs back */
+    .scroll__view, .scroll__carry, .scroll__reel .film { animation-timing-function: linear; animation-fill-mode: both; animation-timeline: scroll(root); animation-range: 6svh 98svh; }
+    .scroll__view { animation-name: unroll; }
+    .scroll__carry { animation-name: carry; }
+    .scroll__reel .film { animation-name: advance; }
+    /* tabbing back up to a drawing unrolls the paper again */
+    .scroll:has(.way:focus-visible) :is(.scroll__view, .scroll__carry) { animation: none; }
+  }
+}
+@keyframes unroll { from { clip-path: inset(0); } to { clip-path: inset(0 0 0 100%); } }
+@keyframes carry { to { translate: 100% 0; } }
+@keyframes advance { to { translate: calc(var(--h) * -1.2) 0; } }
+
+/* ---------- Film: a dark base with holes along both edges and its numbers printed below the picture ---------- */
+.film { --edge: 34px; --side: 10px; position: relative; padding: var(--edge) calc(var(--side) / 2); background: var(--film); box-shadow: 0 0 0 .5px var(--film); }
+.film::before, .film::after {
+  content: ""; position: absolute; left: 0; right: 0; height: 12px; background: var(--sec, var(--bg));
+  /* a whole number of holes to each picture, so they run on evenly into the next */
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 12' preserveAspectRatio='none'%3E%3Crect x='4.5' width='15' height='12' rx='3'/%3E%3C/svg%3E") 0 0 / 24px 12px round no-repeat;
+}
+.film::before { top: 6px; }
+.film::after { bottom: 6px; }
+.film img { width: 100%; height: 100%; object-fit: cover; }
+.film__edge {
+  position: absolute; bottom: 18px; left: calc(var(--side) / 2); right: calc(var(--side) / 2); height: 16px; overflow: hidden; container-type: inline-size;
+  display: flex; justify-content: space-between; font: 600 11.5px/16px var(--sans); color: #E9A94A; white-space: nowrap;
+}
+.film__edge b { font-weight: 700; }
+@container (max-width: 170px) { .film__edge span:nth-of-type(1) { display: none; } }
+.scroll__reel .film { --edge: 40px; aspect-ratio: auto; }
+.scroll__reel .film img { width: calc((var(--h) - 2 * var(--edge)) * var(--ar)); background: #000; }
+.scroll__reel .film__edge { bottom: 21px; }
+
+/* ---------- Kintsugi: gold in the cracks ---------- */
+.gold { fill: none; stroke: var(--gold); stroke-width: 6.5; stroke-linejoin: round; stroke-linecap: round; }
+.gold__under { stroke: #6F4D10; stroke-width: 9; translate: 1px 2px; }
+.gold__lit { stroke: var(--gold-lit); stroke-width: 1.8; translate: -1px -1px; }
+.gold--fork { stroke-width: 3.4; }
+.gold--fork .gold__under { stroke-width: 5; }
+.gold--fork .gold__lit { stroke-width: 1; }
+.seam { position: relative; height: 190px; margin-bottom: -52px; overflow: clip; pointer-events: none; }
+.seam svg { width: max(100%, 1440px); height: 190px; margin-left: min(0px, calc((100% - 1440px) / 2)); }
+.seam__above { fill: var(--prev); }
+.mend { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mend path { vector-effect: non-scaling-stroke; translate: none; }
+.mend .gold { stroke-width: 4; }
+.mend .gold__under { stroke-width: 5.5; }
+.mend .gold__lit { stroke-width: 1.2; }
+
+/* ---------- Canisters ---------- */
+.can { --label: var(--red); --mark: #fff; --accent: var(--gold-lit); --cut: var(--label); --wood: var(--accent); width: 100%; height: auto; overflow: visible; }
+.can--1, .can--3 { --label: var(--washi); --mark: var(--indigo); --accent: var(--red); }
+.can--2 { --label: var(--gold); --mark: var(--indigo); --accent: var(--red); }
+.can--4 { --label: #2E5F56; }
+.can__label { fill: var(--label); }
+.can__cap { fill: #33383E; }
+.can__rib { fill: none; stroke: #6A7179; stroke-width: 2; }
+.can__lip { fill: #0D0F12; }
+.can__film { fill: var(--film); }
+.can__hole { fill: var(--sec, var(--bg)); }
+.can__code { fill: var(--mark); }
+.can__name { font: 800 11.5px var(--sans); fill: var(--mark); }
+.can__tongue { opacity: 0; transition: opacity var(--t-btn); }
+
+/* ---------- The camera: takes a film, and shows what's on it ---------- */
+.camera {
+  position: relative; min-height: 100svh; overflow: clip; padding: calc(var(--bar-h) + 16px) var(--gutter) 40px; max-width: 1760px; margin: 0 auto;
+  display: grid; grid-template: "words stage loaded" 1fr "shelf shelf shelf" auto / minmax(0, 1fr) minmax(0, 2.25fr) minmax(0, 1fr); align-items: center; gap: 18px 24px;
+}
+.camera__words { grid-area: words; position: relative; z-index: 1; }
+.camera__title { font: 900 clamp(3rem, 5vw, 5rem)/.9 var(--sans); font-variation-settings: "wdth" 62; }
+.camera__text { margin-top: 16px; max-width: 24em; color: var(--soft); }
+.stage { grid-area: stage; position: relative; aspect-ratio: 640 / 460; width: 100%; max-height: 62svh; justify-self: center; }
 /* --k: the lens. The sun warps with it as the flash's dolly zoom goes out and back */
 .stage::before {
   content: ""; position: absolute; left: 50%; top: 50%; height: 104%; aspect-ratio: 1; border-radius: 50%;
@@ -176,12 +241,77 @@ html:not(.js) :is(.bar__toggle, .camera__flash, .quote__ctl) { display: none; }
 .stage__canvas canvas { width: 100% !important; height: 100% !important; display: block; }
 .stage__still { position: absolute; top: 0; left: 50%; height: 100%; width: auto; max-width: none; translate: -50% 0; }
 html[data-tier]:not([data-tier="2d"]) .stage__still { visibility: hidden; }
-.camera__words { position: relative; display: grid; justify-items: start; gap: 18px; max-width: 520px; }
-.camera__title { font: 900 clamp(3rem, 6.8vw, 6.4rem)/.9 var(--sans); font-variation-settings: "wdth" 62; }
-.camera__text { max-width: 36ch; font-size: 19px; }
-.camera__links { display: flex; flex-wrap: wrap; gap: 0 28px; }
+/* the photo in the lens of the photographed camera; the live one holds its own, behind its iris */
+.lens { position: absolute; left: 50.3%; top: 58.3%; height: 36.5%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; overflow: hidden; background: #000; }
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 24%, rgb(255 255 255 / .45), rgb(255 255 255 / .05) 24%, transparent 60%, rgb(0 0 0 / .7)); }
+.lens__photo { display: none; width: 100%; height: 100%; object-fit: cover; animation: iris-in 420ms var(--ease-mech); }
+@keyframes iris-in { from { clip-path: circle(0); } to { clip-path: circle(71%); } }
+html[data-tier]:not([data-tier="2d"]) .lens { visibility: hidden; }
 
-.quote { width: 100%; margin-top: 14px; display: grid; gap: 12px; }
+.loaded { grid-area: loaded; position: relative; z-index: 1; display: grid; }
+.loaded__film { grid-area: 1 / 1; align-self: center; visibility: hidden; } /* all in one place, so nothing moves when another is picked */
+.loaded__mark { width: clamp(72px, 7.2vw, 104px); height: auto; }
+.loaded__title { margin-top: 10px; font: 900 clamp(2rem, 2.9vw, 2.9rem)/.95 var(--sans); font-variation-settings: "wdth" 62; }
+.loaded__caption { margin-top: 8px; color: var(--soft); }
+.shutter {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 52px; margin-top: 18px; padding: 0 22px 0 14px; border-radius: 26px;
+  background: var(--red); color: #fff; font-weight: 600; text-decoration: none; transition: background var(--t-micro);
+}
+.shutter:hover { background: #A32123; }
+.shutter i { width: 28px; height: 28px; border-radius: 50%; background: radial-gradient(circle, #fff 38%, transparent 40% 56%, #fff 58%); }
+
+.shelf { grid-area: shelf; min-width: 0; margin: 0; padding: 26px 0 0; border: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; }
+.shelf__film { position: relative; display: grid; grid-template-rows: auto 1fr; justify-items: center; font-size: 14px; line-height: 1.25; text-align: center; color: var(--soft); cursor: pointer; }
+.shelf__film .can { width: min(100%, 78px); transition: translate 300ms var(--ease-mech); }
+.shelf__film span { width: calc(100% + 12px); padding-top: 10px; border-top: 10px solid var(--gold); min-height: 56px; }
+.shelf__film:hover .can { translate: 0 -5px; }
+.shelf__film:has(:checked) { color: var(--ink); font-weight: 700; }
+.shelf__film:has(:checked) .can { translate: 0 -20px; }
+.shelf__film:has(:checked) .can__tongue { opacity: 1; }
+.shelf__film:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 4px; }
+/* the photo from the lens, opening over the page */
+.through { position: fixed; inset: 0; z-index: 90; background: #000 center / cover; pointer-events: none; }
+
+/* ---------- Collections: the canister, and its film pulled out in full rows ---------- */
+.chapter { --sec: var(--bg); --prev: var(--alt); --cut: var(--sec); position: relative; background: var(--sec); }
+.chapter--alt { --sec: var(--alt); --prev: var(--bg); }
+.chapter__head { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; max-width: 1760px; margin: 0 auto; padding: 0 var(--gutter) 34px; }
+.chapter__title { font: 900 clamp(3.2rem, 7vw, 6.6rem)/.9 var(--sans); font-variation-settings: "wdth" 62; text-wrap: balance; }
+.chapter__caption { margin-top: 12px; font-size: 19px; color: var(--soft); text-wrap: pretty; }
+.wall { --can-ar: .7; --fit: calc(2 * var(--edge) * var(--can-ar) - 8px); --edge: 34px; --side: 10px; display: flex; flex-wrap: wrap; align-items: center; row-gap: 18px; max-width: 1760px; margin: 0 auto; padding: 0 var(--gutter); }
+.wall__film { display: contents; }
+/* The rows are worked out ahead (rows.ts); a hair under the full width, so rounding never wraps one early.
+   Each photo carries its own piece of film, so the pieces join into strips. The first row also holds the
+   canister, as wide as a photo of --can-ar would be if it were as tall as the whole strip. */
+.frame { width: calc((100% - var(--n) * var(--side)) * var(--share) + var(--side) - .06px); }
+.frame--first { width: calc((100% - var(--n) * var(--side) - var(--fit)) * var(--share) + var(--side) - .06px); }
+.wall__can { position: relative; z-index: 1; margin-right: -8px; width: calc((100% - var(--n) * var(--side) - var(--fit)) * var(--share) + 2 * var(--edge) * var(--can-ar)); }
+.frame__link { position: relative; display: block; aspect-ratio: var(--ar); background: #000; overflow: hidden; }
+.frame__link img { transition: scale var(--t-reveal) var(--ease-mech); }
+.frame__link:hover img { scale: 1.03; }
+.wall .frame:last-child { clip-path: polygon(0 0, 100% 0, 100% calc(100% - 28px), calc(100% - 22px) 100%, 0 100%); } /* where the film was cut */
+.chapter__back { max-width: 1760px; margin: 0 auto; padding: 20px var(--gutter) clamp(28px, 5svh, 56px); }
+
+/* ---------- Things from the camera bag, in the drawings' inks ---------- */
+.part { display: flex; align-items: center; gap: 16px; font-size: 15px; line-height: 1.35; color: var(--soft); }
+.part b { display: block; color: var(--ink); }
+.part__art { flex: none; width: 112px; height: 112px; fill: var(--mark); }
+.p-gold { fill: var(--gold); }
+.p-red { fill: var(--accent); }
+.p-hole { fill: var(--cut); }
+.p-cut { fill: none; stroke: var(--cut); stroke-width: 2.6; }
+.p-line { fill: none; stroke: var(--mark); stroke-width: 4; stroke-linecap: round; }
+.p-name { font: 900 36px var(--sans); font-variation-settings: "wdth" 62; fill: var(--cut); }
+
+/* ---------- End of film ---------- */
+.end { padding-bottom: 56px; }
+.end__leader { height: 120px; width: 72vw; clip-path: polygon(0 0, 86% 0, 90% 45%, 100% 45%, 100% 100%, 0 100%); } /* a leader is cut half as wide, to feed the camera */
+.end__in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px 64px; align-items: end; max-width: 1760px; margin: 0 auto; padding: 40px var(--gutter) 0; }
+.end__title { font: 900 clamp(4rem, 9.5vw, 9.4rem)/.88 var(--sans); font-variation-settings: "wdth" 62; }
+.end__links { display: flex; flex-wrap: wrap; gap: 0 28px; margin-top: 14px; }
+.end__parts { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 24px 56px; }
+
+.quote { width: 100%; display: grid; gap: 12px; }
 .quote__list { display: grid; }
 .quote__list > * { grid-area: 1 / 1; }
 .quote__item[hidden] { display: block; visibility: hidden; } /* still takes its room, so nothing below it moves */
@@ -220,27 +350,46 @@ html:has(.viewer[open]) { overflow: hidden; scrollbar-gutter: stable; }
 .viewer form { margin: 0; }
 
 /* ---------- Small screens ---------- */
-@media (max-width: 1100px) {
-  .index { grid-template-columns: 1fr; }
-  .index__link { min-height: 48px; }
-  .index__mark { width: 36px; }
+@media (max-width: 1000px) {
+  /* the painting keeps its height and swipes sideways; its right end is off the screen until then */
+  .scroll { --h: min(52svh, 440px); width: 100%; }
+  .rod { width: 28px; left: -10px; }
+  .rod--end { left: auto; right: -14px; }
+  .hero__title { font-size: 13vw; }
+  .camera { grid-template: "stage stage" auto "words loaded" auto "shelf shelf" auto / minmax(0, 1fr) minmax(0, 1fr); align-content: center; gap: 24px; }
+  .stage { max-width: 640px; }
+  .shelf { grid-auto-columns: 88px; gap: 0; margin: 0 calc(-1 * var(--gutter)); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+  .shelf__film span { width: 100%; padding-inline: 4px; }
 }
 @media (max-width: 820px) {
-  .hero { grid-template: "copy" auto "plate" auto "index" auto / minmax(0, 1fr); row-gap: 20px; }
-  .hero__title { font-size: clamp(3.2rem, 17vw, 6rem); }
-  .hero__lede { margin-top: 8px; font-size: 1.35rem; }
-  .plate { max-height: none; max-width: 560px; }
-  .index { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .index__link { min-height: 58px; font-size: 16px; gap: 10px; }
-  .camera { grid-template-columns: minmax(0, 1fr); align-content: center; }
-  .stage { max-width: 480px; }
   .viewer__fig { padding: 60px 8px 64px; }
   .viewer__nav { top: auto; bottom: 14px; translate: none; }
 }
+@media (max-width: 700px) {
+  .hero__title { font-size: 23vw; }
+  .hero__lede { font-size: 1.5rem; }
+  .camera { grid-template: "words" auto "stage" auto "loaded" auto "shelf" auto / minmax(0, 1fr); gap: 16px; }
+  .loaded__film { min-height: 0; }
+  .loaded__mark { float: left; width: 72px; margin-right: 16px; }
+  .loaded__title { margin-top: 0; }
+  .shutter { clear: both; display: flex; }
+  .chapter__head { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-bottom: 24px; }
+  .part__art { width: 76px; height: 76px; }
+  .seam, .seam svg { height: 150px; }
+  .seam { margin-bottom: -22px; }
+  .end__leader { width: 92vw; height: 84px; }
+  .end__in { grid-template-columns: minmax(0, 1fr); padding-top: 28px; }
+}
 @media (max-width: 600px) {
-  /* three or so to a row: they wrap by themselves, and the last row keeps its height */
-  .wall { --g: 6px; }
-  .frame { flex: var(--ar) 1 calc(var(--ar) * 150px); width: auto; }
+  /* two or so to a strip: they wrap by themselves, and the last strip ends where the film does */
+  .film, .wall { --edge: 26px; --side: 7px; }
+  .film::before, .film::after { height: 9px; mask-size: 18px 9px; }
+  .film::before { top: 5px; }
+  .film::after { bottom: 4px; }
+  .film__edge { bottom: 13px; height: 13px; font-size: 10.5px; line-height: 13px; }
+  .wall { row-gap: 14px; }
+  .frame { flex: var(--ar) 1 calc(var(--ar) * 118px + var(--side)); width: auto; }
+  .wall__can { flex: var(--can-ar) 1 calc(var(--can-ar) * (118px + 2 * var(--edge))); width: auto; }
   .wall::after { content: ""; flex: 1000 1 0; }
 }
 /* the header's height and mark match home's at every width, so the mark holds its place in the iris */

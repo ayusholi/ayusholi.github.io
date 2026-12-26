@@ -42,7 +42,7 @@ export const RollSchema = z.object({
   caption: z.string().optional(),
   /** Its drawing (features/digital-printouts/marks.ts). */
   mark: MarkSchema,
-  /** The photo on its piece of the plate: its place in the collection (from 1), and where to centre the crop. */
+  /** The photo the camera's lens shows, mended with gold on the film: its place in the collection (from 1), and where to centre the crop. */
   cover: z.object({ frame: z.number().int().min(1), focus: z.string().regex(/^\d+% \d+%$/).optional() }),
   frames: z.array(FrameSchema).min(1),
 });
@@ -52,6 +52,7 @@ export const DigitalPrintoutsSchema = z.object({
   quotes: z.array(QuoteSchema).min(1),
   empty: z.string().min(1),
   camera: z.object({ title: z.string().min(1), text: z.string().min(1) }),
+  end: z.object({ title: z.string().min(1), text: z.string().min(1) }),
   rolls: z.array(RollSchema),
 });
 

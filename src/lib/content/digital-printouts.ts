@@ -16,5 +16,5 @@ const digitalPrintouts = validateDigitalPrintouts(data);
 
 export const getDigitalPrintouts = async (): Promise<DigitalPrintouts> => digitalPrintouts;
 
-/** The small copy of a photo, for the plate and the rows (scripts/photos.mjs makes them). */
+/** The small copy of a photo, for the film and the lens (scripts/photos.mjs makes them). */
 export const small = (src: string) => src.replace(/([^/]+)$/, "small/$1");

@@ -1,4 +1,4 @@
-// Makes the small copy of each photo on /digital-printouts/ that the plate and the rows show
+// Makes the small copy of each photo on /digital-printouts/ that the film and the lens show
 // (the viewer opens the full one). Run it after adding photos to digital-printouts.json:
 //   node scripts/photos.mjs
 // sharp comes with Next.

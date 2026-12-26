@@ -1,13 +1,12 @@
-// The camera's own screen at the end of the page: how it stands as you scroll to it, and its lens
-// during the flash's dolly zoom.
+// The camera's screen: how it stands as you scroll to it, and its lens during the flash's dolly zoom.
 import { clamp01, smoother } from "@/features/home/stage";
 
 export type CameraPose = { yaw: number; focus: number; open: number };
 
-/** p: how much of the screen has come up (0..1). It turns from its side toward the words, pulling focus and opening. yaw in degrees; `open` is the iris (1 = f/1.4). */
+/** p: how much of the screen has come up (0..1). It turns from its side to face you, pulling focus and opening right up, so the photo in its lens shows. yaw in degrees; `open` is the iris (1 = f/1.4). */
 export const cameraPose = (p: number): CameraPose => {
   const s = smoother(clamp01(p));
-  return { yaw: 78 - 50 * s, focus: s, open: 0.55 * s };
+  return { yaw: 50 * (1 - s), focus: s, open: s };
 };
 
 export const SWITCH_MS = 950;

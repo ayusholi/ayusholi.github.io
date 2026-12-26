@@ -6,14 +6,14 @@ import { chromium } from "@playwright/test";
 
 const browser = await chromium.launch({ args: ["--use-angle=gl-egl", "--ignore-gpu-blocklist"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
-await page.goto("http://localhost:8124/digital-printouts/?tier=full");
-await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+await page.goto(`${process.env.BASE ?? "http://localhost:8124"}/digital-printouts/?tier=full`);
+await page.evaluate(() => document.querySelector(".camera").scrollIntoView({ behavior: "instant" }));
 await page.waitForFunction(() => document.documentElement.dataset.tier === "full");
-await page.waitForTimeout(2500); // it turns to its resting pose
+await page.waitForTimeout(2500); // it turns to face you, and the first film loads
 const clip = await page.locator(".stage").boundingBox();
 await page.evaluate(() => {
   const s = document.createElement("style");
-  s.textContent = "body *{visibility:hidden!important} .stage canvas{visibility:visible!important} html,body,body.photo{background:none!important;transition:none!important}";
+  s.textContent = "body *{visibility:hidden!important} .stage canvas{visibility:visible!important} .stage::before{visibility:hidden!important} html,body,body.photo{background:none!important;transition:none!important}";
   document.head.append(s);
 });
 const png = await page.screenshot({ clip, omitBackground: true });

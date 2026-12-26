@@ -1,5 +1,5 @@
-// /digital-printouts/: the plate and its ways in, the walls of photos, the viewer, the switches,
-// the fallbacks, and the 3D camera kept to its own screen.
+// /digital-printouts/: the painted scroll and its ways in, the camera and its films, the rows of photos,
+// the viewer, the switches, the fallbacks, and the 3D camera kept out of the first load.
 import { expect, test, type Page } from "@playwright/test";
 import { readdirSync, readFileSync } from "node:fs";
 import data from "../src/lib/content/data/digital-printouts.json" with { type: "json" };
@@ -17,50 +17,124 @@ const open = async (page: Page, query = "") => {
   await expect(page.locator("[data-flash] .bar__state")).not.toBeEmpty();
   await page.waitForLoadState("networkidle");
 };
-const toCamera = (page: Page) => page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+const toCamera = (page: Page) => page.evaluate(() => document.querySelector(".camera")!.scrollIntoView({ behavior: "instant" }));
+const atCollection = (page: Page, id: string) => expect.poll(() => page.evaluate((s) => Math.abs(Math.round(document.querySelector(s)!.getBoundingClientRect().top - document.querySelector(".bar")!.getBoundingClientRect().height)), `#roll-${id}`)).toBe(0);
 
-test("without JavaScript: every collection, photo and way home, the camera's photograph, no dead buttons", async ({ browser }) => {
+test("without JavaScript: every collection, photo and way home, a camera that takes a film, no dead buttons", async ({ browser }) => {
   const ctx = await browser.newContext({ javaScriptEnabled: false });
   const page = await ctx.newPage();
   await page.goto(URL);
   await expect(page.locator("h1")).toBeVisible();
-  await expect(page.locator(".plate")).toBeVisible();
+  await expect(page.locator(".painting")).toBeVisible();
   for (const r of data.rolls) await expect(page.getByRole("heading", { name: r.title, exact: true })).toBeVisible();
   await expect(page.locator(".frame__link img")).toHaveCount(frames.length);
   await expect(page.locator(".stage__still")).toBeVisible();
+  await page.locator(".shelf__film").nth(2).click();
+  await expect(page.locator(".loaded__film:visible .loaded__title")).toHaveText(data.rolls[2]!.title);
+  await expect(page.locator(".lens__photo:visible")).toHaveAttribute("data-film", data.rolls[2]!.id);
   await expect(page.locator('a[href="/"]').first()).toBeVisible();
   await expect(page.locator("button:visible")).toHaveCount(0);
   await expect(page.locator("canvas")).toHaveCount(0);
   await ctx.close();
 });
 
-test("the plate has a piece for each collection; pointing at a piece or a name lights both", async ({ page }) => {
-  await open(page);
-  await expect(page.locator(".piece")).toHaveCount(data.rolls.length);
-  await expect(page.locator(".index__link")).toHaveCount(data.rolls.length);
-  const last = data.rolls.at(-1)!, first = data.rolls[0]!;
-  await page.locator(".index__link").last().hover();
-  await expect(page.locator(".piece.on")).toHaveAttribute("data-roll", last.id);
-  await expect.poll(() => page.locator(".piece").first().evaluate((e) => Number(getComputedStyle(e).opacity))).toBeLessThan(0.5);
-  await page.locator(".piece").first().hover();
-  await expect(page.locator(".index__link.on")).toHaveText(first.title);
-  await page.locator(".hero__title").hover();
-  await expect(page.locator(".hero .on")).toHaveCount(0);
-  await page.locator(".index__link").nth(1).focus(); // the keyboard's way
-  await expect(page.locator(".piece.on")).toHaveAttribute("data-roll", data.rolls[1]!.id);
+test("a drawing opens its collection, clear of the bar, and there's a way back to the scroll", async ({ page }) => {
+  await open(page, "?tier=2d");
+  await expect(page.locator(".way")).toHaveCount(data.rolls.length);
+  for (const roll of [data.rolls[5]!, data.rolls[1]!]) {
+    await page.locator(".way", { hasText: roll.title }).locator(".way__name").click();
+    await expect(page).toHaveURL(new RegExp(`#roll-${roll.id}$`));
+    await atCollection(page, roll.id);
+    await page.locator(`#roll-${roll.id} .chapter__back a`).click();
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+  }
 });
 
-test("a piece opens its collection, clear of the bar, and there's a way back to the plate", async ({ page }) => {
-  await open(page);
-  const n = 5, roll = data.rolls[n]!;
-  await page.locator(".piece").nth(n).click();
-  await expect(page).toHaveURL(new RegExp(`#roll-${roll.id}$`));
-  const title = page.getByRole("heading", { name: roll.title, exact: true });
-  await expect(title).toBeInViewport();
-  const bar = (await page.locator(".bar").boundingBox())!;
-  await expect.poll(async () => Math.round((await page.locator(`#roll-${roll.id}`).boundingBox())!.y)).toBe(Math.round(bar.height));
-  await page.locator(`#roll-${roll.id} .chapter__back a`).click();
-  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+test("a drawing clicked while the wheel is still gliding opens its collection", async ({ page }) => {
+  await open(page, "?tier=2d");
+  const roll = data.rolls[5]!, name = page.locator(".way", { hasText: roll.title }).locator(".way__name");
+  await name.hover();
+  await page.mouse.wheel(0, 120);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+  await name.click();
+  await atCollection(page, roll.id);
+});
+
+test("scrolling winds the painting up off the film; tabbing back to a drawing unrolls it", async ({ page }) => {
+  await open(page, "?tier=2d");
+  const clip = () => page.locator(".scroll__view").evaluate((e) => getComputedStyle(e).clipPath);
+  const rod = () => page.locator(".scroll__carry").evaluate((e) => e.getBoundingClientRect().left);
+  const from = await rod();
+  await page.evaluate(() => scrollTo({ top: innerHeight, behavior: "instant" }));
+  await expect.poll(clip).toBe("inset(0px 0px 0px 100%)");
+  expect(await rod()).toBeGreaterThan(from + 1000);
+  await expect(page.locator(".scroll__reel a").first()).toHaveAttribute("tabindex", "-1"); // the painting's links are the ones to tab through
+  await page.keyboard.press("Tab"); // so that focus counts as the keyboard's
+  await page.locator(".way").nth(4).focus();
+  await expect.poll(clip).toBe("none");
+});
+
+test("each canister puts its cover photo and words in the camera, and the shutter opens it", async ({ page }) => {
+  await open(page, "?tier=2d");
+  await toCamera(page);
+  const shown = page.locator(".loaded__film:visible"), lens = page.locator(".lens__photo:visible");
+  await expect(shown.locator(".loaded__title")).toHaveText(data.rolls[0]!.title);
+  await page.locator("[name=film]").first().focus(); // arrow keys, as in any set of radios
+  for (const roll of data.rolls.slice(1, 4)) {
+    await page.keyboard.press("ArrowRight");
+    await expect(shown.locator(".loaded__title")).toHaveText(roll.title);
+    await expect(lens).toHaveAttribute("src", roll.frames[roll.cover.frame - 1]!.src.replace("/digital-printouts/", "/digital-printouts/small/"));
+  }
+  const roll = data.rolls[3]!;
+  for (let i = 0; i < 2; i++) { // the second time the address doesn't change, and it still goes there
+    await toCamera(page);
+    await shown.locator("[data-open]").click();
+    await expect(page.locator(".through")).toHaveCount(1);
+    await atCollection(page, roll.id);
+    await expect(page.locator(".through")).toHaveCount(0);
+    await expect(page).toHaveURL(new RegExp(`#roll-${roll.id}$`));
+  }
+});
+
+test("with a modifier key the shutter is an ordinary link", async ({ page, context }) => {
+  await open(page, "?tier=2d");
+  await toCamera(page);
+  const tab = context.waitForEvent("page");
+  await page.locator("[data-open]:visible").click({ modifiers: ["ControlOrMeta"] });
+  await (await tab).waitForURL(new RegExp(`#roll-${data.rolls[0]!.id}$`));
+  await expect(page.locator(".through")).toHaveCount(0);
+});
+
+test("films picked in a hurry: the live lens ends on the last one", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 }); // a small lens and no shadows: drawn in software, the full one nearly runs out the clock
+  await open(page, "?tier=lite");
+  await toCamera(page);
+  await expect(html(page)).toHaveAttribute("data-tier", "lite", { timeout: 30_000 });
+  await page.waitForTimeout(1500);
+  // the middle of the lens, averaged: every cover has its own colour
+  const colour = async () => {
+    const b = (await page.locator(".lens").boundingBox())!, w = b.width * 0.4;
+    const png = await page.screenshot({ clip: { x: b.x + (b.width - w) / 2, y: b.y + (b.height - w) / 2, width: w, height: w } });
+    return page.evaluate(async (b64) => {
+      const img = new Image(), x = document.createElement("canvas").getContext("2d")!;
+      img.src = `data:image/png;base64,${b64}`;
+      await img.decode();
+      const w = (x.canvas.width = img.width), h = (x.canvas.height = img.height), sum = [0, 0, 0];
+      x.drawImage(img, 0, 0);
+      x.getImageData(0, 0, w, h).data.forEach((v, i) => { if (i % 4 < 3) sum[i % 4]! += v; });
+      return sum.map((v) => v / (w * h));
+    }, png.toString("base64"));
+  };
+  const pick = (n: number) => page.locator("[name=film]").nth(n).evaluate((e: HTMLInputElement) => e.click());
+  const near = (a: number[], b: number[]) => Math.max(...a.map((v, i) => Math.abs(v - b[i]!)));
+  await pick(2); await page.waitForTimeout(2500);
+  const two = await colour();
+  await pick(5); await page.waitForTimeout(2500);
+  const five = await colour();
+  expect(near(two, five), "the lens changed").toBeGreaterThan(12);
+  await pick(1); await pick(3); await pick(5); await pick(2);
+  await page.waitForTimeout(2500);
+  expect(near(await colour(), two)).toBeLessThan(6);
 });
 
 for (const width of [1440, 768])
@@ -70,7 +144,7 @@ for (const width of [1440, 768])
     const walls = await page.locator(".wall").evaluateAll((ws) => ws.map((w) => {
       const s = getComputedStyle(w), box = w.getBoundingClientRect(), right = box.right - parseFloat(s.paddingRight);
       const rows = new Map<number, DOMRect[]>();
-      for (const f of w.children) { const b = f.getBoundingClientRect(); rows.set(Math.round(b.top), [...(rows.get(Math.round(b.top)) ?? []), b]); }
+      for (const f of w.querySelectorAll(".frame")) { const b = f.getBoundingClientRect(); rows.set(Math.round(b.top), [...(rows.get(Math.round(b.top)) ?? []), b]); }
       const img = [...w.querySelectorAll("img")];
       return {
         short: [...rows.values()].map((r) => Math.abs(right - Math.max(...r.map((b) => b.right)))).filter((d) => d > 1.5),
@@ -86,7 +160,6 @@ test("reduced motion: nothing animates, the camera stands still, and Esc lands o
   await ctx.addInitScript(cores);
   const page = await ctx.newPage();
   await open(page);
-  await expect(html(page)).not.toHaveClass(/js-anim/);
   await page.locator(".frame__link").first().focus();
   await page.keyboard.press("Enter");
   const first = data.rolls[0]!.frames.length;
@@ -159,7 +232,7 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [821, 900]
   test(`nothing spills or overlaps at ${width}x${height}, and the layout holds still`, async ({ page }) => {
     await page.setViewportSize({ width, height });
     await page.goto(`${URL}?tier=2d`);
-    await page.waitForTimeout(1600); // the plate has mended
+    await page.waitForLoadState("networkidle");
     const seen = await page.evaluate(async () => {
       const shift = await new Promise<number>((done) => {
         let n = 0;
@@ -168,18 +241,17 @@ for (const [width, height] of [[1440, 900], [1280, 720], [1024, 768], [821, 900]
       });
       const box = (s: string) => document.querySelector(s)!.getBoundingClientRect();
       const cross = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && a.right > b.left + 1 && a.top < b.bottom - 1 && a.bottom > b.top + 1;
-      const words = [".hero__title", ".hero__lede", ".index"].map(box);
+      const meet = (names: string[]) => { const b = names.map(box); return names.filter((_, i) => b.some((v, j) => j !== i && cross(b[i]!, v))); };
+      const names = [...document.querySelectorAll(".way__name")].map((e) => e.getBoundingClientRect());
       return {
         shift, wide: document.documentElement.scrollWidth,
-        plateMeets: words.filter((w) => cross(box(".plate"), w)).length, wordsMeet: words.filter((w, i) => words.some((v, j) => j > i && cross(w, v))).length,
-        right: Math.max(...[...document.querySelectorAll(".index__link")].map((e) => e.getBoundingClientRect().right)),
-        branch: cross(box(".camera__branch"), box(".camera__title")),
+        hero: meet([".hero__title", ".hero__lede", ".scroll"]), camera: meet([".camera__words", ".stage", ".loaded", ".shelf"]),
+        names: names.filter((a, i) => names.some((b, j) => j > i && cross(a, b))).length,
       };
     });
     expect(seen.shift).toBeLessThan(0.1);
     expect(seen.wide).toBe(width);
-    expect(seen.right).toBeLessThanOrEqual(width);
-    expect({ plate: seen.plateMeets, words: seen.wordsMeet, branch: seen.branch }).toEqual({ plate: 0, words: 0, branch: false });
+    expect({ hero: seen.hero, camera: seen.camera, names: seen.names }).toEqual({ hero: [], camera: [], names: 0 });
   });
 
 test("photos wait until they're near, load small, and every image is sized", async ({ page }) => {
@@ -193,7 +265,9 @@ test("photos wait until they're near, load small, and every image is sized", asy
   expect(photos.some((u) => u.endsWith(data.rolls.at(-1)!.frames.at(-1)!.src.split("/").pop()!))).toBe(false);
 });
 
-test("three.js stays in this section, out of the first load, and waits for the camera's screen", async ({ page, request }) => {
+for (const reducedMotion of ["no-preference", "reduce"] as const)
+  test(`three.js stays in this section, out of the first load, and waits for the camera's screen (motion: ${reducedMotion})`, async ({ page, request }) => {
+  await page.emulateMedia({ reducedMotion }); // reduced, the hero is one screen tall and the camera right under it
   const dir = "out/_next/static/chunks";
   const ours = readdirSync(dir).filter((f) => f.endsWith(".js") && /photo-camera|photo-theme/.test(readFileSync(`${dir}/${f}`, "utf8")));
   const camera = ours.filter((f) => readFileSync(`${dir}/${f}`, "utf8").includes("photo-camera"));
@@ -210,6 +284,16 @@ test("three.js stays in this section, out of the first load, and waits for the c
   expect(fetched()).toBe(false);
   await toCamera(page);
   await expect.poll(fetched).toBe(true);
+});
+
+test("the 3D camera is built only once the page stops moving: building it freezes the page", async ({ page }) => {
+  await open(page, "?tier=full");
+  const canvases = await page.evaluate(async () => {
+    for (let y = 0; y <= 2000; y += 40) { scrollTo({ top: y, behavior: "instant" }); await new Promise((r) => setTimeout(r, 50)); }
+    return document.querySelectorAll(".stage canvas").length;
+  });
+  expect(canvases).toBe(0);
+  await expect(page.locator(".stage canvas")).toHaveCount(1, { timeout: 20_000 });
 });
 
 test("the camera's photograph stands in until the live one is ready, and losing the GPU brings the 3D back", async ({ page }) => {
@@ -240,7 +324,7 @@ test("the homepage links here, and this page links home", async ({ page }) => {
   await expect(page.locator('.bar a[href="/"]')).toHaveCount(2);
 });
 
-test("the flash switches the lights, from the bar and beside the camera, and the choice survives a reload", async ({ page }) => {
+test("the flash switches the lights, and the choice survives a reload", async ({ page }) => {
   await open(page);
   const flash = page.locator(".bar [data-flash]"), ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
   await expect(html(page)).toHaveAttribute("data-theme", "dark");
@@ -252,7 +336,7 @@ test("the flash switches the lights, from the bar and beside the camera, and the
   await page.reload();
   await expect(html(page)).toHaveAttribute("data-theme", "light");
   await expect(flash.locator(".bar__state")).toHaveText("light");
-  await page.getByRole("button", { name: "Fire the flash" }).click();
+  await flash.click();
   await expect(html(page)).toHaveAttribute("data-theme", "dark");
 });
 
@@ -296,9 +380,9 @@ for (const theme of ["dark", "light"])
     await open(page, "?tier=2d");
     const low = await page.evaluate(() => {
       const lum = (c: string) => { const [r, g, b] = c.match(/[\d.]+/g)!.map((v) => { const s = Number(v) / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }) as [number, number, number]; return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-      const bg = lum(getComputedStyle(document.body).backgroundColor);
-      return [".hero__title", ".hero__lede", ".index__link", ".chapter__title", ".chapter__caption", ".link", ".camera__text", ".quote__text", ".quote__by span", ".bar__chip", ".bar__state"].filter((s) => {
-        const c = lum(getComputedStyle(document.querySelector(s)!).color);
+      const ground = (e: Element | null): string => { const c = e ? getComputedStyle(e).backgroundColor : getComputedStyle(document.documentElement).backgroundColor; return e && /, 0\)$/.test(c) ? ground(e.parentElement) : c; };
+      return [".hero__title", ".hero__lede", ".camera__text", ".loaded__caption", ".shutter", ".shelf__film span", ".chapter--alt .chapter__title", ".chapter--alt .chapter__caption", ".chapter:not(.chapter--alt) .chapter__caption", ".link", ".film__edge", ".part", ".end__title", ".quote__text", ".quote__by span", ".bar__chip", ".bar__state"].filter((s) => {
+        const e = document.querySelector(s)!, c = lum(getComputedStyle(e).color), bg = lum(ground(e));
         return (Math.max(c, bg) + 0.05) / (Math.min(c, bg) + 0.05) < 4.5;
       });
     });

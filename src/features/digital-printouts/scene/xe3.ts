@@ -3,7 +3,7 @@
 // the front, the dials and grip are on the left. The lens axis is x = 0, y = 0.
 import {
   AdditiveBlending, BoxGeometry, BufferGeometry, CanvasTexture, CircleGeometry, Color, CylinderGeometry, ExtrudeGeometry, Group,
-  LatheGeometry, Mesh, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, Shape,
+  LatheGeometry, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, PointLight, RepeatWrapping, Shape,
   ShapeGeometry, SphereGeometry, SRGBColorSpace, TorusGeometry, Vector2, type Material, type MeshStandardMaterialParameters,
 } from "three";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
@@ -262,6 +262,10 @@ export function buildCamera(lite: boolean) {
   const irisGroup = new Group(); irisGroup.position.z = 1.52; lens.add(irisGroup);
   const blades = Array.from({ length: 7 }, (_, i) => { const m = new Mesh<ShapeGeometry, Material>(new ShapeGeometry(new Shape()), blade); m.position.z = i * 0.002; irisGroup.add(m); return m; });
 
+  // the photo on the film, just behind the blades: unlit, so its colours are its own. Black until one is loaded
+  const photo = new Mesh(new CircleGeometry(0.9, seg), new MeshBasicMaterial({ color: "#000", toneMapped: false }));
+  photo.position.z = 1.5; photo.userData.flat = true; lens.add(photo);
+
   // the blades at 49 openings, each built once on first use and then reused while you scroll
   const STEPS = 48, cache = new Map<number, ShapeGeometry[]>();
   let lastStep = -1;
@@ -275,5 +279,5 @@ export function buildCamera(lite: boolean) {
   const disposeIris = () => { for (const gs of cache.values()) for (const g of gs) g.dispose(); };
 
   cam.traverse((o) => { if (o instanceof Mesh && !o.userData.flat) o.castShadow = o.receiveShadow = true; });
-  return { root, setIris, disposeIris, focusRing, apRing, apGrip, shutter, ev, cmd, release, flash, head, diffuser, flashLight, waves };
+  return { root, setIris, disposeIris, photo, focusRing, apRing, apGrip, shutter, ev, cmd, release, flash, head, diffuser, flashLight, waves };
 }

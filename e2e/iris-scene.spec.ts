@@ -7,8 +7,8 @@ test.use({ launchOptions: { args: ["--disable-features=", "--use-angle=swiftshad
 test.beforeEach(({ page }) => page.addInitScript(() => Object.defineProperty(navigator, "hardwareConcurrency", { get: () => 8 })));
 
 type Spied = Window & { __vt?: boolean; __done?: number };
-/** The photos page keeps its camera on the last screen, and starts it from there. */
-const reach = (page: Page) => page.evaluate(() => { if (document.querySelector(".camera")) scrollTo({ top: document.body.scrollHeight, behavior: "instant" }); });
+/** The photos page keeps its camera under the hero, and starts it as you get near. */
+const reach = (page: Page) => page.evaluate(() => { document.querySelector(".camera")?.scrollIntoView({ behavior: "instant" }); });
 const spy = () => addEventListener("pagereveal", (e) => {
   const w = window as Spied;
   const t = (e as unknown as { viewTransition: { finished: Promise<void> } | null }).viewTransition;

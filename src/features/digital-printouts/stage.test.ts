@@ -1,9 +1,9 @@
 import { expect, test } from "vitest";
 import { cameraPose, discScale, holdSize, lensFov, SWITCH_MS } from "./stage";
 
-test("the camera turns to its resting pose as its screen comes up, one way only", () => {
-  expect(cameraPose(-1)).toEqual({ yaw: 78, focus: 0, open: 0 });
-  expect(cameraPose(1)).toEqual({ yaw: 28, focus: 1, open: 0.55 });
+test("the camera turns to face you as its screen comes up, one way only, its lens wide open", () => {
+  expect(cameraPose(-1)).toEqual({ yaw: 50, focus: 0, open: 0 });
+  expect(cameraPose(1)).toEqual({ yaw: 0, focus: 1, open: 1 });
   for (let i = 1; i <= 50; i++) expect(cameraPose(i / 50).yaw).toBeLessThanOrEqual(cameraPose((i - 1) / 50).yaw);
 });
 test("the lens rests at 30°, widens for the switch, and comes back", () => {

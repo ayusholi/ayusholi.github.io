@@ -1,4 +1,7 @@
-// Lays a collection out in full rows: every photo keeps its shape, every row ends flush.
+// Lays a collection out in full rows of film: every photo keeps its shape, every row ends flush.
+/** The canister at the start of the first row takes the room of a photo this many times as wide as it is tall (--can-ar in the styles). */
+export const CAN = 0.7;
+
 /** How many photos go in each row, for photos of these width/height ratios. `ideal` is the wall's width over a good row's height. */
 export function rows(ratios: number[], ideal = 4.1): number[] {
   // best[i]: the least cost of laying out the first i photos, and how many are in the last of those rows
@@ -17,11 +20,14 @@ export function rows(ratios: number[], ideal = 4.1): number[] {
   return out;
 }
 
-/** Each photo's share of its row's width, and the gaps in that row. */
+/** The canister's share of the first row's width, and each photo's share of its own row, with how many are in it. */
 export const shares = (ratios: number[]) => {
-  let from = 0;
-  return rows(ratios).flatMap((take) => {
-    const row = ratios.slice(from, (from += take)), sum = row.reduce((a, r) => a + r, 0);
-    return row.map((r) => ({ share: r / sum, gaps: take - 1 }));
+  let from = 0, can = 1;
+  const photos = rows([CAN, ...ratios]).flatMap((take, i) => {
+    const first = i === 0, n = first ? take - 1 : take;
+    const row = ratios.slice(from, (from += n)), sum = row.reduce((a, r) => a + r, first ? CAN : 0);
+    if (first) can = CAN / sum;
+    return row.map((r) => ({ share: r / sum, n, first }));
   });
+  return { can, photos };
 };

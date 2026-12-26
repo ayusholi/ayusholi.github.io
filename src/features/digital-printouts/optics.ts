@@ -14,6 +14,10 @@ export function irisPolygon(n: number, r: number): Pt[] {
   });
 }
 
+/** The iris as a CSS clip-path: r (0..1) of the way open, R px wide at full aperture, centred on (cx, cy). */
+export const irisClip = (r: number, cx: number, cy: number, R: number) =>
+  `polygon(${irisPolygon(7, r).map(([x, y]) => `${(cx + x * R).toFixed(1)}px ${(cy + y * R).toFixed(1)}px`).join(",")})`;
+
 // Where the ray a + s·d (s > 0, |d| = 1) leaves the unit circle.
 const toCircle = ([ax, ay]: Pt, [dx, dy]: Pt): Pt => {
   const b = ax * dx + ay * dy, s = -b + Math.sqrt(Math.max(0, b * b - (ax * ax + ay * ay) + 1));

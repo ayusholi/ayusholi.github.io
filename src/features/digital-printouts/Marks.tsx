@@ -15,6 +15,3 @@ export const MarkSprite = ({ names }: { names: Name[] }) => (
 export const Mark = ({ name, className }: { name: Name; className?: string }) => (
   <svg viewBox="-105 -105 210 210" className={className} aria-hidden="true"><use href={`#mark-${name}`} x="-105" y="-105" width="210" height="210" /></svg>
 );
-
-/** A strip of woven cloth across the page. */
-export const Band = () => <svg className="band" aria-hidden="true"><rect width="100%" height="100%" fill="url(#band)" /></svg>;

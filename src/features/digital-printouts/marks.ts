@@ -4,20 +4,21 @@
 import type { Mark } from "@/lib/content/content-types";
 
 const C = "var(--mark)", K = "var(--cut)", A = "var(--accent)", WOOD = "var(--wood)";
-type Pt = [number, number];
+export type Pt = [number, number];
 type Ink = { c: string; k: string; a: string };
-const INK: Ink = { c: C, k: K, a: A }, FLIP: Ink = { c: A, k: C, a: K };
+export const INK: Ink = { c: C, k: K, a: A };
+const FLIP: Ink = { c: A, k: C, a: K };
 
 const n1 = (v: number) => String(Math.round(v * 10) / 10);
 const line = (pts: Pt[]) => pts.map(([x, y], i) => `${i ? "L" : "M"}${n1(x)} ${n1(y)}`).join("");
 const times = (n: number, f: (i: number) => string) => Array.from({ length: n }, (_, i) => f(i)).join("");
 const deg = (rad: number) => (rad * 180) / Math.PI;
-const place = (x: number, y: number, inner: string, scale = 1, turn = 0) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(turn)}) scale(${scale})">${inner}</g>`;
+export const place = (x: number, y: number, inner: string, scale = 1, turn = 0) => `<g transform="translate(${n1(x)} ${n1(y)}) rotate(${n1(turn)}) scale(${scale})">${inner}</g>`;
 const stroke = (d: string, colour: string, width: number) => `<path d="${d}" fill="none" stroke="${colour}" stroke-width="${n1(width)}"/>`;
 
 // ---------- flowers ----------
 /** Cherry blossom: five notched petals. */
-const cherry = (r: number, { c, k, a }: Ink) => {
+export const cherry = (r: number, { c, k, a }: Ink) => {
   const p = (v: number) => n1(v * r);
   const petal = `M0 0C${p(-0.5)} ${p(-0.22)} ${p(-0.52)} ${p(-0.8)} ${p(-0.17)} ${p(-1)}L0 ${p(-0.85)}L${p(0.17)} ${p(-1)}C${p(0.52)} ${p(-0.8)} ${p(0.5)} ${p(-0.22)} 0 0Z`;
   return `<g fill="${c}" stroke="${k}" stroke-width="${p(0.045)}">${times(5, (i) => `<path d="${petal}" transform="rotate(${i * 72})"/>`)}</g>`
@@ -42,7 +43,7 @@ const ribbon = (spine: (t: number) => Pt, width: (t: number) => number, n: numbe
 const outline = (r: Rib[]) => `${line([...r.map((q) => q.L), ...r.map((q) => q.R).reverse()])}Z`;
 const heading = (q: Rib) => deg(Math.atan2(q.t[1], q.t[0]));
 
-const branch = (pts: Pt[], w: number) => {
+export const branch = (pts: Pt[], w: number) => {
   const n = pts.length - 1, at = (i: number) => pts[Math.max(0, Math.min(n, i))]!;
   const curve = (t: number): Pt => { // Catmull-Rom through the points
     const i = Math.min(n - 1, Math.floor(t * n)), u = t * n - i, [a, b, c, d] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
@@ -52,7 +53,7 @@ const branch = (pts: Pt[], w: number) => {
   return `<path d="${outline(ribbon(curve, (t) => w * (1 - t * 0.86) * (1 + 0.16 * Math.sin(t * 37)), 40))}" fill="${WOOD}"/>`;
 };
 
-const koi = (id: string) => {
+export const koi = (id: string) => {
   const r = ribbon(
     (t) => [Math.sin(t * 4.1 + 0.4) * 13 * (t * 0.9 + 0.25), -86 + t * 146],
     (t) => (t < 0.16 ? 21 * Math.sqrt(Math.min(1, (t + 0.012) / 0.17)) : 21 + 3 * Math.sin((t - 0.16) * 5) - Math.max(0, t - 0.3) * 28), 60);
@@ -82,28 +83,27 @@ const DRAGON_HEAD = `<g stroke-linejoin="round">
 <path d="M-78-2C-96 6-92 24-108 26C-116 27-118 18-112 16M-66 4C-76 22-70 38-84 46" fill="none" stroke="${C}" stroke-width="2.6" stroke-linecap="round"/>
 <path d="M-40 28C-42 36-48 38-46 46C-38 44-34 36-28 30C-28 36-30 40-26 46C-18 42-16 34-14 26Z" fill="${A}"/></g>`;
 const DRAGON_LEG = `<path d="M-14-6C-20 16-6 26 8 30L2 44C-2 50 4 54 8 48L14 40L16 54C16 60 23 60 23 53L22 40L32 48C37 51 41 45 36 41L26 32L38 30C44 29 43 22 37 22L22 22C10 18 6 8 12-6Z" fill="${C}" stroke="${K}" stroke-width="1.6"/><path d="M-14 6L-30 14L-14 16L-26 28L-6 24Z" fill="${A}"/>`;
-const dragon = () => {
-  const N = 150, W = 14;
-  const r = ribbon(
-    (t) => { const a = 1.35 + t * Math.PI * 2.04, R = 70 - t * 14; return [Math.cos(a) * R + 4, Math.sin(a) * R * 0.98 + 4 - t * 6]; },
+/** A dragon along `spine`, tail first: N points, W its widest half-width, `brow` the side its brow is on. */
+export const dragon = (spine: (t: number) => Pt, W: number, N: number, brow: 1 | -1) => {
+  const r = ribbon(spine,
     (t) => W * (t < 0.55 ? 0.08 + 0.92 * (t / 0.55) ** 0.8 : 1 - 0.34 * ((t - 0.55) / 0.45) ** 1.4), N);
   const belly = r.map((q): Pt => [q.p[0] + q.n[0] * q.w * 0.45, q.p[1] + q.n[1] * q.w * 0.45]);
   // a flame of spikes down the back, all one path
-  const spikes = times(27, (j) => {
+  const spikes = times(Math.floor((N - 12) / 5), (j) => {
     const q = r[6 + j * 5]!, z = r[11 + j * 5]!, h = q.w * 0.62;
     return `${line([q.R, [q.R[0] - q.n[0] * h - q.t[0] * h * 0.7, q.R[1] - q.n[1] * h - q.t[1] * h * 0.7], z.R])}Z`;
   });
-  const plates = times(46, (j) => { const i = 8 + j * 3; return line([belly[i]!, r[i]!.L]); });
-  const scales = times(33, (j) => {
+  const plates = times(Math.floor((N - 10) / 3), (j) => { const i = 8 + j * 3; return line([belly[i]!, r[i]!.L]); });
+  const scales = times(Math.floor((N - 16) / 4), (j) => {
     const q = r[10 + j * 4]!, z = n1(q.w * 0.36), b = n1(q.w * 0.43);
     return (j % 2 ? [-0.18, 0.38] : [0.1, 0.62]).map((u) => place(q.p[0] - q.n[0] * q.w * u, q.p[1] - q.n[1] * q.w * u, `<path d="M0-${z}C-${b}-${z}-${b} ${z} 0 ${z}"/>`, 1, heading(q))).join("");
   });
   const leg = (i: number) => { const q = r[i]!; return place(q.L[0], q.L[1], DRAGON_LEG, q.w / 20, heading(q)); };
   const tail = r[0]!, neck = r[N]!, turn = heading(neck) + 180;
-  return `<path d="${spikes}" fill="${A}"/>${leg(51)}${leg(111)}<path d="${outline(r)}" fill="${C}"/>`
-    + `<g fill="none" stroke="${K}">${`<path d="${plates}${line(belly)}" stroke-width="1"/>`}<g stroke-width=".8">${scales}</g></g>`
-    + place(tail.p[0], tail.p[1], `<path d="M8 0C-6-4-14-20-34-20C-26-12-26-8-22-6C-34-8-42-2-50 4C-36 2-30 4-24 6C-32 10-34 16-34 24C-22 18-8 10 8 0Z" fill="${A}"/>`, 0.7, heading(tail))
-    + `<g transform="translate(${n1(neck.p[0])} ${n1(neck.p[1])}) rotate(${n1(turn)}) scale(.74)">${DRAGON_HEAD}</g>`;
+  return `<path d="${spikes}" fill="${A}"/>${leg(Math.round(N * 0.34))}${leg(Math.round(N * 0.74))}<path d="${outline(r)}" fill="${C}"/>`
+    + `<g fill="none" stroke="${K}">${`<path d="${plates}${line(belly)}" stroke-width="${n1(W / 14)}"/>`}<g stroke-width="${n1(W * 0.057)}">${scales}</g></g>`
+    + place(tail.p[0], tail.p[1], `<path d="M8 0C-6-4-14-20-34-20C-26-12-26-8-22-6C-34-8-42-2-50 4C-36 2-30 4-24 6C-32 10-34 16-34 24C-22 18-8 10 8 0Z" fill="${A}"/>`, W / 20, heading(tail))
+    + `<g transform="translate(${n1(neck.p[0])} ${n1(neck.p[1])}) rotate(${n1(turn)}) scale(${(W / 19).toFixed(2)} ${((brow * W) / 19).toFixed(2)})">${DRAGON_HEAD}</g>`;
 };
 
 // ---------- the rest ----------
@@ -150,7 +150,8 @@ const thread = (i: number, j: number): "c" | "a" | null => {
 const weave = () => (["c", "a"] as const).map((t) => `<path fill="${INK[t]}" d="${times(23, (r) => times(23, (q) => (thread(q - 11, r - 11) === t ? `M${q * 8 - 92} ${r * 8 - 92}h8.2v8.2h-8.2z` : "")))}"/>`).join("");
 
 const MARKS: Record<Mark, () => string> = {
-  lantern, dragon, kimono, teapot, temple, weave,
+  lantern, kimono, teapot, temple, weave,
+  dragon: () => dragon((t) => { const a = 1.35 + t * Math.PI * 2.04, R = 70 - t * 14; return [Math.cos(a) * R + 4, Math.sin(a) * R * 0.98 + 4 - t * 6]; }, 14, 150, 1),
   chrysanthemum: () => chrysanthemum(90, INK),
   fan: () => place(0, 46, fan(), 0.95),
   koi: () => place(-22, -4, koi("koi-a"), 0.82, 24) + place(48, 30, koi("koi-b"), 0.5, 205),
