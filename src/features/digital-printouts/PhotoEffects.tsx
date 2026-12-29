@@ -81,26 +81,25 @@ export const PhotoEffects = () => {
       // which film is in is the form's own state (the styles read it too), so a reload's restored choice holds
       const film = (): Film => { const f = section.querySelector<HTMLInputElement>("[name=film]:checked")!; return { src: f.value, focus: f.dataset.focus }; };
       section.addEventListener("change", () => { play("ratchet"); scene?.load(film()); });
-      for (const a of section.querySelectorAll<HTMLAnchorElement>("[data-open]")) a.addEventListener("click", (e) => {
-        if (reduce || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // the plain link
+      for (const a of section.querySelectorAll<HTMLAnchorElement>("[data-open]")) a.addEventListener("click", async (e) => {
+        if (reduce || !document.startViewTransition || e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return; // the plain link
         e.preventDefault();
         e.stopPropagation(); // or the smooth scrolling would set off for it too
-        if ($(".through")) return;
         play("shutter");
         motion?.stop(); // a wheel still gliding would drag the page back
         const b = section.querySelector(".lens")!.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2;
         const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) * 1.25;
-        const view = document.createElement("div");
-        view.className = "through";
-        view.style.backgroundImage = `url("${film().src}")`;
-        document.body.append(view);
-        view.animate([{ clipPath: irisClip(b.width / 2 / R, x, y, R) }, { clipPath: irisClip(1, x, y, R) }], { duration: 620, easing: "cubic-bezier(.6,0,.2,1)" }).finished
-          .then(() => {
-            if (location.hash === a.hash) document.querySelector(a.hash)!.scrollIntoView({ behavior: "instant" }); // the same hash again wouldn't move
-            else location.hash = a.hash;
-            return view.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 320, easing: "ease-out" }).finished;
-          })
-          .finally(() => { view.remove(); motion?.start(); });
+        const roll = document.querySelector(a.hash)!;
+        // the first row's photos, ready before they're revealed, but never a long wait
+        const first = [...roll.querySelectorAll<HTMLImageElement>(".frame--first img")].map((i) => { i.loading = "eager"; return i.decode(); });
+        await Promise.race([Promise.allSettled(first), new Promise((r) => setTimeout(r, 300))]);
+        // the collection itself opens out of the lens, over the camera
+        const vt = document.startViewTransition(() => {
+          if (location.hash === a.hash) roll.scrollIntoView({ behavior: "instant" }); // the same hash again wouldn't move
+          else location.hash = a.hash;
+        });
+        vt.ready.then(() => html.animate({ clipPath: [irisClip(0.02, x, y, R), irisClip(1, x, y, R)] }, { duration: 900, easing: "cubic-bezier(.6,0,.2,1)", fill: "both", pseudoElement: "::view-transition-new(root)" }), () => {}); // skipped (a hidden tab, a second press): it still goes there
+        vt.finished.finally(() => motion?.start());
       });
 
       /** Once the page has stood still for ten frames (not a time: a slow frame would pass for a stop). Building the scene blocks it for up to half a second. */

@@ -89,9 +89,9 @@ test("each canister puts its cover photo and words in the camera, and the shutte
   for (let i = 0; i < 2; i++) { // the second time the address doesn't change, and it still goes there
     await toCamera(page);
     await shown.locator("[data-open]").click();
-    await expect(page.locator(".through")).toHaveCount(1);
+    await expect(page.locator("html:active-view-transition")).toHaveCount(1);
     await atCollection(page, roll.id);
-    await expect(page.locator(".through")).toHaveCount(0);
+    await expect(page.locator("html:active-view-transition")).toHaveCount(0);
     await expect(page).toHaveURL(new RegExp(`#roll-${roll.id}$`));
   }
 });
@@ -102,7 +102,7 @@ test("with a modifier key the shutter is an ordinary link", async ({ page, conte
   const tab = context.waitForEvent("page");
   await page.locator("[data-open]:visible").click({ modifiers: ["ControlOrMeta"] });
   await (await tab).waitForURL(new RegExp(`#roll-${data.rolls[0]!.id}$`));
-  await expect(page.locator(".through")).toHaveCount(0);
+  await expect(page).not.toHaveURL(/#/);
 });
 
 test("films picked in a hurry: the live lens ends on the last one", async ({ page }) => {
@@ -261,7 +261,8 @@ test("photos wait until they're near, load small, and every image is sized", asy
   await expect(page.locator(".frame__link img:not([loading=lazy])")).toHaveCount(0);
   await expect(page.locator("img:not([width])")).toHaveCount(1); // the viewer's, filled on open
   const photos = asked.filter((u) => u.includes("/digital-printouts/"));
-  expect(photos.every((u) => u.includes("/small/"))).toBe(true);
+  const wide = data.rolls.map((r) => r.frames[r.cover.frame - 1]!).filter((f) => f.width > f.height); // landscapes on the hero's reel
+  expect(photos.every((u) => u.includes("/small/") || wide.some((f) => u.endsWith(f.src)))).toBe(true);
   expect(photos.some((u) => u.endsWith(data.rolls.at(-1)!.frames.at(-1)!.src.split("/").pop()!))).toBe(false);
 });
 

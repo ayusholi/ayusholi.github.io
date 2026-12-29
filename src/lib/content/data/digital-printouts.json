@@ -269,7 +269,7 @@
       "caption": "Skylines and cranes, mostly at dusk.",
       "mark": "fan",
       "cover": {
-        "frame": 14
+        "frame": 15
       },
       "frames": [
         {
@@ -423,18 +423,12 @@
       "caption": "Clouds, contrails and one branch of blossom.",
       "mark": "blossom",
       "cover": {
-        "frame": 10
+        "frame": 8
       },
       "frames": [
         {
           "src": "/images/digital-printouts/long-evenings-01.jpg",
           "alt": "A red-violet band of sunset under heavy dark cloud over the river.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/long-evenings-02.jpg",
-          "alt": "A last band of pink cloud low over a dark car park at dusk.",
           "width": 1800,
           "height": 2400
         },
@@ -448,12 +442,6 @@
           "src": "/images/digital-printouts/long-evenings-04.jpg",
           "alt": "Clouds lit gold over a row of Victorian terraced houses and a chimney under a blue sky.",
           "width": 1800,
-          "height": 2400
-        },
-        {
-          "src": "/images/digital-printouts/long-evenings-05.jpg",
-          "alt": "Evening clouds and contrails over a row of terraced houses, trees in silhouette.",
-          "width": 1841,
           "height": 2400
         },
         {
@@ -512,30 +500,18 @@
       "caption": "Bars, signs and ceilings, nearly all of them red.",
       "mark": "sun",
       "cover": {
-        "frame": 5
+        "frame": 3
       },
       "frames": [
         {
-          "src": "/images/digital-printouts/red-light-late-01.jpg",
-          "alt": "A bar in red and violet light, a neon sign reading \"Sing It back\" above the counter.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
           "src": "/images/digital-printouts/red-light-late-02.jpg",
-          "alt": "Another frame of the same bar: red and blue light and the \"Sing It back\" neon sign.",
+          "alt": "A bar in red and blue light, a neon sign reading \"Sing It back\".",
           "width": 1822,
           "height": 2400
         },
         {
-          "src": "/images/digital-printouts/red-light-late-03.jpg",
-          "alt": "A busy street at dusk under a deep blue sky, a red neon sign hanging on the right.",
-          "width": 1800,
-          "height": 2400
-        },
-        {
           "src": "/images/digital-printouts/red-light-late-04.jpg",
-          "alt": "The same dusk street, a red neon sign glowing over the crowd, framed in white.",
+          "alt": "White-framed: a busy street at dusk, a red neon sign glowing over the crowd.",
           "width": 1822,
           "height": 2400
         },

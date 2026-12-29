@@ -28,7 +28,8 @@ export const Scroll = ({ rolls }: { rolls: Roll[] }) => {
           const f = r.frames[r.cover.frame - 1]!;
           return (
             <a key={r.id} href={`#roll-${r.id}`} tabIndex={-1} className="film" style={{ "--ar": +Math.max(0.75, f.width / f.height).toFixed(4) } as CSSProperties}>
-              <img src={small(f.src)} width={f.width} height={f.height} alt="" loading="lazy" decoding="async" style={{ objectPosition: r.cover.focus }} />
+              {/* a small copy is 1000 px along its long side: too few for a landscape at this height */}
+              <img src={f.width > f.height ? f.src : small(f.src)} width={f.width} height={f.height} alt="" loading="lazy" decoding="async" style={{ objectPosition: r.cover.focus }} />
               <span className="film__edge"><b>{i + 1}</b><span>{r.title}</span><span>{i + 1}A</span></span>
             </a>
           );
